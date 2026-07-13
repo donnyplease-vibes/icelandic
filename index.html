@@ -196,6 +196,20 @@
   .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
   .fail-screen.active { display:flex; }
 
+  /* ---------- Intro / new words ---------- */
+  .intro-list { display: flex; flex-direction: column; gap: 12px; }
+  .intro-card {
+    text-align: left; width: 100%; background: var(--card); border: 2px solid var(--line);
+    border-bottom-width: 4px; border-radius: 14px; padding: 14px 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .intro-card:active { transform: translateY(1px); }
+  .intro-card .txt { flex: 1; min-width: 0; }
+  .intro-card .ic-is { font-weight: 800; font-size: 18px; }
+  .intro-card .ic-tr { font-size: 14px; color: var(--muted); margin-top: 1px; }
+  .intro-card .ic-hint { font-size: 12px; color: var(--blue); margin-top: 3px; }
+  .intro-card .ic-play { font-size: 22px; flex: none; }
+
   /* ---------- Dialogues ---------- */
   .dlg-screen { display: none; flex-direction: column; min-height: 100vh; }
   .dlg-screen.active { display: flex; }
@@ -320,6 +334,8 @@ const UI = {
     startOver: "Overzicht",
     dialogues: "Gesprekjes", dialoguesSub: "Lees en luister mee",
     you: "Jij", staff: "Medewerker", playAll: "Alles afspelen", stop: "Stop",
+    newWords: "Nieuwe woorden", newWordsSub: "Bekijk, luister en lees de uitspraak. Tik om te horen.",
+    startPractice: "Begin met oefenen",
   },
   en: {
     heroSub: "Learn handy Icelandic words and phrases for your trip. Tap 🔊 to hear the pronunciation.",
@@ -344,6 +360,8 @@ const UI = {
     startOver: "Overview",
     dialogues: "Dialogues", dialoguesSub: "Read & listen along",
     you: "You", staff: "Staff", playAll: "Play all", stop: "Stop",
+    newWords: "New words", newWordsSub: "Look, listen and read the pronunciation. Tap to hear.",
+    startPractice: "Start practising",
   }
 };
 
@@ -587,6 +605,11 @@ function sample(a, n) { return shuffle(a).slice(0, n); }
 const $ = sel => document.querySelector(sel);
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
 
+/* Some entries list more than one form (e.g. "Halló / Hæ", "auga / augu").
+   hasVariants flags them; firstForm returns the primary form for TTS. */
+function hasVariants(word) { return /\//.test(word.is); }
+function firstForm(s) { return String(s).split(/\s*\/\s*/)[0].trim(); }
+
 /* Pronunciation line shown in feedback: the Icelandic word + a simple hint. */
 function pronLine(word) {
   if (!word || !word.hint) return "";
@@ -686,14 +709,22 @@ function startLesson(unit) {
   const picks = sample(pool, Math.min(pool.length, 8));
   const questions = [];
   picks.forEach((w, i) => {
-    const type = pickType(i, pool.length);
+    let type = pickType(i, pool.length);
+    // Multi-form entries (with "/") don't work as build/speak targets — keep them
+    // in multiple choice and listening only.
+    if (hasVariants(w) && (type === "build" || type === "speak")) type = "from";
     questions.push(buildQuestion(type, w, pool));
   });
   // Add one match round if the pool is big enough
   if (pool.length >= 6) {
     questions.splice(Math.min(3, questions.length), 0, buildMatch(pool));
   }
-  lesson = { unit, questions, idx: 0, hearts: 3, correct: 0, total: questions.length, xp: 0 };
+  // Teach first: an intro screen with the new words before quizzing (not for review).
+  if (unit.id !== "review") {
+    questions.unshift({ type: "intro", words: picks });
+  }
+  const gradable = questions.filter(q => q.type !== "intro").length;
+  lesson = { unit, questions, idx: 0, hearts: 3, correct: 0, total: questions.length, gradable, xp: 0 };
   renderQuestion();
   showScreen("lesson-screen");
 }
@@ -710,7 +741,7 @@ function buildQuestion(type, w, pool) {
     // Icelandic -> translation, multiple choice
     const others = sample(pool.filter(x => x !== w), 3);
     return { type: "choice", subtype: "from", word: w, prompt: w.is,
-      qlabel: "qTranslateFrom", speakText: w.is,
+      qlabel: "qTranslateFrom", speakText: firstForm(w.is),
       options: shuffle([w, ...others]).map(o => ({ text: loc(o), correct: o === w })) };
   }
   if (type === "to") {
@@ -718,12 +749,12 @@ function buildQuestion(type, w, pool) {
     const others = sample(pool.filter(x => x !== w), 3);
     return { type: "choice", subtype: "to", word: w, prompt: loc(w),
       qlabel: "qTranslateTo", speakText: null,
-      options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w, speak: o.is })) };
+      options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w, speak: firstForm(o.is) })) };
   }
   if (type === "listen") {
     const others = sample(pool.filter(x => x !== w), 3);
     return { type: "choice", subtype: "listen", word: w, prompt: null,
-      qlabel: "qListen", speakText: w.is, autoSpeak: true,
+      qlabel: "qListen", speakText: firstForm(w.is), autoSpeak: true,
       options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w })) };
   }
   if (type === "speak") {
@@ -762,10 +793,40 @@ function renderQuestion() {
   check.textContent = t("check");
   check.onclick = onCheck;
 
-  if (q.type === "choice") renderChoice(q, wrap);
+  if (q.type === "intro") renderIntro(q, wrap, footer);
+  else if (q.type === "choice") renderChoice(q, wrap);
   else if (q.type === "build") renderBuild(q, wrap);
   else if (q.type === "speak") renderSpeak(q, wrap, footer);
   else if (q.type === "match") renderMatch(q, wrap, footer);
+}
+
+function renderIntro(q, wrap, footer) {
+  wrap.innerHTML = `<div class="qtype">${t("newWords")}</div><div class="prompt-sub" style="margin-bottom:14px">${t("newWordsSub")}</div>`;
+  const list = document.createElement("div");
+  list.className = "intro-list";
+  q.words.forEach(w => {
+    const card = document.createElement("button");
+    card.className = "intro-card";
+    const hint = w.hint ? `<div class="ic-hint">🗣️ ${esc(w.hint)}</div>` : "";
+    const notes = w.notes ? ` <span style="opacity:.7">(${esc(w.notes)})</span>` : "";
+    card.innerHTML = `
+      <div class="txt">
+        <div class="ic-is">${esc(w.is)}</div>
+        <div class="ic-tr">${esc(loc(w))}${notes}</div>
+        ${hint}
+      </div>
+      <div class="ic-play">🔊</div>`;
+    card.onclick = () => speak(firstForm(w.is));
+    list.appendChild(card);
+  });
+  wrap.appendChild(list);
+
+  // The footer button starts practising (no answer to grade here).
+  answered = true;
+  const check = $("#btn-check");
+  check.className = "btn";
+  check.textContent = t("startPractice");
+  check.onclick = nextQuestion;
 }
 
 function renderChoice(q, wrap) {
@@ -1022,7 +1083,7 @@ function finishLesson() {
   state.progress = state.progress || {};
   if (lesson.unit.id !== "review") state.progress[lesson.unit.id] = true;
   saveState();
-  const acc = Math.round(lesson.correct / lesson.total * 100);
+  const acc = Math.round(lesson.correct / Math.max(1, lesson.gradable) * 100);
   $("#done-title").textContent = t("doneTitle");
   $("#done-sub").textContent = t("doneSub");
   $("#done-xp").textContent = "+" + lesson.xp;
