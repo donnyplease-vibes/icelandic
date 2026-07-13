@@ -196,6 +196,25 @@
   .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
   .fail-screen.active { display:flex; }
 
+  /* ---------- Dialogues ---------- */
+  .dlg-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .dlg-screen.active { display: flex; }
+  .dlg-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--blue); color: #fff; position: sticky; top: 0; z-index: 10; }
+  .dlg-head .back { font-size: 22px; color: #fff; padding: 0 4px; }
+  .dlg-head h2 { margin: 0; font-size: 17px; flex: 1; }
+  .dlg-head .play { background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 7px 12px; font-weight: 800; font-size: 13px; }
+  .dlg-body { padding: 16px 14px 40px; display: flex; flex-direction: column; gap: 12px; }
+  .turn { display: flex; gap: 8px; max-width: 88%; }
+  .turn.you { align-self: flex-end; flex-direction: row-reverse; }
+  .turn .who { font-size: 22px; flex: none; align-self: flex-end; }
+  .bubble { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; box-shadow: var(--shadow); }
+  .turn.you .bubble { background: #eef5fc; border-color: #d3e5f7; }
+  .bubble .is { font-weight: 800; font-size: 16px; }
+  .bubble .tr { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .bubble .hint { font-size: 12px; color: var(--blue); margin-top: 4px; }
+  .bubble .say { margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--blue); display: inline-flex; align-items: center; gap: 5px; }
+  .turn.playing .bubble { outline: 2px solid var(--blue); }
+
   .hidden { display: none !important; }
 </style>
 
@@ -251,6 +270,16 @@
     <button class="btn" id="btn-continue" style="max-width:340px"></button>
   </div>
 
+  <!-- DIALOGUE -->
+  <div id="dlg-screen" class="dlg-screen">
+    <div class="dlg-head">
+      <button class="back" id="dlg-back">←</button>
+      <h2 id="dlg-title"></h2>
+      <button class="play" id="dlg-play"></button>
+    </div>
+    <div class="dlg-body" id="dlg-body"></div>
+  </div>
+
   <!-- FAIL -->
   <div id="fail-screen" class="fail-screen">
     <div class="big">💔</div>
@@ -289,6 +318,8 @@ const UI = {
     failTitle: "Harten op!", failSub: "Geen harten meer. Probeer deze les opnieuw — je kunt het!",
     retry: "Opnieuw proberen",
     startOver: "Overzicht",
+    dialogues: "Gesprekjes", dialoguesSub: "Lees en luister mee",
+    you: "Jij", staff: "Medewerker", playAll: "Alles afspelen", stop: "Stop",
   },
   en: {
     heroSub: "Learn handy Icelandic words and phrases for your trip. Tap 🔊 to hear the pronunciation.",
@@ -311,6 +342,8 @@ const UI = {
     failTitle: "Out of hearts!", failSub: "No hearts left. Try this lesson again — you've got this!",
     retry: "Try again",
     startOver: "Overview",
+    dialogues: "Dialogues", dialoguesSub: "Read & listen along",
+    you: "You", staff: "Staff", playAll: "Play all", stop: "Stop",
   }
 };
 
@@ -439,10 +472,37 @@ const BUILTIN_UNITS = [
   },
 ];
 
-/* If a content.js supplied its own course, use that instead. It must be an
-   array of units shaped exactly like BUILTIN_UNITS above. */
+/* Emoji per category id, used when loading the rich content.js format. */
+const CATEGORY_EMOJI = {
+  pronouns: "🙋", question_words: "❓", numbers: "🔢", greetings: "👋",
+  colors: "🎨", family: "👨‍👩‍👧", body_parts: "🧍", clothing: "🧥",
+  house_home: "🏠", food_drink: "🍽️", animals: "🐑", nature_iceland: "🏔️",
+  weather_seasons: "🌤️", months: "📅", days_time: "🕐", common_verbs: "🏃",
+  common_adjectives: "🔠", feelings: "😊", prepositions: "🔗", restaurant: "🍴",
+  directions_transport: "🧭", accommodation: "🏨", shopping: "🛍️",
+  emergency_health: "🚨", conversation: "💬"
+};
+const DIALOGUE_EMOJI = { checkin: "🏨", ordering: "🍴", gas_station: "⛽" };
+
+/* Course content resolution, most specific wins:
+   1. window.ICELANDIC_DATA  — rich format (categories + hints + dialogues)
+   2. window.ICELANDIC_CONTENT — simple array of units
+   3. BUILTIN_UNITS          — the small built-in course */
 let UNITS = BUILTIN_UNITS;
-if (Array.isArray(window.ICELANDIC_CONTENT) && window.ICELANDIC_CONTENT.length) {
+let DIALOGUES = [];
+let HINT_LEGEND = "";
+
+if (window.ICELANDIC_DATA && Array.isArray(window.ICELANDIC_DATA.categories)) {
+  const data = window.ICELANDIC_DATA;
+  UNITS = data.categories.map(c => ({
+    id: c.id,
+    emoji: CATEGORY_EMOJI[c.id] || "📘",
+    title: c.title,
+    words: c.items.map(it => ({ is: it.is, nl: it.nl, en: it.en, hint: it.hint, notes: it.notes }))
+  }));
+  DIALOGUES = Array.isArray(data.dialogues) ? data.dialogues : [];
+  HINT_LEGEND = (data.meta && data.meta.hint_legend) || "";
+} else if (Array.isArray(window.ICELANDIC_CONTENT) && window.ICELANDIC_CONTENT.length) {
   UNITS = window.ICELANDIC_CONTENT;
 }
 
@@ -525,6 +585,14 @@ function listenOnce({ onResult, onError, onStart, onEnd }) {
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 function sample(a, n) { return shuffle(a).slice(0, n); }
 const $ = sel => document.querySelector(sel);
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* Pronunciation line shown in feedback: the Icelandic word + a simple hint. */
+function pronLine(word) {
+  if (!word || !word.hint) return "";
+  const notes = word.notes ? ` <span style="opacity:.7">(${esc(word.notes)})</span>` : "";
+  return `<small>🗣️ ${esc(word.is)} — <b>${esc(word.hint)}</b>${notes}</small>`;
+}
 
 /* =====================================================================
    HOME
@@ -578,6 +646,25 @@ function renderHome() {
     btn.innerHTML = `<div class="emoji">🔁</div><div class="info"><div class="t">${t("review")}</div><div class="d">${UNITS.reduce((a,u)=>a+u.words.length,0)} ${t("words")}</div></div><div class="badge">▶️</div>`;
     btn.onclick = () => startLesson({ id: "review", title: { nl: t("review"), en: t("review") }, words: UNITS.flatMap(u => u.words) });
     div.querySelector(".lessons").appendChild(btn);
+    box.appendChild(div);
+  }
+
+  // Dialogues section
+  if (DIALOGUES.length) {
+    const div = document.createElement("div");
+    div.className = "unit";
+    div.innerHTML = `<div class="unit-head"><div class="num">💬</div><div><h2>${t("dialogues")}</h2><div class="sub">${t("dialoguesSub")}</div></div></div><div class="lessons"></div>`;
+    const list = div.querySelector(".lessons");
+    DIALOGUES.forEach(dlg => {
+      const btn = document.createElement("button");
+      btn.className = "lesson";
+      const first = dlg.turns[0];
+      btn.innerHTML = `<div class="emoji">${DIALOGUE_EMOJI[dlg.id] || "💬"}</div>
+        <div class="info"><div class="t">${esc(dlg.title[lang])}</div><div class="d">${esc(first ? first.is : "")}</div></div>
+        <div class="badge">▶️</div>`;
+      btn.onclick = () => openDialogue(dlg);
+      list.appendChild(btn);
+    });
     box.appendChild(div);
   }
 
@@ -776,9 +863,10 @@ function renderBuild(q, wrap) {
 }
 
 function renderSpeak(q, wrap, footer) {
+  const hintLine = q.word && q.word.hint ? `<div class="prompt-sub" style="margin-top:-12px">🗣️ ${esc(q.word.hint)}</div>` : "";
   wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>
-    <div class="prompt">${q.prompt}</div>
-    <div class="prompt-sub">${q.translation}</div>`;
+    <div class="prompt">${esc(q.prompt)}</div>
+    <div class="prompt-sub">${esc(q.translation)}</div>${hintLine}`;
   const row = document.createElement("div"); row.className = "speak-row";
   const hear = document.createElement("button"); hear.className = "speak-btn";
   hear.innerHTML = `🔊 ${t("tapListen")}`; hear.onclick = () => speak(q.speakText);
@@ -908,12 +996,12 @@ function onCheck() {
     lesson.correct++;
     lesson.xp += 10;
     footer.className = "footer correct";
-    fb.innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`;
+    fb.innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}${pronLine(res.word)}</div></div>`;
   } else {
     lesson.hearts--;
     $("#heart-count").textContent = lesson.hearts;
     footer.className = "footer wrong";
-    fb.innerHTML = `<div class="feedback wrong"><span class="ic">❌</span><div>${t("wrong")}<small>${t("answerIs")} ${res.answer}</small></div></div>`;
+    fb.innerHTML = `<div class="feedback wrong"><span class="ic">❌</span><div>${t("wrong")}<small>${t("answerIs")} ${res.answer}</small>${pronLine(res.word)}</div></div>`;
   }
   const check = $("#btn-check");
   check.className = "btn"; check.textContent = t("cont");
@@ -954,9 +1042,70 @@ function showFail() {
   showScreen("fail-screen");
 }
 
+/* =====================================================================
+   DIALOGUES
+   ===================================================================== */
+let dlgPlayTimer = null;
+
+function openDialogue(dlg) {
+  $("#dlg-title").textContent = dlg.title[lang];
+  const body = $("#dlg-body");
+  body.innerHTML = "";
+  dlg.turns.forEach((turn, i) => {
+    const who = turn.speaker === "you" ? "you" : "staff";
+    const row = document.createElement("div");
+    row.className = "turn " + who;
+    row.dataset.idx = i;
+    const hint = turn.hint ? `<div class="hint">🗣️ ${esc(turn.hint)}</div>` : "";
+    row.innerHTML = `
+      <div class="who">${who === "you" ? "🧑" : "🧑‍💼"}</div>
+      <div class="bubble">
+        <div class="is">${esc(turn.is)}</div>
+        <div class="tr">${esc(turn[lang])}</div>
+        ${hint}
+        <button class="say">🔊 ${t(who === "you" ? "you" : "staff")}</button>
+      </div>`;
+    row.querySelector(".say").onclick = () => speak(turn.is);
+    body.appendChild(row);
+  });
+  setupDialoguePlay(dlg);
+  showScreen("dlg-screen");
+}
+
+function stopDialoguePlay() {
+  if (dlgPlayTimer) { clearTimeout(dlgPlayTimer); dlgPlayTimer = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  document.querySelectorAll(".turn.playing").forEach(t => t.classList.remove("playing"));
+}
+
+function setupDialoguePlay(dlg) {
+  const btn = $("#dlg-play");
+  const setIdle = () => { btn.innerHTML = `▶︎ ${t("playAll")}`; btn.dataset.on = ""; };
+  setIdle();
+  btn.onclick = () => {
+    if (btn.dataset.on) { stopDialoguePlay(); setIdle(); return; }
+    btn.innerHTML = `■ ${t("stop")}`; btn.dataset.on = "1";
+    let i = 0;
+    const rows = Array.from($("#dlg-body").children);
+    const step = () => {
+      rows.forEach(r => r.classList.remove("playing"));
+      if (i >= dlg.turns.length) { setIdle(); return; }
+      const row = rows[i];
+      row.classList.add("playing");
+      row.scrollIntoView({ block: "center", behavior: "smooth" });
+      speak(dlg.turns[i].is);
+      // advance based on utterance length (fallback timing)
+      const words = dlg.turns[i].is.split(" ").length;
+      dlgPlayTimer = setTimeout(() => { i++; step(); }, 1400 + words * 450);
+    };
+    step();
+  };
+}
+
 /* ---------- screens ---------- */
 function showScreen(id) {
-  ["home", "lesson-screen", "done-screen", "fail-screen"].forEach(s => {
+  if (id !== "dlg-screen") stopDialoguePlay();
+  ["home", "lesson-screen", "done-screen", "fail-screen", "dlg-screen"].forEach(s => {
     const el = $("#" + s);
     if (s === "home") el.style.display = (id === "home") ? "block" : "none";
     else el.classList.toggle("active", s === id);
@@ -966,6 +1115,7 @@ function showScreen(id) {
 
 /* ---------- events ---------- */
 $("#btn-quit").onclick = () => { if (confirm("Les afbreken?")) renderHome(); };
+$("#dlg-back").onclick = () => { stopDialoguePlay(); renderHome(); };
 document.querySelectorAll(".lang-toggle button").forEach(b => {
   b.onclick = () => { lang = b.dataset.lang; state.lang = lang; saveState(); renderHome(); };
 });

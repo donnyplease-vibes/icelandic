@@ -14,8 +14,15 @@ beginscherm" er een app-icoon van maken die ook offline werkt.
 
 ## Wat kun je ermee?
 
-- **8 thema's**: begroetingen, kennismaken, getallen, eten & drinken,
-  onderweg, overnachten & winkelen, noodgevallen, natuur & bezienswaardigheden.
+- **25 thema's / ~416 woorden & zinnen** (via `content.js`): voornaamwoorden,
+  vraagwoorden, getallen, begroetingen, kleuren, familie, lichaam, kleding,
+  huis, eten & drinken, dieren, natuur, weer, maanden, dagen & tijd,
+  werkwoorden, bijvoeglijke naamwoorden, gevoelens, voorzetsels, restaurant,
+  wegwijs & vervoer, verblijf, winkelen, noodgeval, en small talk.
+- **Uitspraak-hints** (fonetisch, NL-vriendelijk) bij elk antwoord en op de
+  spreekoefening — IJslands klinkt immers niet zoals het geschreven staat.
+- **💬 Gesprekjes-modus**: complete dialoogjes (inchecken, bestellen, tanken)
+  om mee te lezen en te beluisteren, met een "alles afspelen"-knop.
 - **5 oefentypes**, willekeurig gemixt per les:
   - 🔤 Vertaal IJslands → NL/EN (meerkeuze)
   - 🔤 Vertaal NL/EN → IJslands (meerkeuze)
@@ -91,17 +98,31 @@ Plak dit in een Sonnet-query om direct een geldig `content.js` te krijgen:
 > Houd zinnen kort (max ~6 woorden). Geef alleen de JavaScript-code terug, geen
 > uitleg.
 
-## Nog een handige Sonnet-opdracht?
+## Rijk formaat (met hints & dialogen)
 
-Ja — twee die goed van pas komen:
+De meegeleverde `content.js` gebruikt het uitgebreide formaat
+`window.ICELANDIC_DATA`:
 
-1. **Uitspraak-hints (fonetiek).** Laat Sonnet per woord een simpele
-   NL-fonetische hint geven, bijv. `Góðan dag` → "GO-than dahg (de ð klinkt als
-   de 'th' in het Engelse *this*)". Voeg dan een veld `hint` toe aan elk item;
-   ik kan de app dat laten tonen bij het antwoord. Dit helpt enorm omdat
-   IJslandse spelling niet klinkt zoals het eruitziet.
-2. **Mini-dialoogjes per situatie.** Laat Sonnet 5–10 korte dialoogjes maken
-   (inchecken bij hotel, bestellen in café, benzine tanken) met beurt-voor-beurt
-   IJslands + NL/EN. Daar kan ik een aparte "gesprekken"-modus van maken.
+```js
+window.ICELANDIC_DATA = {
+  meta: { hint_legend: "uitleg van de uitspraakgids…" },
+  categories: [
+    { id: "greetings", title: { en, nl }, items: [
+      { is: "Takk fyrir", en: "Thank you", nl: "Dank je wel", hint: "tahk FI-rir" }
+    ]}
+  ],
+  dialogues: [
+    { id: "checkin", title: { en, nl }, turns: [
+      { speaker: "staff", is: "…", en: "…", nl: "…", hint: "…" },
+      { speaker: "you",   is: "…", en: "…", nl: "…", hint: "…" }
+    ]}
+  ]
+};
+```
 
-Zeg maar welke je wilt, dan bouw ik het veld/scherm ervoor in.
+De app kiest automatisch: `ICELANDIC_DATA` (rijk) → `ICELANDIC_CONTENT`
+(simpel) → ingebouwde lessen. Een emoji per categorie zit in de app zelf
+(`CATEGORY_EMOJI`); onbekende id's krijgen 📘.
+
+Wil je meer materiaal genereren, laat Sonnet dan exact dit formaat aanhouden
+(zelfde veldnamen, correcte IJslandse tekens þ ð æ ö á é í ó ú ý, korte zinnen).
