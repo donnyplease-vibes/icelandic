@@ -1,0 +1,974 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#02529c" />
+<title>Læra íslensku – IJslands leren</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇸</text></svg>" />
+<style>
+  :root {
+    --blue: #02529c;
+    --blue-dark: #023d75;
+    --red: #dc1e35;
+    --white: #ffffff;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --ink: #14202e;
+    --muted: #6b7a8d;
+    --line: #e3e9f1;
+    --green: #38b000;
+    --green-dark: #2d8a00;
+    --gold: #ffb400;
+    --shadow: 0 4px 0 rgba(0,0,0,.08);
+    --radius: 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    overscroll-behavior-y: contain;
+  }
+  #app {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--blue);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar .stat { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; }
+  .topbar .stat .ic { font-size: 18px; }
+  .topbar .spacer { flex: 1; }
+  .lang-toggle {
+    display: flex; background: rgba(255,255,255,.18); border-radius: 999px; padding: 2px; font-size: 12px; font-weight: 800;
+  }
+  .lang-toggle button { color: #fff; padding: 4px 9px; border-radius: 999px; opacity: .7; }
+  .lang-toggle button.on { background: #fff; color: var(--blue); opacity: 1; }
+
+  /* ---------- Home / path ---------- */
+  .home { padding: 18px 18px 110px; }
+  .hero {
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    color: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .hero p { margin: 0; opacity: .85; font-size: 14px; line-height: 1.4; }
+  .hero .flag { font-size: 26px; }
+
+  .unit { margin-bottom: 26px; }
+  .unit-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .unit-head .num {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none;
+  }
+  .unit-head h2 { margin: 0; font-size: 17px; }
+  .unit-head .sub { font-size: 12px; color: var(--muted); }
+
+  .lessons { display: flex; flex-direction: column; gap: 12px; }
+  .lesson {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow); border: 1px solid var(--line); width: 100%;
+    transition: transform .06s;
+  }
+  .lesson:active { transform: scale(.98); }
+  .lesson .emoji { font-size: 26px; width: 42px; height: 42px; display: grid; place-items: center; flex: none; }
+  .lesson .info { flex: 1; min-width: 0; }
+  .lesson .info .t { font-weight: 800; font-size: 15px; }
+  .lesson .info .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .lesson .bar { height: 7px; background: var(--line); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+  .lesson .bar > span { display: block; height: 100%; background: var(--green); border-radius: 999px; width: 0; }
+  .lesson .badge { font-size: 22px; flex: none; }
+  .lesson.done { border-color: #cfe9c0; }
+
+  /* ---------- Lesson screen ---------- */
+  .lesson-screen { display: none; flex-direction: column; min-height: 100vh; padding: 0; }
+  .lesson-screen.active { display: flex; }
+  .lhead { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .lhead .x { font-size: 26px; color: var(--muted); line-height: 1; padding: 0 4px; }
+  .progress { flex: 1; height: 14px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress > span { display: block; height: 100%; background: var(--green); border-radius: 999px; transition: width .3s; }
+  .hearts { display: flex; align-items: center; gap: 3px; font-weight: 800; color: var(--red); }
+
+  .qwrap { flex: 1; padding: 8px 18px 18px; display: flex; flex-direction: column; }
+  .qtype { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
+  .prompt { font-size: 23px; font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+  .prompt-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  .speak-row { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .speak-btn {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: #fff;
+    padding: 12px 16px; border-radius: 14px; font-weight: 800; font-size: 15px; box-shadow: var(--shadow);
+  }
+  .speak-btn:active { transform: translateY(2px); box-shadow: none; }
+  .speak-btn.big { font-size: 22px; padding: 18px 22px; }
+
+  .choices { display: flex; flex-direction: column; gap: 12px; }
+  .choice {
+    text-align: left; background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px;
+    border-radius: 14px; padding: 15px 16px; font-size: 16px; font-weight: 600; color: var(--ink);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .choice:active { transform: translateY(1px); }
+  .choice .num { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--muted); flex: none; }
+  .choice.sel { border-color: var(--blue); background: #eef5fc; }
+  .choice.correct { border-color: var(--green); background: #eaf7e3; color: var(--green-dark); }
+  .choice.wrong { border-color: var(--red); background: #fdeaec; color: var(--red); }
+  .choice.disabled { pointer-events: none; opacity: .55; }
+
+  /* word bank */
+  .answer-area {
+    min-height: 58px; border-bottom: 2px dashed var(--line); display: flex; flex-wrap: wrap; gap: 8px;
+    align-content: flex-start; padding: 6px 2px 12px; margin-bottom: 18px;
+  }
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile {
+    background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px;
+    padding: 10px 14px; font-size: 16px; font-weight: 700;
+  }
+  .tile:active { transform: translateY(1px); }
+  .tile.used { visibility: hidden; }
+
+  /* match pairs */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 12px; }
+  .mtile {
+    background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px;
+    padding: 15px 12px; font-size: 15px; font-weight: 700; text-align: center; min-height: 54px; display: grid; place-items: center;
+  }
+  .mtile.sel { border-color: var(--blue); background: #eef5fc; }
+  .mtile.matched { border-color: var(--green); background: #eaf7e3; color: var(--green-dark); opacity: .6; pointer-events: none; }
+  .mtile.miss { border-color: var(--red); background: #fdeaec; animation: shake .3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  /* ---------- Footer / check ---------- */
+  .footer {
+    padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: var(--card);
+  }
+  .footer.correct { background: #eaf7e3; border-color: #cfe9c0; }
+  .footer.wrong { background: #fdeaec; border-color: #f3c9cf; }
+  .feedback { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 800; }
+  .feedback .ic { font-size: 24px; }
+  .feedback.correct { color: var(--green-dark); }
+  .feedback.wrong { color: var(--red); }
+  .feedback small { display: block; font-weight: 600; color: var(--ink); opacity: .8; font-size: 13px; margin-top: 2px; }
+  .btn {
+    width: 100%; padding: 15px; border-radius: 14px; font-size: 16px; font-weight: 800; color: #fff;
+    background: var(--green); box-shadow: 0 4px 0 var(--green-dark); text-transform: uppercase; letter-spacing: .5px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .btn.disabled { background: var(--line); color: var(--muted); box-shadow: 0 4px 0 #d3dbe6; pointer-events: none; }
+  .btn.grey { background: #8aa0b6; box-shadow: 0 4px 0 #6f8296; }
+
+  /* ---------- Done screen ---------- */
+  .done-screen { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 100vh; padding: 30px; gap: 8px; }
+  .done-screen.active { display: flex; }
+  .done-screen .big { font-size: 70px; }
+  .done-screen h2 { margin: 6px 0; font-size: 24px; }
+  .done-screen p { color: var(--muted); margin: 0 0 18px; }
+  .stat-cards { display: flex; gap: 12px; margin-bottom: 24px; width: 100%; max-width: 340px; }
+  .stat-card { flex: 1; border-radius: 14px; padding: 12px; color: #fff; }
+  .stat-card.xp { background: var(--gold); }
+  .stat-card.acc { background: var(--green); }
+  .stat-card .v { font-size: 22px; font-weight: 800; }
+  .stat-card .l { font-size: 12px; opacity: .9; }
+
+  /* ---------- Failed (no hearts) ---------- */
+  .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
+  .fail-screen.active { display:flex; }
+
+  .hidden { display: none !important; }
+</style>
+
+<!-- Optional: drop in generated material. If content.js defines
+     window.ICELANDIC_CONTENT it fully replaces the built-in course below. -->
+<script src="content.js" onerror="void 0"></script>
+
+<div id="app">
+  <!-- HOME -->
+  <div id="home" class="home">
+    <div class="topbar" style="border-radius:16px; margin:-2px 0 18px; position:static;">
+      <div class="stat"><span class="ic">🔥</span><span id="streak">0</span></div>
+      <div class="stat"><span class="ic">⭐</span><span id="xp">0</span></div>
+      <div class="spacer"></div>
+      <div class="lang-toggle">
+        <button data-lang="nl" class="on">NL</button>
+        <button data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="flag">🇮🇸</div>
+      <h1 id="hero-title">Læra íslensku</h1>
+      <p id="hero-sub"></p>
+    </div>
+
+    <div id="units"></div>
+  </div>
+
+  <!-- LESSON -->
+  <div id="lesson-screen" class="lesson-screen">
+    <div class="lhead">
+      <button class="x" id="btn-quit">✕</button>
+      <div class="progress"><span id="prog-bar"></span></div>
+      <div class="hearts">❤️ <span id="heart-count">3</span></div>
+    </div>
+    <div class="qwrap" id="qwrap"></div>
+    <div class="footer" id="footer">
+      <div id="feedback"></div>
+      <button class="btn disabled" id="btn-check"></button>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div id="done-screen" class="done-screen">
+    <div class="big">🎉</div>
+    <h2 id="done-title"></h2>
+    <p id="done-sub"></p>
+    <div class="stat-cards">
+      <div class="stat-card xp"><div class="v" id="done-xp">0</div><div class="l" id="done-xp-l">XP</div></div>
+      <div class="stat-card acc"><div class="v" id="done-acc">0%</div><div class="l" id="done-acc-l">Goed</div></div>
+    </div>
+    <button class="btn" id="btn-continue" style="max-width:340px"></button>
+  </div>
+
+  <!-- FAIL -->
+  <div id="fail-screen" class="fail-screen">
+    <div class="big">💔</div>
+    <h2 id="fail-title"></h2>
+    <p id="fail-sub"></p>
+    <button class="btn grey" id="btn-retry" style="max-width:340px"></button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   Læra íslensku — a small Duolingo-style Icelandic trainer.
+   Single file, no dependencies. Progress is saved in localStorage.
+   ===================================================================== */
+
+/* ---------- UI strings (NL / EN) ---------- */
+const UI = {
+  nl: {
+    heroSub: "Leer handige IJslandse woorden en zinnen voor je vakantie. Tik op 🔊 om de uitspraak te horen.",
+    lessons: "lessen", words: "woorden",
+    review: "Herhaling",
+    check: "Nakijken", cont: "Doorgaan", tapListen: "Tik en luister",
+    correct: "Goed zo!", wrong: "Niet helemaal…", answerIs: "Antwoord:",
+    qTranslateTo: "Vertaal naar het IJslands",
+    qTranslateFrom: "Wat betekent dit?",
+    qBuild: "Bouw de zin in het IJslands",
+    qListen: "Wat hoor je?",
+    qSpeak: "Spreek uit",
+    qMatch: "Koppel de paren",
+    tapSpeak: "Tik en spreek", listening: "Luisteren…", heard: "Gehoord:",
+    micDenied: "Microfoon geweigerd of niet beschikbaar.",
+    skip: "Overslaan", tryAgain: "Nog eens",
+    doneTitle: "Les voltooid!", doneSub: "Frábært! (Geweldig!)",
+    xp: "XP", acc: "Goed",
+    continue: "Doorgaan", backHome: "Terug naar overzicht",
+    failTitle: "Harten op!", failSub: "Geen harten meer. Probeer deze les opnieuw — je kunt het!",
+    retry: "Opnieuw proberen",
+    startOver: "Overzicht",
+  },
+  en: {
+    heroSub: "Learn handy Icelandic words and phrases for your trip. Tap 🔊 to hear the pronunciation.",
+    lessons: "lessons", words: "words",
+    review: "Review",
+    check: "Check", cont: "Continue", tapListen: "Tap and listen",
+    correct: "Nice!", wrong: "Not quite…", answerIs: "Answer:",
+    qTranslateTo: "Translate to Icelandic",
+    qTranslateFrom: "What does this mean?",
+    qBuild: "Build the Icelandic sentence",
+    qListen: "What do you hear?",
+    qSpeak: "Say it out loud",
+    qMatch: "Match the pairs",
+    tapSpeak: "Tap and speak", listening: "Listening…", heard: "Heard:",
+    micDenied: "Microphone denied or unavailable.",
+    skip: "Skip", tryAgain: "Again",
+    doneTitle: "Lesson complete!", doneSub: "Frábært! (Awesome!)",
+    xp: "XP", acc: "Correct",
+    continue: "Continue", backHome: "Back to overview",
+    failTitle: "Out of hearts!", failSub: "No hearts left. Try this lesson again — you've got this!",
+    retry: "Try again",
+    startOver: "Overview",
+  }
+};
+
+/* ---------- Course content ----------
+   Each item: is = Icelandic, nl = Dutch, en = English, emoji optional.
+*/
+const BUILTIN_UNITS = [
+  {
+    id: "greet", emoji: "👋", title: { nl: "Begroetingen", en: "Greetings" },
+    words: [
+      { is: "Halló", nl: "Hallo", en: "Hello" },
+      { is: "Góðan dag", nl: "Goedendag", en: "Good day" },
+      { is: "Gott kvöld", nl: "Goedenavond", en: "Good evening" },
+      { is: "Bless", nl: "Doei", en: "Bye" },
+      { is: "Takk", nl: "Dank je", en: "Thanks" },
+      { is: "Takk fyrir", nl: "Bedankt", en: "Thank you" },
+      { is: "Já", nl: "Ja", en: "Yes" },
+      { is: "Nei", nl: "Nee", en: "No" },
+      { is: "Afsakið", nl: "Excuseer", en: "Excuse me" },
+      { is: "Fyrirgefðu", nl: "Sorry", en: "Sorry" },
+      { is: "Gjörðu svo vel", nl: "Alsjeblieft", en: "Here you go" },
+    ]
+  },
+  {
+    id: "meet", emoji: "🤝", title: { nl: "Kennismaken", en: "Getting to know" },
+    words: [
+      { is: "Hvað heitir þú?", nl: "Hoe heet je?", en: "What's your name?" },
+      { is: "Ég heiti Alex", nl: "Ik heet Alex", en: "My name is Alex" },
+      { is: "Hvernig hefur þú það?", nl: "Hoe gaat het?", en: "How are you?" },
+      { is: "Ég hef það gott", nl: "Het gaat goed", en: "I'm good" },
+      { is: "Gaman að kynnast þér", nl: "Leuk je te ontmoeten", en: "Nice to meet you" },
+      { is: "Hvaðan ertu?", nl: "Waar kom je vandaan?", en: "Where are you from?" },
+      { is: "Ég er frá Hollandi", nl: "Ik kom uit Nederland", en: "I'm from the Netherlands" },
+      { is: "Talar þú ensku?", nl: "Spreek je Engels?", en: "Do you speak English?" },
+      { is: "Ég tala ekki íslensku", nl: "Ik spreek geen IJslands", en: "I don't speak Icelandic" },
+      { is: "Ég skil ekki", nl: "Ik begrijp het niet", en: "I don't understand" },
+    ]
+  },
+  {
+    id: "num", emoji: "🔢", title: { nl: "Getallen", en: "Numbers" },
+    words: [
+      { is: "einn", nl: "een", en: "one" },
+      { is: "tveir", nl: "twee", en: "two" },
+      { is: "þrír", nl: "drie", en: "three" },
+      { is: "fjórir", nl: "vier", en: "four" },
+      { is: "fimm", nl: "vijf", en: "five" },
+      { is: "sex", nl: "zes", en: "six" },
+      { is: "sjö", nl: "zeven", en: "seven" },
+      { is: "átta", nl: "acht", en: "eight" },
+      { is: "níu", nl: "negen", en: "nine" },
+      { is: "tíu", nl: "tien", en: "ten" },
+      { is: "hundrað", nl: "honderd", en: "hundred" },
+    ]
+  },
+  {
+    id: "food", emoji: "🍽️", title: { nl: "Eten & drinken", en: "Food & drink" },
+    words: [
+      { is: "vatn", nl: "water", en: "water" },
+      { is: "kaffi", nl: "koffie", en: "coffee" },
+      { is: "bjór", nl: "bier", en: "beer" },
+      { is: "matseðill", nl: "de menukaart", en: "the menu" },
+      { is: "brauð", nl: "brood", en: "bread" },
+      { is: "fiskur", nl: "vis", en: "fish" },
+      { is: "súpa", nl: "soep", en: "soup" },
+      { is: "Ég ætla að fá kaffi", nl: "Ik wil graag koffie", en: "I'd like a coffee" },
+      { is: "Reikninginn, takk", nl: "De rekening, alstublieft", en: "The bill, please" },
+      { is: "Það var gott", nl: "Het was lekker", en: "It was good" },
+      { is: "Skál!", nl: "Proost!", en: "Cheers!" },
+    ]
+  },
+  {
+    id: "way", emoji: "🧭", title: { nl: "Onderweg", en: "Getting around" },
+    words: [
+      { is: "Hvar er klósettið?", nl: "Waar is het toilet?", en: "Where is the toilet?" },
+      { is: "til hægri", nl: "naar rechts", en: "to the right" },
+      { is: "til vinstri", nl: "naar links", en: "to the left" },
+      { is: "beint áfram", nl: "rechtdoor", en: "straight ahead" },
+      { is: "flugvöllur", nl: "luchthaven", en: "airport" },
+      { is: "rúta", nl: "de bus", en: "the bus" },
+      { is: "bensínstöð", nl: "benzinestation", en: "gas station" },
+      { is: "Hvað kostar þetta?", nl: "Wat kost dit?", en: "How much is this?" },
+      { is: "Hvar er...?", nl: "Waar is...?", en: "Where is...?" },
+      { is: "kort", nl: "kaart", en: "map" },
+    ]
+  },
+  {
+    id: "stay", emoji: "🏨", title: { nl: "Overnachten & winkelen", en: "Stay & shopping" },
+    words: [
+      { is: "hótel", nl: "hotel", en: "hotel" },
+      { is: "herbergi", nl: "kamer", en: "room" },
+      { is: "lykill", nl: "sleutel", en: "key" },
+      { is: "Ég er með bókun", nl: "Ik heb een reservering", en: "I have a booking" },
+      { is: "verslun", nl: "winkel", en: "shop" },
+      { is: "opið", nl: "open", en: "open" },
+      { is: "lokað", nl: "gesloten", en: "closed" },
+      { is: "dýrt", nl: "duur", en: "expensive" },
+      { is: "ódýrt", nl: "goedkoop", en: "cheap" },
+    ]
+  },
+  {
+    id: "help", emoji: "🚨", title: { nl: "Noodgevallen", en: "Emergencies" },
+    words: [
+      { is: "Hjálp!", nl: "Help!", en: "Help!" },
+      { is: "Ég þarf lækni", nl: "Ik heb een dokter nodig", en: "I need a doctor" },
+      { is: "Hringdu á lögregluna", nl: "Bel de politie", en: "Call the police" },
+      { is: "sjúkrahús", nl: "ziekenhuis", en: "hospital" },
+      { is: "apótek", nl: "apotheek", en: "pharmacy" },
+      { is: "Ég er veikur", nl: "Ik ben ziek", en: "I'm sick" },
+      { is: "Ég er týndur", nl: "Ik ben verdwaald", en: "I'm lost" },
+    ]
+  },
+  {
+    id: "nature", emoji: "🏔️", title: { nl: "Natuur & bezienswaardigheden", en: "Nature & sights" },
+    words: [
+      { is: "foss", nl: "waterval", en: "waterfall" },
+      { is: "jökull", nl: "gletsjer", en: "glacier" },
+      { is: "norðurljós", nl: "noorderlicht", en: "northern lights" },
+      { is: "hver", nl: "warmwaterbron", en: "hot spring" },
+      { is: "eldfjall", nl: "vulkaan", en: "volcano" },
+      { is: "fjall", nl: "berg", en: "mountain" },
+      { is: "strönd", nl: "strand", en: "beach" },
+      { is: "veður", nl: "het weer", en: "the weather" },
+      { is: "kalt", nl: "koud", en: "cold" },
+      { is: "fallegt", nl: "mooi", en: "beautiful" },
+    ]
+  },
+];
+
+/* If a content.js supplied its own course, use that instead. It must be an
+   array of units shaped exactly like BUILTIN_UNITS above. */
+let UNITS = BUILTIN_UNITS;
+if (Array.isArray(window.ICELANDIC_CONTENT) && window.ICELANDIC_CONTENT.length) {
+  UNITS = window.ICELANDIC_CONTENT;
+}
+
+/* ---------- State ---------- */
+const SAVE_KEY = "islenska_v1";
+let state = loadState();
+let lang = state.lang || "nl";
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function t(key) { return UI[lang][key]; }
+function loc(w) { return w[lang]; } // localized translation of a word
+
+/* streak bookkeeping */
+function touchStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastDay === today) return;
+  const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  state.streak = (state.lastDay === y) ? (state.streak || 0) + 1 : 1;
+  state.lastDay = today;
+  saveState();
+}
+
+/* ---------- Speech (Icelandic TTS) ---------- */
+let voices = [];
+function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const isVoice = voices.find(v => /^is/i.test(v.lang));
+  if (isVoice) u.voice = isVoice;
+  u.lang = isVoice ? isVoice.lang : "is-IS";
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Speech recognition (pronunciation practice) ----------
+   Uses the Web Speech API. Icelandic (is-IS) recognition is not supported
+   by every browser/OS, so this feature degrades gracefully: if it isn't
+   available the "speak" exercise is simply never generated. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const speechRecognitionAvailable = !!SR;
+
+function normalizeText(s) {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "") // strip accents for lenient match
+    .replace(/[^a-zðþ ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function listenOnce({ onResult, onError, onStart, onEnd }) {
+  if (!SR) { onError && onError("unsupported"); return null; }
+  const rec = new SR();
+  rec.lang = "is-IS";
+  rec.interimResults = false;
+  rec.maxAlternatives = 5;
+  rec.onstart = () => onStart && onStart();
+  rec.onerror = e => onError && onError(e.error || "error");
+  rec.onend = () => onEnd && onEnd();
+  rec.onresult = e => {
+    const alts = [];
+    for (let i = 0; i < e.results[0].length; i++) alts.push(e.results[0][i].transcript);
+    onResult && onResult(alts);
+  };
+  try { rec.start(); } catch (_) { onError && onError("error"); }
+  return rec;
+}
+
+/* ---------- Helpers ---------- */
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function sample(a, n) { return shuffle(a).slice(0, n); }
+const $ = sel => document.querySelector(sel);
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function renderHome() {
+  $("#hero-title").textContent = "Læra íslensku";
+  $("#hero-sub").textContent = t("heroSub");
+  $("#streak").textContent = state.streak || 0;
+  $("#xp").textContent = state.xp || 0;
+  document.querySelectorAll(".lang-toggle button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+
+  const prog = state.progress || {};
+  const box = $("#units");
+  box.innerHTML = "";
+  UNITS.forEach((unit, i) => {
+    const div = document.createElement("div");
+    div.className = "unit";
+    const done = prog[unit.id] ? 100 : 0;
+    div.innerHTML = `
+      <div class="unit-head">
+        <div class="num">${i + 1}</div>
+        <div>
+          <h2>${unit.emoji} ${unit.title[lang]}</h2>
+          <div class="sub">${unit.words.length} ${t("words")}</div>
+        </div>
+      </div>
+      <div class="lessons"></div>`;
+    const lessonBtn = document.createElement("button");
+    lessonBtn.className = "lesson" + (done ? " done" : "");
+    lessonBtn.innerHTML = `
+      <div class="emoji">${unit.emoji}</div>
+      <div class="info">
+        <div class="t">${unit.title[lang]}</div>
+        <div class="d">${previewWord(unit)}</div>
+        <div class="bar"><span style="width:${done}%"></span></div>
+      </div>
+      <div class="badge">${done ? "⭐" : "▶️"}</div>`;
+    lessonBtn.onclick = () => startLesson(unit);
+    div.querySelector(".lessons").appendChild(lessonBtn);
+    box.appendChild(div);
+  });
+
+  // Review lesson (all learned words) once user finished at least 2 units
+  const finished = Object.keys(prog).length;
+  if (finished >= 2) {
+    const div = document.createElement("div");
+    div.className = "unit";
+    div.innerHTML = `<div class="unit-head"><div class="num">★</div><div><h2>🔁 ${t("review")}</h2><div class="sub">${t("review")}</div></div></div><div class="lessons"></div>`;
+    const btn = document.createElement("button");
+    btn.className = "lesson";
+    btn.innerHTML = `<div class="emoji">🔁</div><div class="info"><div class="t">${t("review")}</div><div class="d">${UNITS.reduce((a,u)=>a+u.words.length,0)} ${t("words")}</div></div><div class="badge">▶️</div>`;
+    btn.onclick = () => startLesson({ id: "review", title: { nl: t("review"), en: t("review") }, words: UNITS.flatMap(u => u.words) });
+    div.querySelector(".lessons").appendChild(btn);
+    box.appendChild(div);
+  }
+
+  showScreen("home");
+}
+function previewWord(unit) {
+  const w = unit.words[0];
+  return `${w.is} · ${loc(w)}`;
+}
+
+/* =====================================================================
+   LESSON ENGINE
+   ===================================================================== */
+let lesson = null;
+
+function startLesson(unit) {
+  const pool = unit.words;
+  // Build a queue of questions of mixed types.
+  const picks = sample(pool, Math.min(pool.length, 8));
+  const questions = [];
+  picks.forEach((w, i) => {
+    const type = pickType(i, pool.length);
+    questions.push(buildQuestion(type, w, pool));
+  });
+  // Add one match round if the pool is big enough
+  if (pool.length >= 6) {
+    questions.splice(Math.min(3, questions.length), 0, buildMatch(pool));
+  }
+  lesson = { unit, questions, idx: 0, hearts: 3, correct: 0, total: questions.length, xp: 0 };
+  renderQuestion();
+  showScreen("lesson-screen");
+}
+
+function pickType(i, poolSize) {
+  const types = ["from", "to", "listen"];
+  if (poolSize >= 4) types.push("build");
+  if (speechRecognitionAvailable) types.push("speak");
+  return types[i % types.length];
+}
+
+function buildQuestion(type, w, pool) {
+  if (type === "from") {
+    // Icelandic -> translation, multiple choice
+    const others = sample(pool.filter(x => x !== w), 3);
+    return { type: "choice", subtype: "from", word: w, prompt: w.is,
+      qlabel: "qTranslateFrom", speakText: w.is,
+      options: shuffle([w, ...others]).map(o => ({ text: loc(o), correct: o === w })) };
+  }
+  if (type === "to") {
+    // translation -> Icelandic, multiple choice
+    const others = sample(pool.filter(x => x !== w), 3);
+    return { type: "choice", subtype: "to", word: w, prompt: loc(w),
+      qlabel: "qTranslateTo", speakText: null,
+      options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w, speak: o.is })) };
+  }
+  if (type === "listen") {
+    const others = sample(pool.filter(x => x !== w), 3);
+    return { type: "choice", subtype: "listen", word: w, prompt: null,
+      qlabel: "qListen", speakText: w.is, autoSpeak: true,
+      options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w })) };
+  }
+  if (type === "speak") {
+    return { type: "speak", word: w, prompt: w.is, translation: loc(w),
+      qlabel: "qSpeak", speakText: w.is };
+  }
+  // build: word bank
+  const target = w.is.replace(/[?!.]/g, "").split(" ").filter(Boolean);
+  const distractPool = pool.flatMap(x => x.is.replace(/[?!.]/g, "").split(" ")).filter(x => !target.includes(x));
+  const distract = sample([...new Set(distractPool)], Math.min(3, distractPool.length));
+  return { type: "build", word: w, prompt: loc(w), qlabel: "qBuild", speakText: w.is,
+    target, tiles: shuffle([...target, ...distract]) };
+}
+
+function buildMatch(pool) {
+  const picks = sample(pool, Math.min(4, pool.length));
+  return { type: "match", qlabel: "qMatch", pairs: picks };
+}
+
+/* ---------- render one question ---------- */
+let answered = false;
+let currentAnswerCorrect = false;
+
+function renderQuestion() {
+  answered = false;
+  currentAnswerCorrect = false;
+  const q = lesson.questions[lesson.idx];
+  $("#heart-count").textContent = lesson.hearts;
+  $("#prog-bar").style.width = (lesson.idx / lesson.total * 100) + "%";
+  const wrap = $("#qwrap");
+  const footer = $("#footer");
+  footer.className = "footer";
+  $("#feedback").innerHTML = "";
+  const check = $("#btn-check");
+  check.className = "btn disabled";
+  check.textContent = t("check");
+  check.onclick = onCheck;
+
+  if (q.type === "choice") renderChoice(q, wrap);
+  else if (q.type === "build") renderBuild(q, wrap);
+  else if (q.type === "speak") renderSpeak(q, wrap, footer);
+  else if (q.type === "match") renderMatch(q, wrap, footer);
+}
+
+function renderChoice(q, wrap) {
+  let selected = null;
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>`;
+  if (q.prompt) {
+    wrap.innerHTML += `<div class="prompt">${q.prompt}</div>`;
+  }
+  // speak row
+  const showSpeak = q.speakText;
+  if (showSpeak) {
+    const row = document.createElement("div");
+    row.className = "speak-row";
+    const btn = document.createElement("button");
+    btn.className = "speak-btn" + (q.subtype === "listen" ? " big" : "");
+    btn.innerHTML = q.subtype === "listen" ? `🔊` : `🔊 ${t("tapListen")}`;
+    btn.onclick = () => speak(q.speakText);
+    row.appendChild(btn);
+    wrap.appendChild(row);
+    if (q.autoSpeak) setTimeout(() => speak(q.speakText), 350);
+  }
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = `<span class="num">${i + 1}</span><span>${opt.text}</span>`;
+    b.onclick = () => {
+      if (answered) return;
+      choices.querySelectorAll(".choice").forEach(c => c.classList.remove("sel"));
+      b.classList.add("sel");
+      selected = opt;
+      lesson._selBtn = b;
+      $("#btn-check").className = "btn";
+      if (opt.speak) speak(opt.speak);
+    };
+    choices.appendChild(b);
+  });
+  wrap.appendChild(choices);
+
+  lesson._getAnswer = () => selected;
+  lesson._reveal = () => {
+    const correctOpt = q.options.find(o => o.correct);
+    choices.querySelectorAll(".choice").forEach((c, i) => {
+      c.classList.add("disabled");
+      if (q.options[i].correct) c.classList.add("correct");
+      else if (q.options[i] === selected) c.classList.add("wrong");
+    });
+    return { ok: selected && selected.correct, answer: correctOpt.text, word: q.word };
+  };
+}
+
+function renderBuild(q, wrap) {
+  const chosen = []; // {word, tileEl}
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div><div class="prompt">${q.prompt}</div>`;
+  const row = document.createElement("div"); row.className = "speak-row";
+  const sp = document.createElement("button"); sp.className = "speak-btn";
+  sp.innerHTML = `🔊 ${t("tapListen")}`; sp.onclick = () => speak(q.speakText);
+  row.appendChild(sp); wrap.appendChild(row);
+
+  const answerArea = document.createElement("div"); answerArea.className = "answer-area";
+  const bank = document.createElement("div"); bank.className = "bank";
+  wrap.appendChild(answerArea); wrap.appendChild(bank);
+
+  q.tiles.forEach((word, i) => {
+    const tl = document.createElement("button");
+    tl.className = "tile"; tl.textContent = word;
+    tl.onclick = () => {
+      if (answered) return;
+      tl.classList.add("used");
+      const at = document.createElement("button");
+      at.className = "tile"; at.textContent = word;
+      at.onclick = () => {
+        if (answered) return;
+        tl.classList.remove("used");
+        at.remove();
+        syncCheck();
+      };
+      answerArea.appendChild(at);
+      chosen.push(word);
+      syncCheck();
+    };
+    bank.appendChild(tl);
+  });
+  function currentWords() { return Array.from(answerArea.children).map(c => c.textContent); }
+  function syncCheck() { $("#btn-check").className = answerArea.children.length ? "btn" : "btn disabled"; }
+
+  lesson._getAnswer = () => (answerArea.children.length ? currentWords() : null);
+  lesson._reveal = () => {
+    const got = currentWords().join(" ");
+    const want = q.target.join(" ");
+    const ok = got === want;
+    return { ok, answer: q.word.is, word: q.word };
+  };
+}
+
+function renderSpeak(q, wrap, footer) {
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>
+    <div class="prompt">${q.prompt}</div>
+    <div class="prompt-sub">${q.translation}</div>`;
+  const row = document.createElement("div"); row.className = "speak-row";
+  const hear = document.createElement("button"); hear.className = "speak-btn";
+  hear.innerHTML = `🔊 ${t("tapListen")}`; hear.onclick = () => speak(q.speakText);
+  row.appendChild(hear); wrap.appendChild(row);
+
+  const mic = document.createElement("button");
+  mic.className = "speak-btn big"; mic.style.marginTop = "6px";
+  mic.innerHTML = `🎤 ${t("tapSpeak")}`;
+  wrap.appendChild(mic);
+
+  const status = document.createElement("div");
+  status.className = "prompt-sub"; status.style.marginTop = "16px";
+  wrap.appendChild(status);
+
+  // Skip is always available so a missing/denied mic never blocks progress.
+  const check = $("#btn-check");
+  check.className = "btn grey";
+  check.textContent = t("skip");
+  check.onclick = () => { answered = true; nextQuestion(); };
+
+  const want = normalizeText(q.prompt);
+
+  mic.onclick = () => {
+    if (answered) return;
+    listenOnce({
+      onStart: () => { status.textContent = "🎙️ " + t("listening"); mic.style.opacity = ".6"; },
+      onEnd:   () => { mic.style.opacity = "1"; },
+      onError: (err) => {
+        status.innerHTML = `<span style="color:var(--red)">${t("micDenied")}</span>`;
+      },
+      onResult: (alts) => {
+        const heard = alts[0] || "";
+        const ok = alts.some(a => {
+          const n = normalizeText(a);
+          return n === want || (want.length > 3 && (n.includes(want) || want.includes(n)));
+        });
+        answered = true;
+        lesson.correct += ok ? 1 : 0;
+        lesson.xp += ok ? 10 : 0;
+        footer.className = "footer " + (ok ? "correct" : "wrong");
+        $("#feedback").innerHTML = ok
+          ? `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`
+          : `<div class="feedback wrong"><span class="ic">🗣️</span><div>${t("wrong")}<small>${t("heard")} “${heard}”</small></div></div>`;
+        mic.classList.add("disabled");
+        check.className = "btn"; check.textContent = t("cont");
+        check.onclick = nextQuestion;
+      }
+    });
+  };
+
+  // Speak exercises are graded inside onResult; no separate answer getter.
+  lesson._getAnswer = () => null;
+  lesson._reveal = () => ({ ok: true, answer: q.prompt, word: q.word });
+}
+
+function renderMatch(q, wrap, footer) {
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>`;
+  const grid = document.createElement("div"); grid.className = "match-grid";
+  const left = document.createElement("div"); left.className = "match-col";
+  const right = document.createElement("div"); right.className = "match-col";
+  grid.appendChild(left); grid.appendChild(right); wrap.appendChild(grid);
+
+  const leftItems = shuffle(q.pairs);
+  const rightItems = shuffle(q.pairs);
+  let sel = null; // {el, word, side}
+  let matched = 0;
+
+  function makeTile(word, side, label) {
+    const b = document.createElement("button");
+    b.className = "mtile"; b.textContent = label; b._word = word;
+    b.onclick = () => {
+      if (b.classList.contains("matched")) return;
+      if (side === "left" && sel && sel.side === "left") { sel.el.classList.remove("sel"); sel = null; }
+      if (!sel) {
+        sel = { el: b, word, side }; b.classList.add("sel"); if (side === "left") speak(word.is);
+        return;
+      }
+      if (sel.side === side) { sel.el.classList.remove("sel"); sel = { el: b, word, side }; b.classList.add("sel"); return; }
+      // attempt match
+      if (sel.word === word) {
+        b.classList.add("matched"); sel.el.classList.add("matched");
+        sel = null; matched++;
+        if (matched === q.pairs.length) {
+          currentAnswerCorrect = true;
+          finishMatch(true);
+        }
+      } else {
+        const a = sel.el;
+        b.classList.add("miss"); a.classList.add("miss");
+        const prev = sel; sel = null;
+        setTimeout(() => { b.classList.remove("miss", "sel"); a.classList.remove("miss", "sel"); }, 350);
+      }
+    };
+    return b;
+  }
+  leftItems.forEach(w => left.appendChild(makeTile(w, "left", w.is)));
+  rightItems.forEach(w => right.appendChild(makeTile(w, "right", loc(w))));
+
+  // match auto-advances; hide check button
+  $("#btn-check").className = "btn disabled";
+  $("#btn-check").textContent = t("check");
+
+  function finishMatch(ok) {
+    answered = true;
+    lesson.correct += ok ? 1 : 0;
+    lesson.xp += ok ? 15 : 0;
+    footer.className = "footer correct";
+    $("#feedback").innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`;
+    const check = $("#btn-check");
+    check.className = "btn"; check.textContent = t("cont");
+    check.onclick = nextQuestion;
+  }
+  lesson._getAnswer = () => null;
+  lesson._reveal = () => ({ ok: true, answer: "", word: null });
+}
+
+/* ---------- check / feedback ---------- */
+function onCheck() {
+  if (answered) return;
+  const ans = lesson._getAnswer();
+  if (ans == null) return;
+  answered = true;
+  const res = lesson._reveal();
+  const footer = $("#footer");
+  const fb = $("#feedback");
+  if (res.ok) {
+    lesson.correct++;
+    lesson.xp += 10;
+    footer.className = "footer correct";
+    fb.innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`;
+  } else {
+    lesson.hearts--;
+    $("#heart-count").textContent = lesson.hearts;
+    footer.className = "footer wrong";
+    fb.innerHTML = `<div class="feedback wrong"><span class="ic">❌</span><div>${t("wrong")}<small>${t("answerIs")} ${res.answer}</small></div></div>`;
+  }
+  const check = $("#btn-check");
+  check.className = "btn"; check.textContent = t("cont");
+  check.onclick = nextQuestion;
+}
+
+function nextQuestion() {
+  if (lesson.hearts <= 0) { showFail(); return; }
+  lesson.idx++;
+  if (lesson.idx >= lesson.total) { finishLesson(); return; }
+  renderQuestion();
+}
+
+function finishLesson() {
+  $("#prog-bar").style.width = "100%";
+  touchStreak();
+  state.xp = (state.xp || 0) + lesson.xp;
+  state.progress = state.progress || {};
+  if (lesson.unit.id !== "review") state.progress[lesson.unit.id] = true;
+  saveState();
+  const acc = Math.round(lesson.correct / lesson.total * 100);
+  $("#done-title").textContent = t("doneTitle");
+  $("#done-sub").textContent = t("doneSub");
+  $("#done-xp").textContent = "+" + lesson.xp;
+  $("#done-xp-l").textContent = t("xp");
+  $("#done-acc").textContent = acc + "%";
+  $("#done-acc-l").textContent = t("acc");
+  $("#btn-continue").textContent = t("continue");
+  $("#btn-continue").onclick = renderHome;
+  showScreen("done-screen");
+}
+
+function showFail() {
+  $("#fail-title").textContent = t("failTitle");
+  $("#fail-sub").textContent = t("failSub");
+  $("#btn-retry").textContent = t("retry");
+  $("#btn-retry").onclick = () => startLesson(lesson.unit);
+  showScreen("fail-screen");
+}
+
+/* ---------- screens ---------- */
+function showScreen(id) {
+  ["home", "lesson-screen", "done-screen", "fail-screen"].forEach(s => {
+    const el = $("#" + s);
+    if (s === "home") el.style.display = (id === "home") ? "block" : "none";
+    else el.classList.toggle("active", s === id);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- events ---------- */
+$("#btn-quit").onclick = () => { if (confirm("Les afbreken?")) renderHome(); };
+document.querySelectorAll(".lang-toggle button").forEach(b => {
+  b.onclick = () => { lang = b.dataset.lang; state.lang = lang; saveState(); renderHome(); };
+});
+
+renderHome();
+</script>
