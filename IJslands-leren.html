@@ -1,0 +1,1754 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#02529c" />
+<title>Læra íslensku – IJslands leren</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇮🇸</text></svg>" />
+<style>
+  :root {
+    --blue: #02529c;
+    --blue-dark: #023d75;
+    --red: #dc1e35;
+    --white: #ffffff;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --ink: #14202e;
+    --muted: #6b7a8d;
+    --line: #e3e9f1;
+    --green: #38b000;
+    --green-dark: #2d8a00;
+    --gold: #ffb400;
+    --shadow: 0 4px 0 rgba(0,0,0,.08);
+    --radius: 16px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    overscroll-behavior-y: contain;
+  }
+  #app {
+    width: 100%;
+    max-width: 460px;
+    min-height: 100vh;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    background: var(--blue);
+    color: #fff;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .topbar .stat { display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 15px; }
+  .topbar .stat .ic { font-size: 18px; }
+  .topbar .spacer { flex: 1; }
+  .lang-toggle {
+    display: flex; background: rgba(255,255,255,.18); border-radius: 999px; padding: 2px; font-size: 12px; font-weight: 800;
+  }
+  .lang-toggle button { color: #fff; padding: 4px 9px; border-radius: 999px; opacity: .7; }
+  .lang-toggle button.on { background: #fff; color: var(--blue); opacity: 1; }
+
+  /* ---------- Home / path ---------- */
+  .home { padding: 18px 18px 110px; }
+  .hero {
+    background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+    color: #fff; border-radius: var(--radius); padding: 20px; margin-bottom: 22px;
+    box-shadow: var(--shadow);
+  }
+  .hero h1 { margin: 0 0 4px; font-size: 22px; }
+  .hero p { margin: 0; opacity: .85; font-size: 14px; line-height: 1.4; }
+  .hero .flag { font-size: 26px; }
+
+  .unit { margin-bottom: 26px; }
+  .unit-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .unit-head .num {
+    width: 30px; height: 30px; border-radius: 8px; background: var(--blue); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 14px; flex: none;
+  }
+  .unit-head h2 { margin: 0; font-size: 17px; }
+  .unit-head .sub { font-size: 12px; color: var(--muted); }
+
+  .lessons { display: flex; flex-direction: column; gap: 12px; }
+  .lesson {
+    display: flex; align-items: center; gap: 14px; text-align: left;
+    background: var(--card); border-radius: var(--radius); padding: 14px 16px;
+    box-shadow: var(--shadow); border: 1px solid var(--line); width: 100%;
+    transition: transform .06s;
+  }
+  .lesson:active { transform: scale(.98); }
+  .lesson .emoji { font-size: 26px; width: 42px; height: 42px; display: grid; place-items: center; flex: none; }
+  .lesson .info { flex: 1; min-width: 0; }
+  .lesson .info .t { font-weight: 800; font-size: 15px; }
+  .lesson .info .d { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .lesson .bar { height: 7px; background: var(--line); border-radius: 999px; margin-top: 8px; overflow: hidden; }
+  .lesson .bar > span { display: block; height: 100%; background: var(--green); border-radius: 999px; width: 0; }
+  .lesson .badge { font-size: 22px; flex: none; }
+  .lesson.done { border-color: #cfe9c0; }
+
+  /* ---------- Lesson screen ---------- */
+  .lesson-screen { display: none; flex-direction: column; min-height: 100vh; padding: 0; }
+  .lesson-screen.active { display: flex; }
+  .lhead { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .lhead .x { font-size: 26px; color: var(--muted); line-height: 1; padding: 0 4px; }
+  .progress { flex: 1; height: 14px; background: var(--line); border-radius: 999px; overflow: hidden; }
+  .progress > span { display: block; height: 100%; background: var(--green); border-radius: 999px; transition: width .3s; }
+  .hearts { display: flex; align-items: center; gap: 3px; font-weight: 800; color: var(--red); }
+
+  .qwrap { flex: 1; padding: 8px 18px 18px; display: flex; flex-direction: column; }
+  .qtype { font-size: 13px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 14px; }
+  .prompt { font-size: 23px; font-weight: 800; line-height: 1.3; margin-bottom: 8px; }
+  .prompt-sub { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+
+  .speak-row { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
+  .speak-btn {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--blue); color: #fff;
+    padding: 12px 16px; border-radius: 14px; font-weight: 800; font-size: 15px; box-shadow: var(--shadow);
+  }
+  .speak-btn:active { transform: translateY(2px); box-shadow: none; }
+  .speak-btn.big { font-size: 22px; padding: 18px 22px; }
+
+  .choices { display: flex; flex-direction: column; gap: 12px; }
+  .choice {
+    text-align: left; background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px;
+    border-radius: 14px; padding: 15px 16px; font-size: 16px; font-weight: 600; color: var(--ink);
+    display: flex; align-items: center; gap: 12px;
+  }
+  .choice:active { transform: translateY(1px); }
+  .choice .num { width: 24px; height: 24px; border-radius: 6px; border: 2px solid var(--line); display: grid; place-items: center; font-size: 12px; color: var(--muted); flex: none; }
+  .choice.sel { border-color: var(--blue); background: #eef5fc; }
+  .choice.correct { border-color: var(--green); background: #eaf7e3; color: var(--green-dark); }
+  .choice.wrong { border-color: var(--red); background: #fdeaec; color: var(--red); }
+  .choice.disabled { pointer-events: none; opacity: .55; }
+
+  /* word bank */
+  .answer-area {
+    min-height: 58px; border-bottom: 2px dashed var(--line); display: flex; flex-wrap: wrap; gap: 8px;
+    align-content: flex-start; padding: 6px 2px 12px; margin-bottom: 18px;
+  }
+  .bank { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tile {
+    background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px;
+    padding: 10px 14px; font-size: 16px; font-weight: 700;
+  }
+  .tile:active { transform: translateY(1px); }
+  .tile.used { visibility: hidden; }
+
+  /* match pairs */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .match-col { display: flex; flex-direction: column; gap: 12px; }
+  .mtile {
+    background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px; border-radius: 12px;
+    padding: 15px 12px; font-size: 15px; font-weight: 700; text-align: center; min-height: 54px; display: grid; place-items: center;
+  }
+  .mtile.sel { border-color: var(--blue); background: #eef5fc; }
+  .mtile.matched { border-color: var(--green); background: #eaf7e3; color: var(--green-dark); opacity: .6; pointer-events: none; }
+  .mtile.miss { border-color: var(--red); background: #fdeaec; animation: shake .3s; }
+  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 75%{transform:translateX(5px)} }
+
+  /* ---------- Footer / check ---------- */
+  .footer {
+    padding: 16px 18px calc(16px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--line); background: var(--card);
+  }
+  .footer.correct { background: #eaf7e3; border-color: #cfe9c0; }
+  .footer.wrong { background: #fdeaec; border-color: #f3c9cf; }
+  .feedback { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-weight: 800; }
+  .feedback .ic { font-size: 24px; }
+  .feedback.correct { color: var(--green-dark); }
+  .feedback.wrong { color: var(--red); }
+  .feedback small { display: block; font-weight: 600; color: var(--ink); opacity: .8; font-size: 13px; margin-top: 2px; }
+  .btn {
+    width: 100%; padding: 15px; border-radius: 14px; font-size: 16px; font-weight: 800; color: #fff;
+    background: var(--green); box-shadow: 0 4px 0 var(--green-dark); text-transform: uppercase; letter-spacing: .5px;
+  }
+  .btn:active { transform: translateY(3px); box-shadow: none; }
+  .btn.disabled { background: var(--line); color: var(--muted); box-shadow: 0 4px 0 #d3dbe6; pointer-events: none; }
+  .btn.grey { background: #8aa0b6; box-shadow: 0 4px 0 #6f8296; }
+
+  /* ---------- Done screen ---------- */
+  .done-screen { display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 100vh; padding: 30px; gap: 8px; }
+  .done-screen.active { display: flex; }
+  .done-screen .big { font-size: 70px; }
+  .done-screen h2 { margin: 6px 0; font-size: 24px; }
+  .done-screen p { color: var(--muted); margin: 0 0 18px; }
+  .stat-cards { display: flex; gap: 12px; margin-bottom: 24px; width: 100%; max-width: 340px; }
+  .stat-card { flex: 1; border-radius: 14px; padding: 12px; color: #fff; }
+  .stat-card.xp { background: var(--gold); }
+  .stat-card.acc { background: var(--green); }
+  .stat-card .v { font-size: 22px; font-weight: 800; }
+  .stat-card .l { font-size: 12px; opacity: .9; }
+
+  /* ---------- Failed (no hearts) ---------- */
+  .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
+  .fail-screen.active { display:flex; }
+
+  /* ---------- Dialogues ---------- */
+  .dlg-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .dlg-screen.active { display: flex; }
+  .dlg-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--blue); color: #fff; position: sticky; top: 0; z-index: 10; }
+  .dlg-head .back { font-size: 22px; color: #fff; padding: 0 4px; }
+  .dlg-head h2 { margin: 0; font-size: 17px; flex: 1; }
+  .dlg-head .play { background: rgba(255,255,255,.18); color: #fff; border-radius: 999px; padding: 7px 12px; font-weight: 800; font-size: 13px; }
+  .dlg-body { padding: 16px 14px 40px; display: flex; flex-direction: column; gap: 12px; }
+  .turn { display: flex; gap: 8px; max-width: 88%; }
+  .turn.you { align-self: flex-end; flex-direction: row-reverse; }
+  .turn .who { font-size: 22px; flex: none; align-self: flex-end; }
+  .bubble { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 11px 14px; box-shadow: var(--shadow); }
+  .turn.you .bubble { background: #eef5fc; border-color: #d3e5f7; }
+  .bubble .is { font-weight: 800; font-size: 16px; }
+  .bubble .tr { font-size: 13px; color: var(--muted); margin-top: 2px; }
+  .bubble .hint { font-size: 12px; color: var(--blue); margin-top: 4px; }
+  .bubble .say { margin-top: 8px; font-size: 13px; font-weight: 800; color: var(--blue); display: inline-flex; align-items: center; gap: 5px; }
+  .turn.playing .bubble { outline: 2px solid var(--blue); }
+
+  .hidden { display: none !important; }
+</style>
+
+<!-- Optional: drop in generated material. If content.js defines
+     window.ICELANDIC_CONTENT it fully replaces the built-in course below. -->
+<script>
+/* =====================================================================
+   content.js  —  lesmateriaal voor de Læra íslensku app.
+
+   De app leest window.ICELANDIC_DATA automatisch in (rijk formaat met
+   categorieën, uitspraak-hints en dialoogjes). Vervang dit bestand om
+   eigen materiaal te gebruiken.
+   ===================================================================== */
+window.ICELANDIC_DATA = {
+  "meta": {
+    "language": "is",
+    "translations": ["en", "nl"],
+    "note": "Icelandic numbers 1-4 and some adjectives change form by grammatical gender (masculine/feminine/neuter). Nouns are tagged with gender (m/f/n) where useful. The masculine form of numbers is used by default when counting aloud.",
+    "version": "3.0",
+    "hint_legend": "De 'hint' is een vereenvoudigde uitspraakgids voor NL/EN-sprekers, geen IPA. HOOFDLETTERS = klemtoon (IJslands legt de klemtoon vrijwel altijd op de eerste lettergreep). Conventies: th = þ of ð (als in 'thin'/'this'); kv = hv; ow = á (als in 'cow'); ai = æ (als in 'aisle'); oy = au; ay = ei/ey; ee = í/ý; oo = ú; ur = ö (als in 'fur'); y = j (als in 'yes'); tl/dl = de 'll'-klank in woorden als fjall, gull, allt."
+  },
+  "categories": [
+    {
+      "id": "pronouns",
+      "title": { "en": "Pronouns", "nl": "Voornaamwoorden" },
+      "items": [
+        { "is": "ég", "en": "I", "nl": "ik", "hint": "yeh" },
+        { "is": "þú", "en": "you (singular)", "nl": "jij", "hint": "thoo" },
+        { "is": "hann", "en": "he", "nl": "hij", "hint": "hahn" },
+        { "is": "hún", "en": "she", "nl": "zij", "hint": "hoon" },
+        { "is": "það", "en": "it", "nl": "het", "hint": "thath" },
+        { "is": "við", "en": "we", "nl": "wij", "hint": "vith" },
+        { "is": "þið", "en": "you (plural)", "nl": "jullie", "hint": "thith" },
+        { "is": "þeir", "en": "they (masculine)", "nl": "zij (m.)", "hint": "thay-r" },
+        { "is": "þær", "en": "they (feminine)", "nl": "zij (v.)", "hint": "thai-r" },
+        { "is": "þau", "en": "they (neuter/mixed)", "nl": "zij (gemengd)", "hint": "thoy" },
+        { "is": "minn / mín / mitt", "en": "my / mine", "nl": "mijn", "notes": "m/f/n forms", "hint": "min / meen / mit" },
+        { "is": "þinn / þín / þitt", "en": "your / yours", "nl": "jouw", "notes": "m/f/n forms", "hint": "thin / theen / thit" },
+        { "is": "hans", "en": "his", "nl": "zijn", "hint": "hahns" },
+        { "is": "hennar", "en": "her", "nl": "haar", "hint": "HEN-nar" },
+        { "is": "okkar", "en": "our", "nl": "ons/onze", "hint": "OHK-kar" },
+        { "is": "ykkar", "en": "your (plural)", "nl": "jullie (bezittelijk)", "hint": "IK-kar" }
+      ]
+    },
+    {
+      "id": "question_words",
+      "title": { "en": "Question words", "nl": "Vraagwoorden" },
+      "items": [
+        { "is": "hvað", "en": "what", "nl": "wat", "hint": "kvath" },
+        { "is": "hver", "en": "who", "nl": "wie", "hint": "kver" },
+        { "is": "hvar", "en": "where", "nl": "waar", "hint": "kvar" },
+        { "is": "af hverju", "en": "why", "nl": "waarom", "hint": "av KVER-yu" },
+        { "is": "hvernig", "en": "how", "nl": "hoe", "hint": "KVER-nikh" },
+        { "is": "hvor", "en": "which (of two)", "nl": "welke (van twee)", "hint": "kvor" },
+        { "is": "hvaða", "en": "which / what kind of", "nl": "welk(e)", "hint": "KVA-tha" },
+        { "is": "hvenær", "en": "when", "nl": "wanneer", "hint": "KVEH-nair" },
+        { "is": "hversu / hve", "en": "how (+adjective, e.g. how big)", "nl": "hoe (+bijvoeglijk naamwoord)", "hint": "KVER-su / kveh" },
+        { "is": "hve mikið", "en": "how much", "nl": "hoeveel", "hint": "kveh MI-kith" },
+        { "is": "hve margir", "en": "how many", "nl": "hoeveel (aantal)", "hint": "kveh MAR-yir" },
+        { "is": "ef", "en": "if", "nl": "als", "hint": "ef" },
+        { "is": "en", "en": "but", "nl": "maar", "hint": "en" },
+        { "is": "af því að", "en": "because", "nl": "omdat", "hint": "av THEE-ah" },
+        { "is": "ekki", "en": "not", "nl": "niet", "hint": "EH-ki" }
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": { "en": "Numbers", "nl": "Getallen" },
+      "items": [
+        { "is": "núll", "en": "zero", "nl": "nul", "hint": "noodl" },
+        { "is": "einn", "en": "one", "nl": "een", "notes": "feminine: ein, neuter: eitt", "hint": "aydn" },
+        { "is": "tveir", "en": "two", "nl": "twee", "notes": "feminine: tvær, neuter: tvö", "hint": "tvay-r" },
+        { "is": "þrír", "en": "three", "nl": "drie", "notes": "feminine: þrjár, neuter: þrjú", "hint": "threer" },
+        { "is": "fjórir", "en": "four", "nl": "vier", "notes": "feminine: fjórar, neuter: fjögur", "hint": "FYOH-rir" },
+        { "is": "fimm", "en": "five", "nl": "vijf", "hint": "fim" },
+        { "is": "sex", "en": "six", "nl": "zes", "hint": "sex" },
+        { "is": "sjö", "en": "seven", "nl": "zeven", "hint": "syur" },
+        { "is": "átta", "en": "eight", "nl": "acht", "hint": "OW-ta" },
+        { "is": "níu", "en": "nine", "nl": "negen", "hint": "NEE-u" },
+        { "is": "tíu", "en": "ten", "nl": "tien", "hint": "TEE-u" },
+        { "is": "ellefu", "en": "eleven", "nl": "elf", "hint": "ET-le-vu" },
+        { "is": "tólf", "en": "twelve", "nl": "twaalf", "hint": "tolv" },
+        { "is": "þrettán", "en": "thirteen", "nl": "dertien", "hint": "THREH-town" },
+        { "is": "fjórtán", "en": "fourteen", "nl": "veertien", "hint": "FYOHR-town" },
+        { "is": "fimmtán", "en": "fifteen", "nl": "vijftien", "hint": "FIM-town" },
+        { "is": "sextán", "en": "sixteen", "nl": "zestien", "hint": "SEX-town" },
+        { "is": "sautján", "en": "seventeen", "nl": "zeventien", "hint": "SUR-tyown" },
+        { "is": "átján", "en": "eighteen", "nl": "achttien", "hint": "OW-tyown" },
+        { "is": "nítján", "en": "nineteen", "nl": "negentien", "hint": "NEE-tyown" },
+        { "is": "tuttugu", "en": "twenty", "nl": "twintig", "hint": "TUH-tu-ghu" },
+        { "is": "tuttugu og einn", "en": "twenty-one", "nl": "eenentwintig", "hint": "TUH-tu-ghu oh AYDN" },
+        { "is": "þrjátíu", "en": "thirty", "nl": "dertig", "hint": "THRYOW-tee-u" },
+        { "is": "fjörutíu", "en": "forty", "nl": "veertig", "hint": "FYUR-u-tee-u" },
+        { "is": "fimmtíu", "en": "fifty", "nl": "vijftig", "hint": "FIM-tee-u" },
+        { "is": "sextíu", "en": "sixty", "nl": "zestig", "hint": "SEX-tee-u" },
+        { "is": "sjötíu", "en": "seventy", "nl": "zeventig", "hint": "SYUR-tee-u" },
+        { "is": "áttatíu", "en": "eighty", "nl": "tachtig", "hint": "OW-ta-tee-u" },
+        { "is": "níutíu", "en": "ninety", "nl": "negentig", "hint": "NEE-u-tee-u" },
+        { "is": "hundrað", "en": "one hundred", "nl": "honderd", "hint": "HUN-drath" },
+        { "is": "þúsund", "en": "one thousand", "nl": "duizend", "hint": "THOO-sund" },
+        { "is": "fyrsti", "en": "first", "nl": "eerste", "hint": "FIR-sti" },
+        { "is": "annar", "en": "second", "nl": "tweede", "hint": "AH-nar" },
+        { "is": "þriðji", "en": "third", "nl": "derde", "hint": "THRITH-yi" },
+        { "is": "fjórði", "en": "fourth", "nl": "vierde", "hint": "FYOHR-thi" },
+        { "is": "fimmti", "en": "fifth", "nl": "vijfde", "hint": "FIM-ti" },
+        { "is": "sjötti", "en": "sixth", "nl": "zesde", "hint": "SYUR-ti" },
+        { "is": "sjöundi", "en": "seventh", "nl": "zevende", "hint": "SYUR-un-di" },
+        { "is": "áttundi", "en": "eighth", "nl": "achtste", "hint": "OW-tun-di" },
+        { "is": "níundi", "en": "ninth", "nl": "negende", "hint": "NEE-un-di" },
+        { "is": "tíundi", "en": "tenth", "nl": "tiende", "hint": "TEE-un-di" }
+      ]
+    },
+    {
+      "id": "greetings",
+      "title": { "en": "Greetings & basics", "nl": "Begroetingen & basis" },
+      "items": [
+        { "is": "Já", "en": "Yes", "nl": "Ja", "hint": "yow" },
+        { "is": "Nei", "en": "No", "nl": "Nee", "hint": "nay" },
+        { "is": "Halló / Hæ", "en": "Hello / Hi", "nl": "Hallo / Hoi", "hint": "hah-LOH / hi" },
+        { "is": "Góðan dag", "en": "Good day", "nl": "Goedendag", "hint": "GO-than dahg" },
+        { "is": "Góðan morgun", "en": "Good morning", "nl": "Goedemorgen", "hint": "GO-than MOR-gun" },
+        { "is": "Gott kvöld", "en": "Good evening", "nl": "Goedenavond", "hint": "goht KVURLD" },
+        { "is": "Góða nótt", "en": "Good night", "nl": "Goedenacht", "hint": "GO-tha noht" },
+        { "is": "Bless / Bæ", "en": "Bye / Goodbye", "nl": "Doei / Tot ziens", "hint": "bless / bai" },
+        { "is": "Við sjáumst", "en": "See you", "nl": "Tot ziens / We zien elkaar", "hint": "vith SYOW-umst" },
+        { "is": "Takk fyrir", "en": "Thank you", "nl": "Dank je wel", "hint": "tahk FI-rir" },
+        { "is": "Takk sömuleiðis", "en": "Thank you, likewise", "nl": "Dank je, insgelijks", "hint": "tahk SUR-mu-lay-this" },
+        { "is": "Ekkert að þakka", "en": "You're welcome", "nl": "Graag gedaan", "hint": "EH-kert ath THAH-ka" },
+        { "is": "Gjörðu svo vel", "en": "Here you go / please (offering)", "nl": "Alsjeblieft (bij aanbieden)", "hint": "GYUR-thu svo vel" },
+        { "is": "Fyrirgefðu", "en": "Excuse me / Sorry", "nl": "Excuseer / Sorry", "hint": "FI-rir-gev-thu" },
+        { "is": "Já takk", "en": "Yes please", "nl": "Ja graag", "hint": "yow tahk" },
+        { "is": "Nei takk", "en": "No thank you", "nl": "Nee, dank je", "hint": "nay tahk" },
+        { "is": "Ég heiti...", "en": "My name is...", "nl": "Ik heet...", "hint": "yeh HAY-ti" },
+        { "is": "Hvað heitir þú?", "en": "What is your name?", "nl": "Hoe heet jij?", "hint": "kvath HAY-tir thoo" },
+        { "is": "Hvernig hefur þú það?", "en": "How are you?", "nl": "Hoe gaat het met je?", "hint": "KVER-nikh HEH-vur thoo thath" },
+        { "is": "Bara fínt, takk", "en": "Just fine, thanks", "nl": "Prima, dank je", "hint": "BAH-ra feent, tahk" },
+        { "is": "Ég tala ekki íslensku", "en": "I don't speak Icelandic", "nl": "Ik spreek geen IJslands", "hint": "yeh TAH-la EH-ki EES-len-sku" },
+        { "is": "Talar þú ensku?", "en": "Do you speak English?", "nl": "Spreek je Engels?", "hint": "TAH-lar thoo EN-sku" },
+        { "is": "Ég skil ekki", "en": "I don't understand", "nl": "Ik begrijp het niet", "hint": "yeh skil EH-ki" },
+        { "is": "Getur þú endurtekið það?", "en": "Can you repeat that?", "nl": "Kun je dat herhalen?", "hint": "GEH-tur thoo EN-dur-teh-kith thath" },
+        { "is": "Hægar, takk", "en": "Slower, please", "nl": "Langzamer, alsjeblieft", "hint": "HAI-gar, tahk" },
+        { "is": "Velkomin/n", "en": "Welcome", "nl": "Welkom", "hint": "VEL-koh-min" }
+      ]
+    },
+    {
+      "id": "colors",
+      "title": { "en": "Colors", "nl": "Kleuren" },
+      "items": [
+        { "is": "rauður", "en": "red", "nl": "rood", "hint": "ROY-thur" },
+        { "is": "blár", "en": "blue", "nl": "blauw", "hint": "blowr" },
+        { "is": "grænn", "en": "green", "nl": "groen", "hint": "GRAI-dn" },
+        { "is": "gulur", "en": "yellow", "nl": "geel", "hint": "GU-lur" },
+        { "is": "svartur", "en": "black", "nl": "zwart", "hint": "SVAR-tur" },
+        { "is": "hvítur", "en": "white", "nl": "wit", "hint": "KVEE-tur" },
+        { "is": "brúnn", "en": "brown", "nl": "bruin", "hint": "BROO-dn" },
+        { "is": "bleikur", "en": "pink", "nl": "roze", "hint": "BLAY-kur" },
+        { "is": "fjólublár", "en": "purple", "nl": "paars", "hint": "FYOH-lu-blowr" },
+        { "is": "appelsínugulur", "en": "orange", "nl": "oranje", "hint": "AH-pel-see-nu-gu-lur" },
+        { "is": "grár", "en": "grey", "nl": "grijs", "hint": "growr" }
+      ]
+    },
+    {
+      "id": "family",
+      "title": { "en": "Family", "nl": "Familie" },
+      "items": [
+        { "is": "fjölskylda", "en": "family", "nl": "familie", "hint": "FYURL-skil-da" },
+        { "is": "móðir / mamma", "en": "mother / mom", "nl": "moeder / mama", "hint": "MOH-thir / MAH-ma" },
+        { "is": "faðir / pabbi", "en": "father / dad", "nl": "vader / papa", "hint": "FAH-thir / PAH-bi" },
+        { "is": "foreldrar", "en": "parents", "nl": "ouders", "hint": "FOR-eld-rar" },
+        { "is": "sonur", "en": "son", "nl": "zoon", "hint": "SOH-nur" },
+        { "is": "dóttir", "en": "daughter", "nl": "dochter", "hint": "DOHT-tir" },
+        { "is": "barn / börn", "en": "child / children", "nl": "kind / kinderen", "hint": "barn / byurdn" },
+        { "is": "bróðir", "en": "brother", "nl": "broer", "hint": "BROH-thir" },
+        { "is": "systir", "en": "sister", "nl": "zus", "hint": "SIS-tir" },
+        { "is": "amma", "en": "grandmother", "nl": "oma", "hint": "AH-ma" },
+        { "is": "afi", "en": "grandfather", "nl": "opa", "hint": "AH-vi" },
+        { "is": "frænka", "en": "aunt / female cousin", "nl": "tante / nicht", "hint": "FRAI-ka" },
+        { "is": "frændi", "en": "uncle / male cousin", "nl": "oom / neef", "hint": "FRAI-di" },
+        { "is": "eiginkona", "en": "wife", "nl": "echtgenote", "hint": "AY-gin-koh-na" },
+        { "is": "eiginmaður", "en": "husband", "nl": "echtgenoot", "hint": "AY-gin-mah-thur" },
+        { "is": "maki", "en": "partner / spouse", "nl": "partner", "hint": "MAH-ki" },
+        { "is": "vinur / vinkona", "en": "friend (m/f)", "nl": "vriend / vriendin", "hint": "VI-nur / VIN-koh-na" }
+      ]
+    },
+    {
+      "id": "body_parts",
+      "title": { "en": "Body parts", "nl": "Lichaamsdelen" },
+      "items": [
+        { "is": "höfuð", "en": "head", "nl": "hoofd", "hint": "HUR-vuth" },
+        { "is": "hár", "en": "hair", "nl": "haar", "hint": "howr" },
+        { "is": "andlit", "en": "face", "nl": "gezicht", "hint": "AHND-lit" },
+        { "is": "auga / augu", "en": "eye / eyes", "nl": "oog / ogen", "hint": "OY-ga / OY-gu" },
+        { "is": "nef", "en": "nose", "nl": "neus", "hint": "nef" },
+        { "is": "munnur", "en": "mouth", "nl": "mond", "hint": "MUN-nur" },
+        { "is": "eyra / eyru", "en": "ear / ears", "nl": "oor / oren", "hint": "AY-ra / AY-ru" },
+        { "is": "háls", "en": "neck / throat", "nl": "hals / keel", "hint": "howls" },
+        { "is": "öxl", "en": "shoulder", "nl": "schouder", "hint": "urksl" },
+        { "is": "handleggur", "en": "arm", "nl": "arm", "hint": "HAND-leh-gur" },
+        { "is": "hönd", "en": "hand", "nl": "hand", "hint": "hurnd" },
+        { "is": "fingur", "en": "finger", "nl": "vinger", "hint": "FIN-gur" },
+        { "is": "magi", "en": "stomach", "nl": "buik", "hint": "MAH-yi" },
+        { "is": "bak", "en": "back", "nl": "rug", "hint": "bahk" },
+        { "is": "fótur", "en": "leg / foot", "nl": "been / voet", "hint": "FOH-tur" },
+        { "is": "tá", "en": "toe", "nl": "teen", "hint": "tow" },
+        { "is": "hné", "en": "knee", "nl": "knie", "hint": "nyeh" },
+        { "is": "hjarta", "en": "heart", "nl": "hart", "hint": "YAR-ta" },
+        { "is": "húð", "en": "skin", "nl": "huid", "hint": "hooth" }
+      ]
+    },
+    {
+      "id": "clothing",
+      "title": { "en": "Clothing", "nl": "Kleding" },
+      "items": [
+        { "is": "föt", "en": "clothes", "nl": "kleren", "hint": "furt" },
+        { "is": "skyrta", "en": "shirt", "nl": "overhemd", "hint": "SKIR-ta" },
+        { "is": "bolur", "en": "t-shirt", "nl": "t-shirt", "hint": "BOH-lur" },
+        { "is": "buxur", "en": "pants", "nl": "broek", "hint": "BUK-sur" },
+        { "is": "pils", "en": "skirt", "nl": "rok", "hint": "pils" },
+        { "is": "kjóll", "en": "dress", "nl": "jurk", "hint": "kyohtl" },
+        { "is": "jakki", "en": "jacket", "nl": "jas", "hint": "YAH-ki" },
+        { "is": "peysa", "en": "sweater", "nl": "trui", "hint": "PAY-sa" },
+        { "is": "úlpa", "en": "winter coat", "nl": "winterjas", "hint": "OOL-pa" },
+        { "is": "regnjakki", "en": "raincoat", "nl": "regenjas", "hint": "REGN-yah-ki" },
+        { "is": "skór", "en": "shoes", "nl": "schoenen", "hint": "skohr" },
+        { "is": "gönguskór", "en": "hiking boots", "nl": "wandelschoenen", "hint": "GURN-gu-skohr" },
+        { "is": "sokkar", "en": "socks", "nl": "sokken", "hint": "SOH-kar" },
+        { "is": "húfa", "en": "beanie / hat", "nl": "muts", "hint": "HOO-va" },
+        { "is": "vettlingar", "en": "gloves", "nl": "handschoenen", "hint": "VET-ling-ar" },
+        { "is": "trefill", "en": "scarf", "nl": "sjaal", "hint": "TREH-vitl" },
+        { "is": "sundföt", "en": "swimwear", "nl": "zwemkleding", "hint": "SUND-furt" }
+      ]
+    },
+    {
+      "id": "house_home",
+      "title": { "en": "House & home", "nl": "Huis & wonen" },
+      "items": [
+        { "is": "hús", "en": "house", "nl": "huis", "hint": "hoos" },
+        { "is": "íbúð", "en": "apartment", "nl": "appartement", "hint": "EE-booth" },
+        { "is": "eldhús", "en": "kitchen", "nl": "keuken", "hint": "ELD-hoos" },
+        { "is": "baðherbergi", "en": "bathroom", "nl": "badkamer", "hint": "BATH-her-ber-yi" },
+        { "is": "svefnherbergi", "en": "bedroom", "nl": "slaapkamer", "hint": "SVEB-ner-ber-yi" },
+        { "is": "stofa", "en": "living room", "nl": "woonkamer", "hint": "STOH-va" },
+        { "is": "gluggi", "en": "window", "nl": "raam", "hint": "GLUH-gi" },
+        { "is": "hurð", "en": "door", "nl": "deur", "hint": "hurth" },
+        { "is": "borð", "en": "table", "nl": "tafel", "hint": "borth" },
+        { "is": "stóll", "en": "chair", "nl": "stoel", "hint": "stohtl" },
+        { "is": "rúm", "en": "bed", "nl": "bed", "hint": "room" },
+        { "is": "sturta", "en": "shower", "nl": "douche", "hint": "STUR-ta" },
+        { "is": "sápa", "en": "soap", "nl": "zeep", "hint": "SOW-pa" },
+        { "is": "handklæði", "en": "towel", "nl": "handdoek", "hint": "HAND-klai-thi" }
+      ]
+    },
+    {
+      "id": "food_drink",
+      "title": { "en": "Food & drink", "nl": "Eten & drinken" },
+      "items": [
+        { "is": "matur", "en": "food", "nl": "eten", "hint": "MAH-tur" },
+        { "is": "drykkur", "en": "drink", "nl": "drankje", "hint": "DRIH-kur" },
+        { "is": "morgunmatur", "en": "breakfast", "nl": "ontbijt", "hint": "MOR-gun-mah-tur" },
+        { "is": "hádegismatur", "en": "lunch", "nl": "lunch", "hint": "HOW-deh-gis-mah-tur" },
+        { "is": "kvöldmatur", "en": "dinner", "nl": "avondeten", "hint": "KVURLD-mah-tur" },
+        { "is": "brauð", "en": "bread", "nl": "brood", "hint": "broyth" },
+        { "is": "ostur", "en": "cheese", "nl": "kaas", "hint": "OHS-tur" },
+        { "is": "smjör", "en": "butter", "nl": "boter", "hint": "smyur" },
+        { "is": "mjólk", "en": "milk", "nl": "melk", "hint": "myohlk" },
+        { "is": "skyr", "en": "skyr (Icelandic dairy product)", "nl": "skyr (IJslands zuivelproduct)", "hint": "skir" },
+        { "is": "egg", "en": "egg", "nl": "ei", "hint": "eg" },
+        { "is": "fiskur", "en": "fish", "nl": "vis", "hint": "FIS-kur" },
+        { "is": "kjöt", "en": "meat", "nl": "vlees", "hint": "kyurt" },
+        { "is": "lambakjöt", "en": "lamb", "nl": "lamsvlees", "hint": "LAHM-ba-kyurt" },
+        { "is": "kjúklingur", "en": "chicken", "nl": "kip", "hint": "KYOOK-ling-ur" },
+        { "is": "pylsa", "en": "hot dog (famous Icelandic street food)", "nl": "hotdog (bekend IJslands straatvoedsel)", "hint": "PIL-sa" },
+        { "is": "súpa", "en": "soup", "nl": "soep", "hint": "SOO-pa" },
+        { "is": "salat", "en": "salad", "nl": "salade", "hint": "SAH-lat" },
+        { "is": "ávöxtur", "en": "fruit", "nl": "fruit", "hint": "OW-vurx-tur" },
+        { "is": "grænmeti", "en": "vegetables", "nl": "groenten", "hint": "GRAIN-meh-ti" },
+        { "is": "epli", "en": "apple", "nl": "appel", "hint": "EHP-li" },
+        { "is": "banani", "en": "banana", "nl": "banaan", "hint": "bah-NAH-ni" },
+        { "is": "kartafla", "en": "potato", "nl": "aardappel", "hint": "KAR-tah-fla" },
+        { "is": "sykur", "en": "sugar", "nl": "suiker", "hint": "SI-kur" },
+        { "is": "salt", "en": "salt", "nl": "zout", "hint": "sahlt" },
+        { "is": "pipar", "en": "pepper", "nl": "peper", "hint": "PI-par" },
+        { "is": "te", "en": "tea", "nl": "thee", "hint": "teh" },
+        { "is": "safi", "en": "juice", "nl": "sap", "hint": "SAH-vi" },
+        { "is": "vín", "en": "wine", "nl": "wijn", "hint": "veen" }
+      ]
+    },
+    {
+      "id": "animals",
+      "title": { "en": "Animals", "nl": "Dieren" },
+      "items": [
+        { "is": "dýr", "en": "animal", "nl": "dier", "hint": "deer" },
+        { "is": "hundur", "en": "dog", "nl": "hond", "hint": "HUN-dur" },
+        { "is": "köttur", "en": "cat", "nl": "kat", "hint": "KUR-tur" },
+        { "is": "hestur", "en": "horse (Icelandic horse)", "nl": "paard (IJslands paard)", "hint": "HES-tur" },
+        { "is": "kind / sauðfé", "en": "sheep", "nl": "schaap", "hint": "kind / SOYTH-fyeh" },
+        { "is": "fugl", "en": "bird", "nl": "vogel", "hint": "FIH-kl" },
+        { "is": "lundi", "en": "puffin", "nl": "papegaaiduiker", "hint": "LUN-di" },
+        { "is": "hvalur", "en": "whale", "nl": "walvis", "hint": "KVAH-lur" },
+        { "is": "selur", "en": "seal", "nl": "zeehond", "hint": "SEH-lur" },
+        { "is": "refur", "en": "(arctic) fox", "nl": "(poolvos)", "hint": "REH-vur" },
+        { "is": "mús", "en": "mouse", "nl": "muis", "hint": "moos" },
+        { "is": "kanína", "en": "rabbit", "nl": "konijn", "hint": "kah-NEE-na" }
+      ]
+    },
+    {
+      "id": "nature_iceland",
+      "title": { "en": "Nature & Icelandic landscape", "nl": "Natuur & IJslands landschap" },
+      "items": [
+        { "is": "norðurljós", "en": "northern lights", "nl": "noorderlicht", "hint": "NOR-thur-lyohs" },
+        { "is": "jökull", "en": "glacier", "nl": "gletsjer", "hint": "YUR-kutl" },
+        { "is": "eldfjall", "en": "volcano", "nl": "vulkaan", "hint": "ELD-fyatl" },
+        { "is": "hver", "en": "hot spring", "nl": "hete bron", "hint": "kver" },
+        { "is": "foss", "en": "waterfall", "nl": "waterval", "hint": "fohs" },
+        { "is": "fjall", "en": "mountain", "nl": "berg", "hint": "fyatl" },
+        { "is": "hraun", "en": "lava field", "nl": "lavaveld", "hint": "hroyn" },
+        { "is": "strönd", "en": "beach", "nl": "strand", "hint": "strurnd" },
+        { "is": "haf / sjór", "en": "sea / ocean", "nl": "zee / oceaan", "hint": "hahv / syohr" },
+        { "is": "á", "en": "river", "nl": "rivier", "hint": "ow" },
+        { "is": "vatn", "en": "lake (also 'water')", "nl": "meer (ook 'water')", "hint": "vahtn" },
+        { "is": "hellir", "en": "cave", "nl": "grot", "hint": "HEH-tlir" },
+        { "is": "eyja", "en": "island", "nl": "eiland", "hint": "AY-ya" },
+        { "is": "sveitin", "en": "the countryside", "nl": "het platteland", "hint": "SVAY-tin" }
+      ]
+    },
+    {
+      "id": "weather_seasons",
+      "title": { "en": "Weather & seasons", "nl": "Weer & seizoenen" },
+      "items": [
+        { "is": "veður", "en": "weather", "nl": "weer", "hint": "VEH-thur" },
+        { "is": "Það er kalt", "en": "It's cold", "nl": "Het is koud", "hint": "thath er kahlt" },
+        { "is": "Það er hlýtt", "en": "It's warm", "nl": "Het is warm", "hint": "thath er hleet" },
+        { "is": "Það er rok", "en": "It's windy", "nl": "Het is winderig", "hint": "thath er rohk" },
+        { "is": "Það rignir", "en": "It's raining", "nl": "Het regent", "hint": "thath RIG-nir" },
+        { "is": "Það snjóar", "en": "It's snowing", "nl": "Het sneeuwt", "hint": "thath SNYOH-ar" },
+        { "is": "Sólin skín", "en": "The sun is shining", "nl": "De zon schijnt", "hint": "SOH-lin skeen" },
+        { "is": "skýjað", "en": "cloudy", "nl": "bewolkt", "hint": "SKEE-yath" },
+        { "is": "þoka", "en": "fog", "nl": "mist", "hint": "THOH-ka" },
+        { "is": "stormur", "en": "storm", "nl": "storm", "hint": "STOR-mur" },
+        { "is": "sumar", "en": "summer", "nl": "zomer", "hint": "SU-mar" },
+        { "is": "vetur", "en": "winter", "nl": "winter", "hint": "VEH-tur" },
+        { "is": "vor", "en": "spring", "nl": "lente", "hint": "vor" },
+        { "is": "haust", "en": "autumn", "nl": "herfst", "hint": "hoyst" }
+      ]
+    },
+    {
+      "id": "months",
+      "title": { "en": "Months", "nl": "Maanden" },
+      "items": [
+        { "is": "janúar", "en": "January", "nl": "januari", "hint": "YAH-noo-ar" },
+        { "is": "febrúar", "en": "February", "nl": "februari", "hint": "FEB-roo-ar" },
+        { "is": "mars", "en": "March", "nl": "maart", "hint": "mars" },
+        { "is": "apríl", "en": "April", "nl": "april", "hint": "AH-preel" },
+        { "is": "maí", "en": "May", "nl": "mei", "hint": "MAH-ee" },
+        { "is": "júní", "en": "June", "nl": "juni", "hint": "YOO-nee" },
+        { "is": "júlí", "en": "July", "nl": "juli", "hint": "YOO-lee" },
+        { "is": "ágúst", "en": "August", "nl": "augustus", "hint": "OW-goost" },
+        { "is": "september", "en": "September", "nl": "september", "hint": "sep-TEM-ber" },
+        { "is": "október", "en": "October", "nl": "oktober", "hint": "ohk-TOH-ber" },
+        { "is": "nóvember", "en": "November", "nl": "november", "hint": "noh-VEM-ber" },
+        { "is": "desember", "en": "December", "nl": "december", "hint": "deh-SEM-ber" }
+      ]
+    },
+    {
+      "id": "days_time",
+      "title": { "en": "Days & time", "nl": "Dagen & tijd" },
+      "items": [
+        { "is": "mánudagur", "en": "Monday", "nl": "maandag", "hint": "MOW-nu-dah-gur" },
+        { "is": "þriðjudagur", "en": "Tuesday", "nl": "dinsdag", "hint": "THRITH-yu-dah-gur" },
+        { "is": "miðvikudagur", "en": "Wednesday", "nl": "woensdag", "hint": "MITH-vi-ku-dah-gur" },
+        { "is": "fimmtudagur", "en": "Thursday", "nl": "donderdag", "hint": "FIM-tu-dah-gur" },
+        { "is": "föstudagur", "en": "Friday", "nl": "vrijdag", "hint": "FURS-tu-dah-gur" },
+        { "is": "laugardagur", "en": "Saturday", "nl": "zaterdag", "hint": "LOY-gar-dah-gur" },
+        { "is": "sunnudagur", "en": "Sunday", "nl": "zondag", "hint": "SUH-nu-dah-gur" },
+        { "is": "í dag", "en": "today", "nl": "vandaag", "hint": "ee dahg" },
+        { "is": "á morgun", "en": "tomorrow", "nl": "morgen", "hint": "ow MOR-gun" },
+        { "is": "í gær", "en": "yesterday", "nl": "gisteren", "hint": "ee gair" },
+        { "is": "í kvöld", "en": "tonight", "nl": "vanavond", "hint": "ee kvurld" },
+        { "is": "í vikunni", "en": "this week", "nl": "deze week", "hint": "ee VI-ku-ni" },
+        { "is": "Hvað er klukkan?", "en": "What time is it?", "nl": "Hoe laat is het?", "hint": "kvath er KLUH-kan" },
+        { "is": "klukkutími", "en": "hour", "nl": "uur", "hint": "KLUH-ku-tee-mi" },
+        { "is": "mínúta", "en": "minute", "nl": "minuut", "hint": "mee-NOO-ta" },
+        { "is": "vika", "en": "week", "nl": "week", "hint": "VI-ka" }
+      ]
+    },
+    {
+      "id": "common_verbs",
+      "title": { "en": "Common verbs", "nl": "Veelvoorkomende werkwoorden" },
+      "items": [
+        { "is": "að vera", "en": "to be", "nl": "zijn", "hint": "ath VEH-ra" },
+        { "is": "að hafa", "en": "to have", "nl": "hebben", "hint": "ath HAH-va" },
+        { "is": "að fara", "en": "to go", "nl": "gaan", "hint": "ath FAH-ra" },
+        { "is": "að koma", "en": "to come", "nl": "komen", "hint": "ath KOH-ma" },
+        { "is": "að borða", "en": "to eat", "nl": "eten", "hint": "ath BOR-tha" },
+        { "is": "að drekka", "en": "to drink", "nl": "drinken", "hint": "ath DREH-ka" },
+        { "is": "að sofa", "en": "to sleep", "nl": "slapen", "hint": "ath SOH-va" },
+        { "is": "að tala", "en": "to speak", "nl": "spreken", "hint": "ath TAH-la" },
+        { "is": "að skilja", "en": "to understand", "nl": "begrijpen", "hint": "ath SKIL-ya" },
+        { "is": "að sjá", "en": "to see", "nl": "zien", "hint": "ath syow" },
+        { "is": "að heyra", "en": "to hear", "nl": "horen", "hint": "ath HAY-ra" },
+        { "is": "að kaupa", "en": "to buy", "nl": "kopen", "hint": "ath KOY-pa" },
+        { "is": "að borga", "en": "to pay", "nl": "betalen", "hint": "ath BOR-ga" },
+        { "is": "að ferðast", "en": "to travel", "nl": "reizen", "hint": "ath FER-thast" },
+        { "is": "að keyra", "en": "to drive", "nl": "rijden", "hint": "ath KAY-ra" },
+        { "is": "að ganga", "en": "to walk", "nl": "lopen", "hint": "ath GAHN-ga" },
+        { "is": "að vilja", "en": "to want", "nl": "willen", "hint": "ath VIL-ya" },
+        { "is": "að þurfa", "en": "to need", "nl": "nodig hebben", "hint": "ath THUR-va" },
+        { "is": "að geta", "en": "to be able to / can", "nl": "kunnen", "hint": "ath GEH-ta" },
+        { "is": "að vita", "en": "to know", "nl": "weten", "hint": "ath VI-ta" },
+        { "is": "að finna", "en": "to find", "nl": "vinden", "hint": "ath FIH-na" },
+        { "is": "að byrja", "en": "to start", "nl": "beginnen", "hint": "ath BIR-ya" }
+      ]
+    },
+    {
+      "id": "common_adjectives",
+      "title": { "en": "Common adjectives", "nl": "Veelvoorkomende bijvoeglijke naamwoorden" },
+      "items": [
+        { "is": "stór", "en": "big", "nl": "groot", "hint": "stohr" },
+        { "is": "lítill", "en": "small", "nl": "klein", "hint": "LEE-titl" },
+        { "is": "góður", "en": "good", "nl": "goed", "hint": "GOH-thur" },
+        { "is": "slæmur", "en": "bad", "nl": "slecht", "hint": "SLAI-mur" },
+        { "is": "fallegur", "en": "beautiful", "nl": "mooi", "hint": "FAH-leh-gur" },
+        { "is": "ljótur", "en": "ugly", "nl": "lelijk", "hint": "LYOH-tur" },
+        { "is": "heitur", "en": "hot", "nl": "heet", "hint": "HAY-tur" },
+        { "is": "kaldur", "en": "cold", "nl": "koud", "hint": "KAHL-dur" },
+        { "is": "nýr", "en": "new", "nl": "nieuw", "hint": "neer" },
+        { "is": "gamall", "en": "old", "nl": "oud", "hint": "GAH-matl" },
+        { "is": "dýr", "en": "expensive", "nl": "duur", "hint": "deer" },
+        { "is": "ódýr", "en": "cheap", "nl": "goedkoop", "hint": "OH-deer" },
+        { "is": "hraður", "en": "fast", "nl": "snel", "hint": "HRAH-thur" },
+        { "is": "hægur", "en": "slow", "nl": "langzaam", "hint": "HAI-gur" },
+        { "is": "auðveldur", "en": "easy", "nl": "makkelijk", "hint": "OYTH-vel-dur" },
+        { "is": "erfiður", "en": "difficult", "nl": "moeilijk", "hint": "ER-vi-thur" },
+        { "is": "langur", "en": "long", "nl": "lang", "hint": "LAHN-gur" },
+        { "is": "stuttur", "en": "short", "nl": "kort", "hint": "STUH-tur" }
+      ]
+    },
+    {
+      "id": "feelings",
+      "title": { "en": "Feelings", "nl": "Gevoelens" },
+      "items": [
+        { "is": "glaður", "en": "happy", "nl": "blij", "hint": "GLAH-thur" },
+        { "is": "leiður", "en": "sad", "nl": "verdrietig", "hint": "LAY-thur" },
+        { "is": "hræddur", "en": "scared", "nl": "bang", "hint": "HRAI-dur" },
+        { "is": "reiður", "en": "angry", "nl": "boos", "hint": "RAY-thur" },
+        { "is": "spenntur", "en": "excited", "nl": "opgewonden", "hint": "SPEN-tur" },
+        { "is": "þreyttur", "en": "tired", "nl": "moe", "hint": "THRAY-tur" },
+        { "is": "svangur", "en": "hungry", "nl": "hongerig", "hint": "SVAHN-gur" },
+        { "is": "þyrstur", "en": "thirsty", "nl": "dorstig", "hint": "THIR-stur" },
+        { "is": "stressaður", "en": "stressed", "nl": "gestrest", "hint": "STRESS-ath-ur" },
+        { "is": "afslappaður", "en": "relaxed", "nl": "ontspannen", "hint": "AV-slah-path-ur" }
+      ]
+    },
+    {
+      "id": "prepositions",
+      "title": { "en": "Prepositions & connectors", "nl": "Voorzetsels & voegwoorden" },
+      "items": [
+        { "is": "og", "en": "and", "nl": "en", "hint": "ohg" },
+        { "is": "eða", "en": "or", "nl": "of", "hint": "EH-tha" },
+        { "is": "af", "en": "of / from", "nl": "van", "hint": "ahv" },
+        { "is": "til", "en": "to", "nl": "naar", "hint": "til" },
+        { "is": "frá", "en": "from", "nl": "vanaf / vanuit", "hint": "frow" },
+        { "is": "í", "en": "in", "nl": "in", "hint": "ee" },
+        { "is": "á", "en": "on", "nl": "op", "hint": "ow" },
+        { "is": "með", "en": "with", "nl": "met", "hint": "meth" },
+        { "is": "fyrir", "en": "for / before", "nl": "voor", "hint": "FI-rir" },
+        { "is": "án", "en": "without", "nl": "zonder", "hint": "own" },
+        { "is": "eftir", "en": "after", "nl": "na", "hint": "EF-tir" },
+        { "is": "yfir", "en": "over", "nl": "over", "hint": "I-vir" },
+        { "is": "undir", "en": "under", "nl": "onder", "hint": "UN-dir" },
+        { "is": "hjá", "en": "at / by (someone's place)", "nl": "bij", "hint": "yow" }
+      ]
+    },
+    {
+      "id": "restaurant",
+      "title": { "en": "Restaurant & food ordering", "nl": "Restaurant & bestellen" },
+      "items": [
+        { "is": "Ég vil gjarnan panta", "en": "I would like to order", "nl": "Ik wil graag bestellen", "hint": "yeh vil GYAR-nan PAHN-ta" },
+        { "is": "Get ég fengið matseðilinn?", "en": "Can I get the menu?", "nl": "Mag ik het menu?", "hint": "get yeh FEN-gith MAHT-seh-thi-lin" },
+        { "is": "Hvað mælir þú með?", "en": "What do you recommend?", "nl": "Wat raad je aan?", "hint": "kvath MAI-lir thoo meth" },
+        { "is": "Borð fyrir tvo, takk", "en": "A table for two, please", "nl": "Een tafel voor twee, alstublieft", "hint": "borth FI-rir tvoh, tahk" },
+        { "is": "Vatn, takk", "en": "Water, please", "nl": "Water, alsjeblieft", "hint": "vahtn, tahk" },
+        { "is": "Kaffi", "en": "Coffee", "nl": "Koffie", "hint": "KAH-fi" },
+        { "is": "Bjór", "en": "Beer", "nl": "Bier", "hint": "byohr" },
+        { "is": "Ég er með ofnæmi fyrir...", "en": "I'm allergic to...", "nl": "Ik ben allergisch voor...", "hint": "yeh er meth OHV-nai-mi FI-rir" },
+        { "is": "Ég er grænmetisæta", "en": "I'm vegetarian", "nl": "Ik ben vegetariër", "hint": "yeh er GRAIN-meh-tis-ai-ta" },
+        { "is": "Er þetta sterkt?", "en": "Is this spicy?", "nl": "Is dit pittig?", "hint": "er THEH-ta sterkt" },
+        { "is": "Þetta var mjög gott", "en": "That was very good", "nl": "Dat was heel lekker", "hint": "THEH-ta var myurgh goht" },
+        { "is": "Ég er saddur/södd", "en": "I'm full", "nl": "Ik zit vol", "hint": "yeh er SAH-dur / surdh" },
+        { "is": "Reikninginn, takk", "en": "The bill, please", "nl": "De rekening, alsjeblieft", "hint": "RAYK-ning-in, tahk" },
+        { "is": "Get ég borgað með korti?", "en": "Can I pay by card?", "nl": "Kan ik met kaart betalen?", "hint": "get yeh BOR-gath meth KOR-ti" },
+        { "is": "Getum við skipt reikningnum?", "en": "Can we split the bill?", "nl": "Kunnen we de rekening splitsen?", "hint": "GEH-tum vith skift RAYK-ning-num" },
+        { "is": "Skál!", "en": "Cheers!", "nl": "Proost!", "hint": "skowl" },
+        { "is": "Verði þér að góðu", "en": "Enjoy your meal", "nl": "Eet smakelijk", "hint": "VER-thi thyer ath GOH-thu" }
+      ]
+    },
+    {
+      "id": "directions_transport",
+      "title": { "en": "Directions & transport", "nl": "Wegwijs & vervoer" },
+      "items": [
+        { "is": "Hvar er klósettið?", "en": "Where is the bathroom?", "nl": "Waar is het toilet?", "hint": "kvar er KLOH-seh-tith" },
+        { "is": "Hvar er...?", "en": "Where is...?", "nl": "Waar is...?", "hint": "kvar er..." },
+        { "is": "Hvernig kemst ég til...?", "en": "How do I get to...?", "nl": "Hoe kom ik bij...?", "hint": "KVER-nikh kemst yeh til..." },
+        { "is": "Er þetta langt?", "en": "Is it far?", "nl": "Is het ver?", "hint": "er THEH-ta lahngt" },
+        { "is": "Til vinstri", "en": "To the left", "nl": "Naar links", "hint": "til VIN-stri" },
+        { "is": "Til hægri", "en": "To the right", "nl": "Naar rechts", "hint": "til HAI-gri" },
+        { "is": "Beint áfram", "en": "Straight ahead", "nl": "Rechtdoor", "hint": "baynt OW-fram" },
+        { "is": "Hvar get ég leigt bíl?", "en": "Where can I rent a car?", "nl": "Waar kan ik een auto huren?", "hint": "kvar get yeh laykt beel" },
+        { "is": "Er bensínstöð nálægt?", "en": "Is there a gas station nearby?", "nl": "Is er een tankstation in de buurt?", "hint": "er ben-SEEN-sturth NOW-laikt" },
+        { "is": "Hvenær fer næsta rúta?", "en": "When does the next bus leave?", "nl": "Wanneer vertrekt de volgende bus?", "hint": "KVEH-nair fer NICE-ta ROO-ta" },
+        { "is": "Ég er týnd/ur", "en": "I'm lost", "nl": "Ik ben verdwaald", "hint": "yeh er teend/tir" },
+        { "is": "flugvöllur", "en": "airport", "nl": "vliegveld", "hint": "FLUG-vur-tlur" },
+        { "is": "flug", "en": "flight", "nl": "vlucht", "hint": "flug" },
+        { "is": "farangur", "en": "luggage", "nl": "bagage", "hint": "FAH-rahn-gur" },
+        { "is": "vegur", "en": "road", "nl": "weg", "hint": "VEH-gur" },
+        { "is": "malarvegur", "en": "gravel road", "nl": "grindweg", "hint": "MAH-lar-veh-gur" },
+        { "is": "einbreið brú", "en": "single-lane bridge", "nl": "eenrichtingsbrug", "hint": "AYN-brayth broo" },
+        { "is": "hringvegurinn", "en": "the Ring Road (Route 1)", "nl": "de Ringweg (Route 1)", "hint": "HRING-veh-gu-rin" }
+      ]
+    },
+    {
+      "id": "accommodation",
+      "title": { "en": "Accommodation", "nl": "Verblijf" },
+      "items": [
+        { "is": "Ég er með bókun", "en": "I have a reservation", "nl": "Ik heb een reservering", "hint": "yeh er meth BOH-kun" },
+        { "is": "Er herbergi laust?", "en": "Is there a room available?", "nl": "Is er een kamer beschikbaar?", "hint": "er HER-ber-yi loyst" },
+        { "is": "Hvað kostar nóttin?", "en": "How much is it per night?", "nl": "Wat kost het per nacht?", "hint": "kvath KOHS-tar NOH-tin" },
+        { "is": "Hvenær er innritun?", "en": "When is check-in?", "nl": "Wanneer is de check-in?", "hint": "KVEH-nair er IN-ri-tun" },
+        { "is": "Hvenær er útritun?", "en": "When is check-out?", "nl": "Wanneer is de check-out?", "hint": "KVEH-nair er OOT-ri-tun" },
+        { "is": "Er morgunmatur innifalinn?", "en": "Is breakfast included?", "nl": "Is ontbijt inbegrepen?", "hint": "er MOR-gun-mah-tur IN-i-fah-lin" },
+        { "is": "Er heitur pottur hér?", "en": "Is there a hot tub here?", "nl": "Is er hier een hot tub?", "hint": "er HAY-tur POH-tur hyer" },
+        { "is": "Er wifi hér?", "en": "Is there wifi here?", "nl": "Is er hier wifi?", "hint": "er wifi hyer" },
+        { "is": "Lykillinn minn virkar ekki", "en": "My key doesn't work", "nl": "Mijn sleutel werkt niet", "hint": "LI-ki-tlin min VIR-kar EH-ki" },
+        { "is": "Get ég fengið aukakodda?", "en": "Can I get an extra pillow?", "nl": "Mag ik een extra kussen?", "hint": "get yeh FEN-gith OY-ka-koh-da" },
+        { "is": "tjaldsvæði", "en": "campsite", "nl": "camping", "hint": "TYAHLD-svai-thi" }
+      ]
+    },
+    {
+      "id": "shopping",
+      "title": { "en": "Shopping", "nl": "Winkelen" },
+      "items": [
+        { "is": "Hvað kostar þetta?", "en": "How much does this cost?", "nl": "Wat kost dit?", "hint": "kvath KOHS-tar THEH-ta" },
+        { "is": "Það er of dýrt", "en": "That's too expensive", "nl": "Dat is te duur", "hint": "thath er ohv deert" },
+        { "is": "Get ég fengið kvittun?", "en": "Can I get a receipt?", "nl": "Mag ik een bonnetje?", "hint": "get yeh FEN-gith KVI-tun" },
+        { "is": "Ég er bara að skoða", "en": "I'm just looking", "nl": "Ik kijk alleen even", "hint": "yeh er BAH-ra ath SKOH-tha" },
+        { "is": "Eigið þið þetta í annarri stærð?", "en": "Do you have this in another size?", "nl": "Hebben jullie dit in een andere maat?", "hint": "AY-gith thith THEH-ta ee AH-nar-ri stairth" },
+        { "is": "Hvar er næsti hraðbanki?", "en": "Where is the nearest ATM?", "nl": "Waar is de dichtstbijzijnde geldautomaat?", "hint": "kvar er NICE-ti HRATH-bahn-ki" },
+        { "is": "opnunartími", "en": "opening hours", "nl": "openingstijden", "hint": "OHP-nun-ar-tee-mi" },
+        { "is": "lokað", "en": "closed", "nl": "gesloten", "hint": "LOH-kath" },
+        { "is": "opið", "en": "open", "nl": "open", "hint": "OH-pith" },
+        { "is": "minjagripur", "en": "souvenir", "nl": "souvenir", "hint": "MIN-ya-gri-pur" },
+        { "is": "afsláttur", "en": "discount", "nl": "korting", "hint": "AV-slow-tur" }
+      ]
+    },
+    {
+      "id": "emergency_health",
+      "title": { "en": "Emergency & health", "nl": "Noodgeval & gezondheid" },
+      "items": [
+        { "is": "Hjálp!", "en": "Help!", "nl": "Help!", "hint": "hyowlp" },
+        { "is": "Hringdu á sjúkrabíl", "en": "Call an ambulance", "nl": "Bel een ambulance", "hint": "HRING-du ow SYOOK-ra-beel" },
+        { "is": "Ég þarf lækni", "en": "I need a doctor", "nl": "Ik heb een dokter nodig", "hint": "yeh tharv LAIK-ni" },
+        { "is": "Neyðarnúmerið er 112", "en": "The emergency number is 112", "nl": "Het alarmnummer is 112", "hint": "NAY-thar-noo-meh-rith er AYDN AYDN TVAY-r" },
+        { "is": "Mér líður ekki vel", "en": "I don't feel well", "nl": "Ik voel me niet goed", "hint": "myer LEE-thur EH-ki vel" },
+        { "is": "Ég er með verk hér", "en": "I have pain here", "nl": "Ik heb hier pijn", "hint": "yeh er meth verk hyer" },
+        { "is": "Hvar er næsta apótek?", "en": "Where is the nearest pharmacy?", "nl": "Waar is de dichtstbijzijnde apotheek?", "hint": "kvar er NICE-ta AH-poh-tek" },
+        { "is": "Hvar er sjúkrahúsið?", "en": "Where is the hospital?", "nl": "Waar is het ziekenhuis?", "hint": "kvar er SYOOK-ra-hoo-sith" },
+        { "is": "Ég er með tryggingu", "en": "I have insurance", "nl": "Ik heb een verzekering", "hint": "yeh er meth TRIH-ging-u" },
+        { "is": "lögregla", "en": "police", "nl": "politie", "hint": "LUR-greh-la" },
+        { "is": "slys", "en": "accident", "nl": "ongeluk", "hint": "slis" },
+        { "is": "Ég týndi vegabréfinu mínu", "en": "I lost my passport", "nl": "Ik ben mijn paspoort kwijt", "hint": "yeh TEEN-di VEH-ga-bryeh-fi-nu MEE-nu" }
+      ]
+    },
+    {
+      "id": "conversation",
+      "title": { "en": "Small talk & conversation", "nl": "Small talk & gesprek" },
+      "items": [
+        { "is": "Hvað er að frétta?", "en": "What's new?", "nl": "Wat is er nieuw?", "hint": "kvath er ath FRYEH-ta" },
+        { "is": "Ekkert mikið", "en": "Not much", "nl": "Niet veel", "hint": "EH-kert MI-kith" },
+        { "is": "Hvaðan ert þú?", "en": "Where are you from?", "nl": "Waar kom je vandaan?", "hint": "KVAH-than ert thoo" },
+        { "is": "Ég er frá Hollandi", "en": "I'm from the Netherlands", "nl": "Ik kom uit Nederland", "hint": "yeh er frow HOH-lahn-di" },
+        { "is": "Þetta er flott", "en": "This is cool / nice", "nl": "Dit is gaaf / mooi", "hint": "THEH-ta er floht" },
+        { "is": "Til hamingju", "en": "Congratulations", "nl": "Gefeliciteerd", "hint": "til HAH-ming-yu" },
+        { "is": "Gangi þér vel", "en": "Good luck", "nl": "Veel succes", "hint": "GAHN-gi thyer vel" },
+        { "is": "Njóttu dagsins", "en": "Enjoy your day", "nl": "Fijne dag", "hint": "NYOH-tu DAHG-sins" },
+        { "is": "Vertu í sambandi", "en": "Stay in touch", "nl": "Blijf in contact", "hint": "VER-tu ee SAHM-bahn-di" },
+        { "is": "Það var gaman að hitta þig", "en": "It was nice to meet you", "nl": "Leuk je ontmoet te hebben", "hint": "thath var GAH-man ath HIH-ta thig" }
+      ]
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "checkin",
+      "title": { "en": "Hotel check-in", "nl": "Inchecken bij het hotel" },
+      "turns": [
+        { "speaker": "staff", "is": "Góðan dag, get ég aðstoðað?", "en": "Good day, can I help you?", "nl": "Goedendag, kan ik u helpen?", "hint": "GO-than dahg, get yeh ATH-stoh-thath?" },
+        { "speaker": "you", "is": "Góðan dag, ég er með bókun.", "en": "Good day, I have a reservation.", "nl": "Goedendag, ik heb een reservering.", "hint": "GO-than dahg, yeh er meth BOH-kun" },
+        { "speaker": "staff", "is": "Má ég sjá vegabréfið þitt?", "en": "May I see your passport?", "nl": "Mag ik uw paspoort zien?", "hint": "mow yeh syow VEH-ga-bryeh-fith thit?" },
+        { "speaker": "you", "is": "Já, hérna er það.", "en": "Yes, here it is.", "nl": "Ja, hier is het.", "hint": "yow, HYER-na er thath" },
+        { "speaker": "staff", "is": "Þú ert í herbergi 12, á annarri hæð.", "en": "You're in room 12, on the second floor.", "nl": "U zit in kamer 12, op de tweede verdieping.", "hint": "thoo ert ee HER-ber-yi tolv, ow AH-nar-ri haith" },
+        { "speaker": "staff", "is": "Útritun er fyrir klukkan 12.", "en": "Check-out is before 12 o'clock.", "nl": "Uitchecken is voor 12 uur.", "hint": "OOT-ri-tun er FI-rir KLUH-kan tolv" },
+        { "speaker": "you", "is": "Er morgunmatur innifalinn?", "en": "Is breakfast included?", "nl": "Is het ontbijt inbegrepen?", "hint": "er MOR-gun-mah-tur IN-i-fah-lin?" },
+        { "speaker": "staff", "is": "Já, morgunmatur er frá sjö til tíu.", "en": "Yes, breakfast is from 7 to 10.", "nl": "Ja, ontbijt is van 7 tot 10 uur.", "hint": "yow, MOR-gun-mah-tur er frow syur til TEE-u" },
+        { "speaker": "you", "is": "Frábært, takk fyrir.", "en": "Great, thank you.", "nl": "Geweldig, dank u wel.", "hint": "FROW-bairt, tahk FI-rir" }
+      ]
+    },
+    {
+      "id": "ordering",
+      "title": { "en": "Ordering at a restaurant", "nl": "Bestellen in een restaurant" },
+      "turns": [
+        { "speaker": "staff", "is": "Halló, get ég fengið að taka við pöntun?", "en": "Hello, can I take your order?", "nl": "Hallo, mag ik uw bestelling opnemen?", "hint": "hah-LOH, get yeh FEN-gith ath TAH-ka vith PURN-tun?" },
+        { "speaker": "you", "is": "Já takk, ég vil gjarnan fá lambakjötið.", "en": "Yes please, I'd like the lamb.", "nl": "Ja graag, ik wil graag het lamsvlees.", "hint": "yow tahk, yeh vil GYAR-nan fow LAHM-ba-kyur-tith" },
+        { "speaker": "staff", "is": "Og hvað viltu drekka?", "en": "And what would you like to drink?", "nl": "En wat wilt u drinken?", "hint": "ohg kvath VIL-tu DREH-ka?" },
+        { "speaker": "you", "is": "Vatn er fínt, takk.", "en": "Water is fine, thanks.", "nl": "Water is prima, dank u.", "hint": "vahtn er feent, tahk" },
+        { "speaker": "staff", "is": "Er allt gott?", "en": "Is everything good?", "nl": "Is alles naar wens?", "hint": "er ahtlt goht?" },
+        { "speaker": "you", "is": "Já, þetta er mjög gott.", "en": "Yes, this is very good.", "nl": "Ja, dit is heel lekker.", "hint": "yow, THEH-ta er myurgh goht" },
+        { "speaker": "you", "is": "Get ég fengið reikninginn?", "en": "Can I get the bill?", "nl": "Mag ik de rekening?", "hint": "get yeh FEN-gith RAYK-ning-in?" },
+        { "speaker": "staff", "is": "Auðvitað, augnablik.", "en": "Of course, one moment.", "nl": "Natuurlijk, een ogenblik.", "hint": "OYTH-vi-tath, OYGN-ah-blik" }
+      ]
+    },
+    {
+      "id": "gas_station",
+      "title": { "en": "At the gas station", "nl": "Bij het tankstation" },
+      "turns": [
+        { "speaker": "you", "is": "Góðan dag, ég þarf að fylla bílinn.", "en": "Good day, I need to fill up the car.", "nl": "Goedendag, ik moet de auto voltanken.", "hint": "GO-than dahg, yeh tharv ath FIH-la BEE-lin" },
+        { "speaker": "staff", "is": "Sjálfsafgreiðsla, dæla númer þrjú.", "en": "Self-service, pump number three.", "nl": "Zelfbediening, pomp nummer drie.", "hint": "SYOWLFS-av-grayth-sla, DAI-la NOO-mer thryoo" },
+        { "speaker": "you", "is": "Tekur þetta kort?", "en": "Does this take card?", "nl": "Kan ik hier met kaart betalen?", "hint": "TEH-kur THEH-ta kort?" },
+        { "speaker": "staff", "is": "Já, bæði kort og reiðufé.", "en": "Yes, both card and cash.", "nl": "Ja, zowel kaart als contant.", "hint": "yow, BAI-thi kort ohg RAY-thu-fyeh" },
+        { "speaker": "you", "is": "Er klósett hér líka?", "en": "Is there also a bathroom here?", "nl": "Is hier ook een toilet?", "hint": "er KLOH-seht hyer LEE-ka?" },
+        { "speaker": "staff", "is": "Já, hinum megin við búðina.", "en": "Yes, on the other side of the shop.", "nl": "Ja, aan de andere kant van de winkel.", "hint": "yow, HI-num MAY-in vith BOO-thi-na" },
+        { "speaker": "you", "is": "Takk fyrir hjálpina.", "en": "Thanks for the help.", "nl": "Bedankt voor de hulp.", "hint": "tahk FI-rir HYOWLP-i-na" }
+      ]
+    }
+  ]
+};
+
+</script>
+
+<div id="app">
+  <!-- HOME -->
+  <div id="home" class="home">
+    <div class="topbar" style="border-radius:16px; margin:-2px 0 18px; position:static;">
+      <div class="stat"><span class="ic">🔥</span><span id="streak">0</span></div>
+      <div class="stat"><span class="ic">⭐</span><span id="xp">0</span></div>
+      <div class="spacer"></div>
+      <div class="lang-toggle">
+        <button data-lang="nl" class="on">NL</button>
+        <button data-lang="en">EN</button>
+      </div>
+    </div>
+
+    <div class="hero">
+      <div class="flag">🇮🇸</div>
+      <h1 id="hero-title">Læra íslensku</h1>
+      <p id="hero-sub"></p>
+    </div>
+
+    <div id="units"></div>
+  </div>
+
+  <!-- LESSON -->
+  <div id="lesson-screen" class="lesson-screen">
+    <div class="lhead">
+      <button class="x" id="btn-quit">✕</button>
+      <div class="progress"><span id="prog-bar"></span></div>
+      <div class="hearts">❤️ <span id="heart-count">3</span></div>
+    </div>
+    <div class="qwrap" id="qwrap"></div>
+    <div class="footer" id="footer">
+      <div id="feedback"></div>
+      <button class="btn disabled" id="btn-check"></button>
+    </div>
+  </div>
+
+  <!-- DONE -->
+  <div id="done-screen" class="done-screen">
+    <div class="big">🎉</div>
+    <h2 id="done-title"></h2>
+    <p id="done-sub"></p>
+    <div class="stat-cards">
+      <div class="stat-card xp"><div class="v" id="done-xp">0</div><div class="l" id="done-xp-l">XP</div></div>
+      <div class="stat-card acc"><div class="v" id="done-acc">0%</div><div class="l" id="done-acc-l">Goed</div></div>
+    </div>
+    <button class="btn" id="btn-continue" style="max-width:340px"></button>
+  </div>
+
+  <!-- DIALOGUE -->
+  <div id="dlg-screen" class="dlg-screen">
+    <div class="dlg-head">
+      <button class="back" id="dlg-back">←</button>
+      <h2 id="dlg-title"></h2>
+      <button class="play" id="dlg-play"></button>
+    </div>
+    <div class="dlg-body" id="dlg-body"></div>
+  </div>
+
+  <!-- FAIL -->
+  <div id="fail-screen" class="fail-screen">
+    <div class="big">💔</div>
+    <h2 id="fail-title"></h2>
+    <p id="fail-sub"></p>
+    <button class="btn grey" id="btn-retry" style="max-width:340px"></button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   Læra íslensku — a small Duolingo-style Icelandic trainer.
+   Single file, no dependencies. Progress is saved in localStorage.
+   ===================================================================== */
+
+/* ---------- UI strings (NL / EN) ---------- */
+const UI = {
+  nl: {
+    heroSub: "Leer handige IJslandse woorden en zinnen voor je vakantie. Tik op 🔊 om de uitspraak te horen.",
+    lessons: "lessen", words: "woorden",
+    review: "Herhaling",
+    check: "Nakijken", cont: "Doorgaan", tapListen: "Tik en luister",
+    correct: "Goed zo!", wrong: "Niet helemaal…", answerIs: "Antwoord:",
+    qTranslateTo: "Vertaal naar het IJslands",
+    qTranslateFrom: "Wat betekent dit?",
+    qBuild: "Bouw de zin in het IJslands",
+    qListen: "Wat hoor je?",
+    qSpeak: "Spreek uit",
+    qMatch: "Koppel de paren",
+    tapSpeak: "Tik en spreek", listening: "Luisteren…", heard: "Gehoord:",
+    micDenied: "Microfoon geweigerd of niet beschikbaar.",
+    skip: "Overslaan", tryAgain: "Nog eens",
+    doneTitle: "Les voltooid!", doneSub: "Frábært! (Geweldig!)",
+    xp: "XP", acc: "Goed",
+    continue: "Doorgaan", backHome: "Terug naar overzicht",
+    failTitle: "Harten op!", failSub: "Geen harten meer. Probeer deze les opnieuw — je kunt het!",
+    retry: "Opnieuw proberen",
+    startOver: "Overzicht",
+    dialogues: "Gesprekjes", dialoguesSub: "Lees en luister mee",
+    you: "Jij", staff: "Medewerker", playAll: "Alles afspelen", stop: "Stop",
+  },
+  en: {
+    heroSub: "Learn handy Icelandic words and phrases for your trip. Tap 🔊 to hear the pronunciation.",
+    lessons: "lessons", words: "words",
+    review: "Review",
+    check: "Check", cont: "Continue", tapListen: "Tap and listen",
+    correct: "Nice!", wrong: "Not quite…", answerIs: "Answer:",
+    qTranslateTo: "Translate to Icelandic",
+    qTranslateFrom: "What does this mean?",
+    qBuild: "Build the Icelandic sentence",
+    qListen: "What do you hear?",
+    qSpeak: "Say it out loud",
+    qMatch: "Match the pairs",
+    tapSpeak: "Tap and speak", listening: "Listening…", heard: "Heard:",
+    micDenied: "Microphone denied or unavailable.",
+    skip: "Skip", tryAgain: "Again",
+    doneTitle: "Lesson complete!", doneSub: "Frábært! (Awesome!)",
+    xp: "XP", acc: "Correct",
+    continue: "Continue", backHome: "Back to overview",
+    failTitle: "Out of hearts!", failSub: "No hearts left. Try this lesson again — you've got this!",
+    retry: "Try again",
+    startOver: "Overview",
+    dialogues: "Dialogues", dialoguesSub: "Read & listen along",
+    you: "You", staff: "Staff", playAll: "Play all", stop: "Stop",
+  }
+};
+
+/* ---------- Course content ----------
+   Each item: is = Icelandic, nl = Dutch, en = English, emoji optional.
+*/
+const BUILTIN_UNITS = [
+  {
+    id: "greet", emoji: "👋", title: { nl: "Begroetingen", en: "Greetings" },
+    words: [
+      { is: "Halló", nl: "Hallo", en: "Hello" },
+      { is: "Góðan dag", nl: "Goedendag", en: "Good day" },
+      { is: "Gott kvöld", nl: "Goedenavond", en: "Good evening" },
+      { is: "Bless", nl: "Doei", en: "Bye" },
+      { is: "Takk", nl: "Dank je", en: "Thanks" },
+      { is: "Takk fyrir", nl: "Bedankt", en: "Thank you" },
+      { is: "Já", nl: "Ja", en: "Yes" },
+      { is: "Nei", nl: "Nee", en: "No" },
+      { is: "Afsakið", nl: "Excuseer", en: "Excuse me" },
+      { is: "Fyrirgefðu", nl: "Sorry", en: "Sorry" },
+      { is: "Gjörðu svo vel", nl: "Alsjeblieft", en: "Here you go" },
+    ]
+  },
+  {
+    id: "meet", emoji: "🤝", title: { nl: "Kennismaken", en: "Getting to know" },
+    words: [
+      { is: "Hvað heitir þú?", nl: "Hoe heet je?", en: "What's your name?" },
+      { is: "Ég heiti Alex", nl: "Ik heet Alex", en: "My name is Alex" },
+      { is: "Hvernig hefur þú það?", nl: "Hoe gaat het?", en: "How are you?" },
+      { is: "Ég hef það gott", nl: "Het gaat goed", en: "I'm good" },
+      { is: "Gaman að kynnast þér", nl: "Leuk je te ontmoeten", en: "Nice to meet you" },
+      { is: "Hvaðan ertu?", nl: "Waar kom je vandaan?", en: "Where are you from?" },
+      { is: "Ég er frá Hollandi", nl: "Ik kom uit Nederland", en: "I'm from the Netherlands" },
+      { is: "Talar þú ensku?", nl: "Spreek je Engels?", en: "Do you speak English?" },
+      { is: "Ég tala ekki íslensku", nl: "Ik spreek geen IJslands", en: "I don't speak Icelandic" },
+      { is: "Ég skil ekki", nl: "Ik begrijp het niet", en: "I don't understand" },
+    ]
+  },
+  {
+    id: "num", emoji: "🔢", title: { nl: "Getallen", en: "Numbers" },
+    words: [
+      { is: "einn", nl: "een", en: "one" },
+      { is: "tveir", nl: "twee", en: "two" },
+      { is: "þrír", nl: "drie", en: "three" },
+      { is: "fjórir", nl: "vier", en: "four" },
+      { is: "fimm", nl: "vijf", en: "five" },
+      { is: "sex", nl: "zes", en: "six" },
+      { is: "sjö", nl: "zeven", en: "seven" },
+      { is: "átta", nl: "acht", en: "eight" },
+      { is: "níu", nl: "negen", en: "nine" },
+      { is: "tíu", nl: "tien", en: "ten" },
+      { is: "hundrað", nl: "honderd", en: "hundred" },
+    ]
+  },
+  {
+    id: "food", emoji: "🍽️", title: { nl: "Eten & drinken", en: "Food & drink" },
+    words: [
+      { is: "vatn", nl: "water", en: "water" },
+      { is: "kaffi", nl: "koffie", en: "coffee" },
+      { is: "bjór", nl: "bier", en: "beer" },
+      { is: "matseðill", nl: "de menukaart", en: "the menu" },
+      { is: "brauð", nl: "brood", en: "bread" },
+      { is: "fiskur", nl: "vis", en: "fish" },
+      { is: "súpa", nl: "soep", en: "soup" },
+      { is: "Ég ætla að fá kaffi", nl: "Ik wil graag koffie", en: "I'd like a coffee" },
+      { is: "Reikninginn, takk", nl: "De rekening, alstublieft", en: "The bill, please" },
+      { is: "Það var gott", nl: "Het was lekker", en: "It was good" },
+      { is: "Skál!", nl: "Proost!", en: "Cheers!" },
+    ]
+  },
+  {
+    id: "way", emoji: "🧭", title: { nl: "Onderweg", en: "Getting around" },
+    words: [
+      { is: "Hvar er klósettið?", nl: "Waar is het toilet?", en: "Where is the toilet?" },
+      { is: "til hægri", nl: "naar rechts", en: "to the right" },
+      { is: "til vinstri", nl: "naar links", en: "to the left" },
+      { is: "beint áfram", nl: "rechtdoor", en: "straight ahead" },
+      { is: "flugvöllur", nl: "luchthaven", en: "airport" },
+      { is: "rúta", nl: "de bus", en: "the bus" },
+      { is: "bensínstöð", nl: "benzinestation", en: "gas station" },
+      { is: "Hvað kostar þetta?", nl: "Wat kost dit?", en: "How much is this?" },
+      { is: "Hvar er...?", nl: "Waar is...?", en: "Where is...?" },
+      { is: "kort", nl: "kaart", en: "map" },
+    ]
+  },
+  {
+    id: "stay", emoji: "🏨", title: { nl: "Overnachten & winkelen", en: "Stay & shopping" },
+    words: [
+      { is: "hótel", nl: "hotel", en: "hotel" },
+      { is: "herbergi", nl: "kamer", en: "room" },
+      { is: "lykill", nl: "sleutel", en: "key" },
+      { is: "Ég er með bókun", nl: "Ik heb een reservering", en: "I have a booking" },
+      { is: "verslun", nl: "winkel", en: "shop" },
+      { is: "opið", nl: "open", en: "open" },
+      { is: "lokað", nl: "gesloten", en: "closed" },
+      { is: "dýrt", nl: "duur", en: "expensive" },
+      { is: "ódýrt", nl: "goedkoop", en: "cheap" },
+    ]
+  },
+  {
+    id: "help", emoji: "🚨", title: { nl: "Noodgevallen", en: "Emergencies" },
+    words: [
+      { is: "Hjálp!", nl: "Help!", en: "Help!" },
+      { is: "Ég þarf lækni", nl: "Ik heb een dokter nodig", en: "I need a doctor" },
+      { is: "Hringdu á lögregluna", nl: "Bel de politie", en: "Call the police" },
+      { is: "sjúkrahús", nl: "ziekenhuis", en: "hospital" },
+      { is: "apótek", nl: "apotheek", en: "pharmacy" },
+      { is: "Ég er veikur", nl: "Ik ben ziek", en: "I'm sick" },
+      { is: "Ég er týndur", nl: "Ik ben verdwaald", en: "I'm lost" },
+    ]
+  },
+  {
+    id: "nature", emoji: "🏔️", title: { nl: "Natuur & bezienswaardigheden", en: "Nature & sights" },
+    words: [
+      { is: "foss", nl: "waterval", en: "waterfall" },
+      { is: "jökull", nl: "gletsjer", en: "glacier" },
+      { is: "norðurljós", nl: "noorderlicht", en: "northern lights" },
+      { is: "hver", nl: "warmwaterbron", en: "hot spring" },
+      { is: "eldfjall", nl: "vulkaan", en: "volcano" },
+      { is: "fjall", nl: "berg", en: "mountain" },
+      { is: "strönd", nl: "strand", en: "beach" },
+      { is: "veður", nl: "het weer", en: "the weather" },
+      { is: "kalt", nl: "koud", en: "cold" },
+      { is: "fallegt", nl: "mooi", en: "beautiful" },
+    ]
+  },
+];
+
+/* Emoji per category id, used when loading the rich content.js format. */
+const CATEGORY_EMOJI = {
+  pronouns: "🙋", question_words: "❓", numbers: "🔢", greetings: "👋",
+  colors: "🎨", family: "👨‍👩‍👧", body_parts: "🧍", clothing: "🧥",
+  house_home: "🏠", food_drink: "🍽️", animals: "🐑", nature_iceland: "🏔️",
+  weather_seasons: "🌤️", months: "📅", days_time: "🕐", common_verbs: "🏃",
+  common_adjectives: "🔠", feelings: "😊", prepositions: "🔗", restaurant: "🍴",
+  directions_transport: "🧭", accommodation: "🏨", shopping: "🛍️",
+  emergency_health: "🚨", conversation: "💬"
+};
+const DIALOGUE_EMOJI = { checkin: "🏨", ordering: "🍴", gas_station: "⛽" };
+
+/* Course content resolution, most specific wins:
+   1. window.ICELANDIC_DATA  — rich format (categories + hints + dialogues)
+   2. window.ICELANDIC_CONTENT — simple array of units
+   3. BUILTIN_UNITS          — the small built-in course */
+let UNITS = BUILTIN_UNITS;
+let DIALOGUES = [];
+let HINT_LEGEND = "";
+
+if (window.ICELANDIC_DATA && Array.isArray(window.ICELANDIC_DATA.categories)) {
+  const data = window.ICELANDIC_DATA;
+  UNITS = data.categories.map(c => ({
+    id: c.id,
+    emoji: CATEGORY_EMOJI[c.id] || "📘",
+    title: c.title,
+    words: c.items.map(it => ({ is: it.is, nl: it.nl, en: it.en, hint: it.hint, notes: it.notes }))
+  }));
+  DIALOGUES = Array.isArray(data.dialogues) ? data.dialogues : [];
+  HINT_LEGEND = (data.meta && data.meta.hint_legend) || "";
+} else if (Array.isArray(window.ICELANDIC_CONTENT) && window.ICELANDIC_CONTENT.length) {
+  UNITS = window.ICELANDIC_CONTENT;
+}
+
+/* ---------- State ---------- */
+const SAVE_KEY = "islenska_v1";
+let state = loadState();
+let lang = state.lang || "nl";
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function t(key) { return UI[lang][key]; }
+function loc(w) { return w[lang]; } // localized translation of a word
+
+/* streak bookkeeping */
+function touchStreak() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.lastDay === today) return;
+  const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  state.streak = (state.lastDay === y) ? (state.streak || 0) + 1 : 1;
+  state.lastDay = today;
+  saveState();
+}
+
+/* ---------- Speech (Icelandic TTS) ---------- */
+let voices = [];
+function loadVoices() { voices = window.speechSynthesis ? speechSynthesis.getVoices() : []; }
+if (window.speechSynthesis) {
+  loadVoices();
+  speechSynthesis.onvoiceschanged = loadVoices;
+}
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const isVoice = voices.find(v => /^is/i.test(v.lang));
+  if (isVoice) u.voice = isVoice;
+  u.lang = isVoice ? isVoice.lang : "is-IS";
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+/* ---------- Speech recognition (pronunciation practice) ----------
+   Uses the Web Speech API. Icelandic (is-IS) recognition is not supported
+   by every browser/OS, so this feature degrades gracefully: if it isn't
+   available the "speak" exercise is simply never generated. */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+const speechRecognitionAvailable = !!SR;
+
+function normalizeText(s) {
+  return (s || "")
+    .toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "") // strip accents for lenient match
+    .replace(/[^a-zðþ ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function listenOnce({ onResult, onError, onStart, onEnd }) {
+  if (!SR) { onError && onError("unsupported"); return null; }
+  const rec = new SR();
+  rec.lang = "is-IS";
+  rec.interimResults = false;
+  rec.maxAlternatives = 5;
+  rec.onstart = () => onStart && onStart();
+  rec.onerror = e => onError && onError(e.error || "error");
+  rec.onend = () => onEnd && onEnd();
+  rec.onresult = e => {
+    const alts = [];
+    for (let i = 0; i < e.results[0].length; i++) alts.push(e.results[0][i].transcript);
+    onResult && onResult(alts);
+  };
+  try { rec.start(); } catch (_) { onError && onError("error"); }
+  return rec;
+}
+
+/* ---------- Helpers ---------- */
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function sample(a, n) { return shuffle(a).slice(0, n); }
+const $ = sel => document.querySelector(sel);
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* Pronunciation line shown in feedback: the Icelandic word + a simple hint. */
+function pronLine(word) {
+  if (!word || !word.hint) return "";
+  const notes = word.notes ? ` <span style="opacity:.7">(${esc(word.notes)})</span>` : "";
+  return `<small>🗣️ ${esc(word.is)} — <b>${esc(word.hint)}</b>${notes}</small>`;
+}
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function renderHome() {
+  $("#hero-title").textContent = "Læra íslensku";
+  $("#hero-sub").textContent = t("heroSub");
+  $("#streak").textContent = state.streak || 0;
+  $("#xp").textContent = state.xp || 0;
+  document.querySelectorAll(".lang-toggle button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+
+  const prog = state.progress || {};
+  const box = $("#units");
+  box.innerHTML = "";
+  UNITS.forEach((unit, i) => {
+    const div = document.createElement("div");
+    div.className = "unit";
+    const done = prog[unit.id] ? 100 : 0;
+    div.innerHTML = `
+      <div class="unit-head">
+        <div class="num">${i + 1}</div>
+        <div>
+          <h2>${unit.emoji} ${unit.title[lang]}</h2>
+          <div class="sub">${unit.words.length} ${t("words")}</div>
+        </div>
+      </div>
+      <div class="lessons"></div>`;
+    const lessonBtn = document.createElement("button");
+    lessonBtn.className = "lesson" + (done ? " done" : "");
+    lessonBtn.innerHTML = `
+      <div class="emoji">${unit.emoji}</div>
+      <div class="info">
+        <div class="t">${unit.title[lang]}</div>
+        <div class="d">${previewWord(unit)}</div>
+        <div class="bar"><span style="width:${done}%"></span></div>
+      </div>
+      <div class="badge">${done ? "⭐" : "▶️"}</div>`;
+    lessonBtn.onclick = () => startLesson(unit);
+    div.querySelector(".lessons").appendChild(lessonBtn);
+    box.appendChild(div);
+  });
+
+  // Review lesson (all learned words) once user finished at least 2 units
+  const finished = Object.keys(prog).length;
+  if (finished >= 2) {
+    const div = document.createElement("div");
+    div.className = "unit";
+    div.innerHTML = `<div class="unit-head"><div class="num">★</div><div><h2>🔁 ${t("review")}</h2><div class="sub">${t("review")}</div></div></div><div class="lessons"></div>`;
+    const btn = document.createElement("button");
+    btn.className = "lesson";
+    btn.innerHTML = `<div class="emoji">🔁</div><div class="info"><div class="t">${t("review")}</div><div class="d">${UNITS.reduce((a,u)=>a+u.words.length,0)} ${t("words")}</div></div><div class="badge">▶️</div>`;
+    btn.onclick = () => startLesson({ id: "review", title: { nl: t("review"), en: t("review") }, words: UNITS.flatMap(u => u.words) });
+    div.querySelector(".lessons").appendChild(btn);
+    box.appendChild(div);
+  }
+
+  // Dialogues section
+  if (DIALOGUES.length) {
+    const div = document.createElement("div");
+    div.className = "unit";
+    div.innerHTML = `<div class="unit-head"><div class="num">💬</div><div><h2>${t("dialogues")}</h2><div class="sub">${t("dialoguesSub")}</div></div></div><div class="lessons"></div>`;
+    const list = div.querySelector(".lessons");
+    DIALOGUES.forEach(dlg => {
+      const btn = document.createElement("button");
+      btn.className = "lesson";
+      const first = dlg.turns[0];
+      btn.innerHTML = `<div class="emoji">${DIALOGUE_EMOJI[dlg.id] || "💬"}</div>
+        <div class="info"><div class="t">${esc(dlg.title[lang])}</div><div class="d">${esc(first ? first.is : "")}</div></div>
+        <div class="badge">▶️</div>`;
+      btn.onclick = () => openDialogue(dlg);
+      list.appendChild(btn);
+    });
+    box.appendChild(div);
+  }
+
+  showScreen("home");
+}
+function previewWord(unit) {
+  const w = unit.words[0];
+  return `${w.is} · ${loc(w)}`;
+}
+
+/* =====================================================================
+   LESSON ENGINE
+   ===================================================================== */
+let lesson = null;
+
+function startLesson(unit) {
+  const pool = unit.words;
+  // Build a queue of questions of mixed types.
+  const picks = sample(pool, Math.min(pool.length, 8));
+  const questions = [];
+  picks.forEach((w, i) => {
+    const type = pickType(i, pool.length);
+    questions.push(buildQuestion(type, w, pool));
+  });
+  // Add one match round if the pool is big enough
+  if (pool.length >= 6) {
+    questions.splice(Math.min(3, questions.length), 0, buildMatch(pool));
+  }
+  lesson = { unit, questions, idx: 0, hearts: 3, correct: 0, total: questions.length, xp: 0 };
+  renderQuestion();
+  showScreen("lesson-screen");
+}
+
+function pickType(i, poolSize) {
+  const types = ["from", "to", "listen"];
+  if (poolSize >= 4) types.push("build");
+  if (speechRecognitionAvailable) types.push("speak");
+  return types[i % types.length];
+}
+
+function buildQuestion(type, w, pool) {
+  if (type === "from") {
+    // Icelandic -> translation, multiple choice
+    const others = sample(pool.filter(x => x !== w), 3);
+    return { type: "choice", subtype: "from", word: w, prompt: w.is,
+      qlabel: "qTranslateFrom", speakText: w.is,
+      options: shuffle([w, ...others]).map(o => ({ text: loc(o), correct: o === w })) };
+  }
+  if (type === "to") {
+    // translation -> Icelandic, multiple choice
+    const others = sample(pool.filter(x => x !== w), 3);
+    return { type: "choice", subtype: "to", word: w, prompt: loc(w),
+      qlabel: "qTranslateTo", speakText: null,
+      options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w, speak: o.is })) };
+  }
+  if (type === "listen") {
+    const others = sample(pool.filter(x => x !== w), 3);
+    return { type: "choice", subtype: "listen", word: w, prompt: null,
+      qlabel: "qListen", speakText: w.is, autoSpeak: true,
+      options: shuffle([w, ...others]).map(o => ({ text: o.is, correct: o === w })) };
+  }
+  if (type === "speak") {
+    return { type: "speak", word: w, prompt: w.is, translation: loc(w),
+      qlabel: "qSpeak", speakText: w.is };
+  }
+  // build: word bank
+  const target = w.is.replace(/[?!.]/g, "").split(" ").filter(Boolean);
+  const distractPool = pool.flatMap(x => x.is.replace(/[?!.]/g, "").split(" ")).filter(x => !target.includes(x));
+  const distract = sample([...new Set(distractPool)], Math.min(3, distractPool.length));
+  return { type: "build", word: w, prompt: loc(w), qlabel: "qBuild", speakText: w.is,
+    target, tiles: shuffle([...target, ...distract]) };
+}
+
+function buildMatch(pool) {
+  const picks = sample(pool, Math.min(4, pool.length));
+  return { type: "match", qlabel: "qMatch", pairs: picks };
+}
+
+/* ---------- render one question ---------- */
+let answered = false;
+let currentAnswerCorrect = false;
+
+function renderQuestion() {
+  answered = false;
+  currentAnswerCorrect = false;
+  const q = lesson.questions[lesson.idx];
+  $("#heart-count").textContent = lesson.hearts;
+  $("#prog-bar").style.width = (lesson.idx / lesson.total * 100) + "%";
+  const wrap = $("#qwrap");
+  const footer = $("#footer");
+  footer.className = "footer";
+  $("#feedback").innerHTML = "";
+  const check = $("#btn-check");
+  check.className = "btn disabled";
+  check.textContent = t("check");
+  check.onclick = onCheck;
+
+  if (q.type === "choice") renderChoice(q, wrap);
+  else if (q.type === "build") renderBuild(q, wrap);
+  else if (q.type === "speak") renderSpeak(q, wrap, footer);
+  else if (q.type === "match") renderMatch(q, wrap, footer);
+}
+
+function renderChoice(q, wrap) {
+  let selected = null;
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>`;
+  if (q.prompt) {
+    wrap.innerHTML += `<div class="prompt">${q.prompt}</div>`;
+  }
+  // speak row
+  const showSpeak = q.speakText;
+  if (showSpeak) {
+    const row = document.createElement("div");
+    row.className = "speak-row";
+    const btn = document.createElement("button");
+    btn.className = "speak-btn" + (q.subtype === "listen" ? " big" : "");
+    btn.innerHTML = q.subtype === "listen" ? `🔊` : `🔊 ${t("tapListen")}`;
+    btn.onclick = () => speak(q.speakText);
+    row.appendChild(btn);
+    wrap.appendChild(row);
+    if (q.autoSpeak) setTimeout(() => speak(q.speakText), 350);
+  }
+  const choices = document.createElement("div");
+  choices.className = "choices";
+  q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.className = "choice";
+    b.innerHTML = `<span class="num">${i + 1}</span><span>${opt.text}</span>`;
+    b.onclick = () => {
+      if (answered) return;
+      choices.querySelectorAll(".choice").forEach(c => c.classList.remove("sel"));
+      b.classList.add("sel");
+      selected = opt;
+      lesson._selBtn = b;
+      $("#btn-check").className = "btn";
+      if (opt.speak) speak(opt.speak);
+    };
+    choices.appendChild(b);
+  });
+  wrap.appendChild(choices);
+
+  lesson._getAnswer = () => selected;
+  lesson._reveal = () => {
+    const correctOpt = q.options.find(o => o.correct);
+    choices.querySelectorAll(".choice").forEach((c, i) => {
+      c.classList.add("disabled");
+      if (q.options[i].correct) c.classList.add("correct");
+      else if (q.options[i] === selected) c.classList.add("wrong");
+    });
+    return { ok: selected && selected.correct, answer: correctOpt.text, word: q.word };
+  };
+}
+
+function renderBuild(q, wrap) {
+  const chosen = []; // {word, tileEl}
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div><div class="prompt">${q.prompt}</div>`;
+  const row = document.createElement("div"); row.className = "speak-row";
+  const sp = document.createElement("button"); sp.className = "speak-btn";
+  sp.innerHTML = `🔊 ${t("tapListen")}`; sp.onclick = () => speak(q.speakText);
+  row.appendChild(sp); wrap.appendChild(row);
+
+  const answerArea = document.createElement("div"); answerArea.className = "answer-area";
+  const bank = document.createElement("div"); bank.className = "bank";
+  wrap.appendChild(answerArea); wrap.appendChild(bank);
+
+  q.tiles.forEach((word, i) => {
+    const tl = document.createElement("button");
+    tl.className = "tile"; tl.textContent = word;
+    tl.onclick = () => {
+      if (answered) return;
+      tl.classList.add("used");
+      const at = document.createElement("button");
+      at.className = "tile"; at.textContent = word;
+      at.onclick = () => {
+        if (answered) return;
+        tl.classList.remove("used");
+        at.remove();
+        syncCheck();
+      };
+      answerArea.appendChild(at);
+      chosen.push(word);
+      syncCheck();
+    };
+    bank.appendChild(tl);
+  });
+  function currentWords() { return Array.from(answerArea.children).map(c => c.textContent); }
+  function syncCheck() { $("#btn-check").className = answerArea.children.length ? "btn" : "btn disabled"; }
+
+  lesson._getAnswer = () => (answerArea.children.length ? currentWords() : null);
+  lesson._reveal = () => {
+    const got = currentWords().join(" ");
+    const want = q.target.join(" ");
+    const ok = got === want;
+    return { ok, answer: q.word.is, word: q.word };
+  };
+}
+
+function renderSpeak(q, wrap, footer) {
+  const hintLine = q.word && q.word.hint ? `<div class="prompt-sub" style="margin-top:-12px">🗣️ ${esc(q.word.hint)}</div>` : "";
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>
+    <div class="prompt">${esc(q.prompt)}</div>
+    <div class="prompt-sub">${esc(q.translation)}</div>${hintLine}`;
+  const row = document.createElement("div"); row.className = "speak-row";
+  const hear = document.createElement("button"); hear.className = "speak-btn";
+  hear.innerHTML = `🔊 ${t("tapListen")}`; hear.onclick = () => speak(q.speakText);
+  row.appendChild(hear); wrap.appendChild(row);
+
+  const mic = document.createElement("button");
+  mic.className = "speak-btn big"; mic.style.marginTop = "6px";
+  mic.innerHTML = `🎤 ${t("tapSpeak")}`;
+  wrap.appendChild(mic);
+
+  const status = document.createElement("div");
+  status.className = "prompt-sub"; status.style.marginTop = "16px";
+  wrap.appendChild(status);
+
+  // Skip is always available so a missing/denied mic never blocks progress.
+  const check = $("#btn-check");
+  check.className = "btn grey";
+  check.textContent = t("skip");
+  check.onclick = () => { answered = true; nextQuestion(); };
+
+  const want = normalizeText(q.prompt);
+
+  mic.onclick = () => {
+    if (answered) return;
+    listenOnce({
+      onStart: () => { status.textContent = "🎙️ " + t("listening"); mic.style.opacity = ".6"; },
+      onEnd:   () => { mic.style.opacity = "1"; },
+      onError: (err) => {
+        status.innerHTML = `<span style="color:var(--red)">${t("micDenied")}</span>`;
+      },
+      onResult: (alts) => {
+        const heard = alts[0] || "";
+        const ok = alts.some(a => {
+          const n = normalizeText(a);
+          return n === want || (want.length > 3 && (n.includes(want) || want.includes(n)));
+        });
+        answered = true;
+        lesson.correct += ok ? 1 : 0;
+        lesson.xp += ok ? 10 : 0;
+        footer.className = "footer " + (ok ? "correct" : "wrong");
+        $("#feedback").innerHTML = ok
+          ? `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`
+          : `<div class="feedback wrong"><span class="ic">🗣️</span><div>${t("wrong")}<small>${t("heard")} “${heard}”</small></div></div>`;
+        mic.classList.add("disabled");
+        check.className = "btn"; check.textContent = t("cont");
+        check.onclick = nextQuestion;
+      }
+    });
+  };
+
+  // Speak exercises are graded inside onResult; no separate answer getter.
+  lesson._getAnswer = () => null;
+  lesson._reveal = () => ({ ok: true, answer: q.prompt, word: q.word });
+}
+
+function renderMatch(q, wrap, footer) {
+  wrap.innerHTML = `<div class="qtype">${t(q.qlabel)}</div>`;
+  const grid = document.createElement("div"); grid.className = "match-grid";
+  const left = document.createElement("div"); left.className = "match-col";
+  const right = document.createElement("div"); right.className = "match-col";
+  grid.appendChild(left); grid.appendChild(right); wrap.appendChild(grid);
+
+  const leftItems = shuffle(q.pairs);
+  const rightItems = shuffle(q.pairs);
+  let sel = null; // {el, word, side}
+  let matched = 0;
+
+  function makeTile(word, side, label) {
+    const b = document.createElement("button");
+    b.className = "mtile"; b.textContent = label; b._word = word;
+    b.onclick = () => {
+      if (b.classList.contains("matched")) return;
+      if (side === "left" && sel && sel.side === "left") { sel.el.classList.remove("sel"); sel = null; }
+      if (!sel) {
+        sel = { el: b, word, side }; b.classList.add("sel"); if (side === "left") speak(word.is);
+        return;
+      }
+      if (sel.side === side) { sel.el.classList.remove("sel"); sel = { el: b, word, side }; b.classList.add("sel"); return; }
+      // attempt match
+      if (sel.word === word) {
+        b.classList.add("matched"); sel.el.classList.add("matched");
+        sel = null; matched++;
+        if (matched === q.pairs.length) {
+          currentAnswerCorrect = true;
+          finishMatch(true);
+        }
+      } else {
+        const a = sel.el;
+        b.classList.add("miss"); a.classList.add("miss");
+        const prev = sel; sel = null;
+        setTimeout(() => { b.classList.remove("miss", "sel"); a.classList.remove("miss", "sel"); }, 350);
+      }
+    };
+    return b;
+  }
+  leftItems.forEach(w => left.appendChild(makeTile(w, "left", w.is)));
+  rightItems.forEach(w => right.appendChild(makeTile(w, "right", loc(w))));
+
+  // match auto-advances; hide check button
+  $("#btn-check").className = "btn disabled";
+  $("#btn-check").textContent = t("check");
+
+  function finishMatch(ok) {
+    answered = true;
+    lesson.correct += ok ? 1 : 0;
+    lesson.xp += ok ? 15 : 0;
+    footer.className = "footer correct";
+    $("#feedback").innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`;
+    const check = $("#btn-check");
+    check.className = "btn"; check.textContent = t("cont");
+    check.onclick = nextQuestion;
+  }
+  lesson._getAnswer = () => null;
+  lesson._reveal = () => ({ ok: true, answer: "", word: null });
+}
+
+/* ---------- check / feedback ---------- */
+function onCheck() {
+  if (answered) return;
+  const ans = lesson._getAnswer();
+  if (ans == null) return;
+  answered = true;
+  const res = lesson._reveal();
+  const footer = $("#footer");
+  const fb = $("#feedback");
+  if (res.ok) {
+    lesson.correct++;
+    lesson.xp += 10;
+    footer.className = "footer correct";
+    fb.innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}${pronLine(res.word)}</div></div>`;
+  } else {
+    lesson.hearts--;
+    $("#heart-count").textContent = lesson.hearts;
+    footer.className = "footer wrong";
+    fb.innerHTML = `<div class="feedback wrong"><span class="ic">❌</span><div>${t("wrong")}<small>${t("answerIs")} ${res.answer}</small>${pronLine(res.word)}</div></div>`;
+  }
+  const check = $("#btn-check");
+  check.className = "btn"; check.textContent = t("cont");
+  check.onclick = nextQuestion;
+}
+
+function nextQuestion() {
+  if (lesson.hearts <= 0) { showFail(); return; }
+  lesson.idx++;
+  if (lesson.idx >= lesson.total) { finishLesson(); return; }
+  renderQuestion();
+}
+
+function finishLesson() {
+  $("#prog-bar").style.width = "100%";
+  touchStreak();
+  state.xp = (state.xp || 0) + lesson.xp;
+  state.progress = state.progress || {};
+  if (lesson.unit.id !== "review") state.progress[lesson.unit.id] = true;
+  saveState();
+  const acc = Math.round(lesson.correct / lesson.total * 100);
+  $("#done-title").textContent = t("doneTitle");
+  $("#done-sub").textContent = t("doneSub");
+  $("#done-xp").textContent = "+" + lesson.xp;
+  $("#done-xp-l").textContent = t("xp");
+  $("#done-acc").textContent = acc + "%";
+  $("#done-acc-l").textContent = t("acc");
+  $("#btn-continue").textContent = t("continue");
+  $("#btn-continue").onclick = renderHome;
+  showScreen("done-screen");
+}
+
+function showFail() {
+  $("#fail-title").textContent = t("failTitle");
+  $("#fail-sub").textContent = t("failSub");
+  $("#btn-retry").textContent = t("retry");
+  $("#btn-retry").onclick = () => startLesson(lesson.unit);
+  showScreen("fail-screen");
+}
+
+/* =====================================================================
+   DIALOGUES
+   ===================================================================== */
+let dlgPlayTimer = null;
+
+function openDialogue(dlg) {
+  $("#dlg-title").textContent = dlg.title[lang];
+  const body = $("#dlg-body");
+  body.innerHTML = "";
+  dlg.turns.forEach((turn, i) => {
+    const who = turn.speaker === "you" ? "you" : "staff";
+    const row = document.createElement("div");
+    row.className = "turn " + who;
+    row.dataset.idx = i;
+    const hint = turn.hint ? `<div class="hint">🗣️ ${esc(turn.hint)}</div>` : "";
+    row.innerHTML = `
+      <div class="who">${who === "you" ? "🧑" : "🧑‍💼"}</div>
+      <div class="bubble">
+        <div class="is">${esc(turn.is)}</div>
+        <div class="tr">${esc(turn[lang])}</div>
+        ${hint}
+        <button class="say">🔊 ${t(who === "you" ? "you" : "staff")}</button>
+      </div>`;
+    row.querySelector(".say").onclick = () => speak(turn.is);
+    body.appendChild(row);
+  });
+  setupDialoguePlay(dlg);
+  showScreen("dlg-screen");
+}
+
+function stopDialoguePlay() {
+  if (dlgPlayTimer) { clearTimeout(dlgPlayTimer); dlgPlayTimer = null; }
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  document.querySelectorAll(".turn.playing").forEach(t => t.classList.remove("playing"));
+}
+
+function setupDialoguePlay(dlg) {
+  const btn = $("#dlg-play");
+  const setIdle = () => { btn.innerHTML = `▶︎ ${t("playAll")}`; btn.dataset.on = ""; };
+  setIdle();
+  btn.onclick = () => {
+    if (btn.dataset.on) { stopDialoguePlay(); setIdle(); return; }
+    btn.innerHTML = `■ ${t("stop")}`; btn.dataset.on = "1";
+    let i = 0;
+    const rows = Array.from($("#dlg-body").children);
+    const step = () => {
+      rows.forEach(r => r.classList.remove("playing"));
+      if (i >= dlg.turns.length) { setIdle(); return; }
+      const row = rows[i];
+      row.classList.add("playing");
+      row.scrollIntoView({ block: "center", behavior: "smooth" });
+      speak(dlg.turns[i].is);
+      // advance based on utterance length (fallback timing)
+      const words = dlg.turns[i].is.split(" ").length;
+      dlgPlayTimer = setTimeout(() => { i++; step(); }, 1400 + words * 450);
+    };
+    step();
+  };
+}
+
+/* ---------- screens ---------- */
+function showScreen(id) {
+  if (id !== "dlg-screen") stopDialoguePlay();
+  ["home", "lesson-screen", "done-screen", "fail-screen", "dlg-screen"].forEach(s => {
+    const el = $("#" + s);
+    if (s === "home") el.style.display = (id === "home") ? "block" : "none";
+    else el.classList.toggle("active", s === id);
+  });
+  window.scrollTo(0, 0);
+}
+
+/* ---------- events ---------- */
+$("#btn-quit").onclick = () => { if (confirm("Les afbreken?")) renderHome(); };
+$("#dlg-back").onclick = () => { stopDialoguePlay(); renderHome(); };
+document.querySelectorAll(".lang-toggle button").forEach(b => {
+  b.onclick = () => { lang = b.dataset.lang; state.lang = lang; saveState(); renderHome(); };
+});
+
+renderHome();
+</script>
