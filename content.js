@@ -628,5 +628,21 @@ window.ICELANDIC_DATA = {
         { "speaker": "you", "is": "Takk fyrir hjálpina.", "en": "Thanks for the help.", "nl": "Bedankt voor de hulp.", "hint": "tahk FI-rir HYOWLP-i-na" }
       ]
     }
+  ],
+  "sentences": [
+    { "is": "Bróðir {minn} er stór.", "nl": "Mijn broer is groot.", "en": "My brother is big.", "options": ["minn", "mín", "mitt"], "hint": "BROH-thir min er stohr" },
+    { "is": "Hún er {systir} mín.", "nl": "Zij is mijn zus.", "en": "She is my sister.", "options": ["systir", "bróðir", "mamma"], "hint": "hoon er SIS-tir meen" },
+    { "is": "Það er {kalt} í dag.", "nl": "Het is koud vandaag.", "en": "It is cold today.", "options": ["kalt", "heitt", "gott"], "hint": "thath er kahlt ee dahg" },
+    { "is": "Ég er {þreyttur}.", "nl": "Ik ben moe.", "en": "I am tired.", "options": ["þreyttur", "svangur", "glaður"], "hint": "yeh er THRAY-tur" },
+    { "is": "Má ég fá {kaffi}?", "nl": "Mag ik koffie?", "en": "May I have coffee?", "options": ["kaffi", "vatn", "bjór"], "hint": "mow yeh fow KAH-fi" },
+    { "is": "Hvar er {klósettið}?", "nl": "Waar is het toilet?", "en": "Where is the toilet?", "options": ["klósettið", "hótelið", "rútan"], "hint": "kvar er KLOH-seh-tith" },
+    { "is": "Þetta er {mjög} gott.", "nl": "Dit is heel lekker.", "en": "This is very good.", "options": ["mjög", "ekki", "bara"], "hint": "THEH-ta er myurgh goht" },
+    { "is": "Ég tala {ekki} íslensku.", "nl": "Ik spreek geen IJslands.", "en": "I do not speak Icelandic.", "options": ["ekki", "já", "og"], "hint": "yeh TAH-la EH-ki EES-len-sku" },
+    { "is": "Hvað {kostar} þetta?", "nl": "Wat kost dit?", "en": "How much is this?", "options": ["kostar", "heitir", "er"], "hint": "kvath KOHS-tar THEH-ta" },
+    { "is": "Ég þarf {lækni}.", "nl": "Ik heb een dokter nodig.", "en": "I need a doctor.", "options": ["lækni", "kort", "lykil"], "hint": "yeh tharv LAIK-ni" },
+    { "is": "Einn {bjór}, takk.", "nl": "Eén bier, alsjeblieft.", "en": "One beer, please.", "options": ["bjór", "kaffi", "vatn"], "hint": "aydn byohr, tahk" },
+    { "is": "Ég ætla að {borða}.", "nl": "Ik ga eten.", "en": "I am going to eat.", "options": ["borða", "drekka", "sofa"], "hint": "yeh AI-tla ath BOR-tha" },
+    { "is": "Klukkan er {tíu}.", "nl": "Het is tien uur.", "en": "It is ten o'clock.", "options": ["tíu", "fimm", "þrír"], "hint": "KLUH-kan er TEE-u" },
+    { "is": "Ég kem {á morgun}.", "nl": "Ik kom morgen.", "en": "I am coming tomorrow.", "options": ["á morgun", "í dag", "í gær"], "hint": "yeh kem ow MOR-gun" }
   ]
 };
