@@ -61,6 +61,13 @@
   }
   .lang-toggle button { color: #fff; padding: 4px 9px; border-radius: 999px; opacity: .7; }
   .lang-toggle button.on { background: #fff; color: var(--blue); opacity: 1; }
+  .sound-toggle { font-size: 18px; padding: 4px 6px; border-radius: 999px; line-height: 1; opacity: .95; }
+  .sound-toggle.off { opacity: .45; }
+
+  .hero-progress { margin-top: 14px; }
+  .hero-progress .track { height: 8px; background: rgba(255,255,255,.28); border-radius: 999px; overflow: hidden; }
+  .hero-progress .track > span { display: block; height: 100%; background: #fff; border-radius: 999px; transition: width .4s; }
+  .hero-progress .lbl { font-size: 12px; opacity: .9; margin-top: 6px; }
 
   /* ---------- Home / path ---------- */
   .home { padding: 18px 18px 110px; }
@@ -901,6 +908,7 @@ window.ICELANDIC_DATA = {
       <div class="stat"><span class="ic">🔥</span><span id="streak">0</span></div>
       <div class="stat"><span class="ic">⭐</span><span id="xp">0</span></div>
       <div class="spacer"></div>
+      <button id="sound-toggle" class="sound-toggle" title="">🔊</button>
       <div class="lang-toggle">
         <button data-lang="nl" class="on">NL</button>
         <button data-lang="en">EN</button>
@@ -911,6 +919,7 @@ window.ICELANDIC_DATA = {
       <div class="flag">🇮🇸</div>
       <h1 id="hero-title">Læra íslensku</h1>
       <p id="hero-sub"></p>
+      <div id="hero-progress" class="hero-progress"></div>
     </div>
 
     <div id="units"></div>
@@ -996,6 +1005,8 @@ const UI = {
     startPractice: "Begin met oefenen",
     sentences: "Zinnen in context", sentencesSub: "Vul het juiste woord in",
     qCloze: "Kies het ontbrekende woord",
+    mistakes: "Herhaal je fouten", mistakesSub: "Oefen woorden die je fout had",
+    progressDone: "thema's voltooid", soundOnLbl: "Geluid aan", soundOffLbl: "Geluid uit",
   },
   en: {
     heroSub: "Learn handy Icelandic words and phrases for your trip. Tap 🔊 to hear the pronunciation.",
@@ -1024,6 +1035,8 @@ const UI = {
     startPractice: "Start practising",
     sentences: "Sentences in context", sentencesSub: "Fill in the correct word",
     qCloze: "Choose the missing word",
+    mistakes: "Practice your mistakes", mistakesSub: "Review words you got wrong",
+    progressDone: "topics completed", soundOnLbl: "Sound on", soundOffLbl: "Sound off",
   }
 };
 
@@ -1201,6 +1214,23 @@ function saveState() { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
 function t(key) { return UI[lang][key]; }
 function loc(w) { return w[lang]; } // localized translation of a word
 
+/* ---------- Mistakes ("practice your mistakes") ----------
+   Only real vocabulary words are tracked (items with a translation),
+   so cloze sentences and matching rounds don't pollute the list. */
+function recordMistake(word) {
+  if (!word || !word.en) return; // vocab words carry en/nl; cloze/dialogue don't
+  state.mistakes = state.mistakes || [];
+  if (!state.mistakes.some(w => w.is === word.is)) {
+    state.mistakes.push({ is: word.is, nl: word.nl, en: word.en, hint: word.hint, notes: word.notes });
+    saveState();
+  }
+}
+function clearMistake(is) {
+  if (!state.mistakes) return;
+  state.mistakes = state.mistakes.filter(w => w.is !== is);
+  saveState();
+}
+
 /* streak bookkeeping */
 function touchStreak() {
   const today = new Date().toISOString().slice(0, 10);
@@ -1238,6 +1268,28 @@ function speak(text) {
   u.pitch = 1;
   speechSynthesis.speak(u);
 }
+
+/* ---------- Sound effects (generated, no assets) ---------- */
+let audioCtx = null;
+function soundOn() { return state.sound !== false; }
+function beep(freq, start, dur, type, gain) {
+  if (!soundOn()) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const t0 = audioCtx.currentTime + start;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(gain || 0.15, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t0); osc.stop(t0 + dur + 0.02);
+  } catch (_) {}
+}
+function sfxCorrect() { beep(660, 0, 0.12, "sine"); beep(990, 0.1, 0.16, "sine"); }
+function sfxWrong() { beep(200, 0, 0.22, "square", 0.09); }
 
 /* ---------- Speech recognition (pronunciation practice) ----------
    Uses the Web Speech API. Icelandic (is-IS) recognition is not supported
@@ -1301,7 +1353,20 @@ function renderHome() {
   $("#xp").textContent = state.xp || 0;
   document.querySelectorAll(".lang-toggle button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
 
+  // Sound toggle state
+  const st = $("#sound-toggle");
+  st.textContent = soundOn() ? "🔊" : "🔇";
+  st.classList.toggle("off", !soundOn());
+  st.title = soundOn() ? t("soundOnLbl") : t("soundOffLbl");
+
   const prog = state.progress || {};
+
+  // Overall progress across the real category units
+  const doneCount = UNITS.filter(u => prog[u.id]).length;
+  const pct = UNITS.length ? Math.round(doneCount / UNITS.length * 100) : 0;
+  $("#hero-progress").innerHTML =
+    `<div class="track"><span style="width:${pct}%"></span></div>
+     <div class="lbl">${doneCount}/${UNITS.length} ${t("progressDone")}</div>`;
   const box = $("#units");
   box.innerHTML = "";
   UNITS.forEach((unit, i) => {
@@ -1331,6 +1396,20 @@ function renderHome() {
     div.querySelector(".lessons").appendChild(lessonBtn);
     box.appendChild(div);
   });
+
+  // Practice-your-mistakes section (only when there are tracked mistakes)
+  const mistakes = state.mistakes || [];
+  if (mistakes.length) {
+    const div = document.createElement("div");
+    div.className = "unit";
+    div.innerHTML = `<div class="unit-head"><div class="num">🔁</div><div><h2>🔁 ${t("mistakes")}</h2><div class="sub">${t("mistakesSub")}</div></div></div><div class="lessons"></div>`;
+    const btn = document.createElement("button");
+    btn.className = "lesson";
+    btn.innerHTML = `<div class="emoji">💪</div><div class="info"><div class="t">${t("mistakes")}</div><div class="d">${mistakes.length} ${t("words")}</div></div><div class="badge">▶️</div>`;
+    btn.onclick = startMistakes;
+    div.querySelector(".lessons").appendChild(btn);
+    box.appendChild(div);
+  }
 
   // Review lesson (all learned words) once user finished at least 2 units
   const finished = Object.keys(prog).length;
@@ -1420,6 +1499,23 @@ function startSentences() {
   const picks = sample(SENTENCES, Math.min(SENTENCES.length, 8));
   const questions = picks.map(buildCloze);
   lesson = { unit: { id: "sentences", title: { nl: t("sentences"), en: t("sentences") } },
+    questions, idx: 0, hearts: 3, correct: 0, total: questions.length, gradable: questions.length, xp: 0 };
+  renderQuestion();
+  showScreen("lesson-screen");
+}
+
+function startMistakes() {
+  const words = (state.mistakes || []).slice();
+  if (!words.length) return;
+  const picks = sample(words, Math.min(words.length, 10));
+  // A broad distractor pool so multiple choice always has plausible options.
+  const pool = UNITS.flatMap(u => u.words);
+  const questions = picks.map((w, i) => {
+    // alternate translate-from / translate-to; avoid build/speak for variant forms
+    const type = i % 2 === 0 ? "from" : "to";
+    return buildQuestion(type, w, pool.includes(w) ? pool : [w, ...pool]);
+  });
+  lesson = { unit: { id: "mistakes", title: { nl: t("mistakes"), en: t("mistakes") } },
     questions, idx: 0, hearts: 3, correct: 0, total: questions.length, gradable: questions.length, xp: 0 };
   renderQuestion();
   showScreen("lesson-screen");
@@ -1727,10 +1823,12 @@ function renderSpeak(q, wrap, footer) {
         answered = true;
         lesson.correct += ok ? 1 : 0;
         lesson.xp += ok ? 10 : 0;
+        if (ok) { sfxCorrect(); if (lesson.unit.id === "mistakes") clearMistake(q.word.is); }
+        else sfxWrong();
         footer.className = "footer " + (ok ? "correct" : "wrong");
         $("#feedback").innerHTML = ok
-          ? `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}</div></div>`
-          : `<div class="feedback wrong"><span class="ic">🗣️</span><div>${t("wrong")}<small>${t("heard")} “${heard}”</small></div></div>`;
+          ? `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}${pronLine(q.word)}</div></div>`
+          : `<div class="feedback wrong"><span class="ic">🗣️</span><div>${t("wrong")}<small>${t("heard")} “${heard}”</small>${pronLine(q.word)}</div></div>`;
         mic.classList.add("disabled");
         check.className = "btn"; check.textContent = t("cont");
         check.onclick = nextQuestion;
@@ -1770,11 +1868,14 @@ function renderMatch(q, wrap, footer) {
       if (sel.word === word) {
         b.classList.add("matched"); sel.el.classList.add("matched");
         sel = null; matched++;
+        beep(720, 0, 0.08, "sine", 0.1);
         if (matched === q.pairs.length) {
           currentAnswerCorrect = true;
+          sfxCorrect();
           finishMatch(true);
         }
       } else {
+        sfxWrong();
         const a = sel.el;
         b.classList.add("miss"); a.classList.add("miss");
         const prev = sel; sel = null;
@@ -1816,11 +1917,15 @@ function onCheck() {
   if (res.ok) {
     lesson.correct++;
     lesson.xp += 10;
+    sfxCorrect();
+    if (lesson.unit.id === "mistakes" && res.word) clearMistake(res.word.is);
     footer.className = "footer correct";
     fb.innerHTML = `<div class="feedback correct"><span class="ic">✅</span><div>${t("correct")}${pronLine(res.word)}</div></div>`;
   } else {
     lesson.hearts--;
     $("#heart-count").textContent = lesson.hearts;
+    sfxWrong();
+    recordMistake(res.word);
     footer.className = "footer wrong";
     fb.innerHTML = `<div class="feedback wrong"><span class="ic">❌</span><div>${t("wrong")}<small>${t("answerIs")} ${res.answer}</small>${pronLine(res.word)}</div></div>`;
   }
@@ -1841,7 +1946,7 @@ function finishLesson() {
   touchStreak();
   state.xp = (state.xp || 0) + lesson.xp;
   state.progress = state.progress || {};
-  if (lesson.unit.id !== "review") state.progress[lesson.unit.id] = true;
+  if (!["review", "mistakes", "sentences"].includes(lesson.unit.id)) state.progress[lesson.unit.id] = true;
   saveState();
   const acc = Math.round(lesson.correct / Math.max(1, lesson.gradable) * 100);
   $("#done-title").textContent = t("doneTitle");
@@ -1939,6 +2044,39 @@ $("#btn-quit").onclick = () => { if (confirm("Les afbreken?")) renderHome(); };
 $("#dlg-back").onclick = () => { stopDialoguePlay(); renderHome(); };
 document.querySelectorAll(".lang-toggle button").forEach(b => {
   b.onclick = () => { lang = b.dataset.lang; state.lang = lang; saveState(); renderHome(); };
+});
+$("#sound-toggle").onclick = () => {
+  state.sound = !soundOn();
+  saveState();
+  const st = $("#sound-toggle");
+  st.textContent = soundOn() ? "🔊" : "🔇";
+  st.classList.toggle("off", !soundOn());
+  st.title = soundOn() ? t("soundOnLbl") : t("soundOffLbl");
+  if (soundOn()) sfxCorrect();
+};
+
+/* ---------- keyboard shortcuts (desktop) ---------- */
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const onLesson = $("#lesson-screen").classList.contains("active");
+  const onDone = $("#done-screen").classList.contains("active");
+  const onFail = $("#fail-screen").classList.contains("active");
+
+  if (onDone) { if (e.key === "Enter") { e.preventDefault(); $("#btn-continue").click(); } return; }
+  if (onFail) { if (e.key === "Enter") { e.preventDefault(); $("#btn-retry").click(); } return; }
+  if (!onLesson) return;
+
+  if (e.key === "Enter" || e.key === " ") {
+    const check = $("#btn-check");
+    if (!check.classList.contains("disabled")) { e.preventDefault(); check.click(); }
+    return;
+  }
+  // Number keys pick an answer option (choice or cloze)
+  if (/^[1-9]$/.test(e.key) && !answered) {
+    const options = document.querySelectorAll(".choices .choice:not(.disabled)");
+    const n = parseInt(e.key, 10) - 1;
+    if (options[n]) { e.preventDefault(); options[n].click(); }
+  }
 });
 
 renderHome();
