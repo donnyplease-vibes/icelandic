@@ -887,8 +887,8 @@ function startLevel(unit, li) {
   const pool = learned.length >= 4 ? learned : unit.words;
   const questions = [{ type: "intro", words }];
   words.forEach((w, i) => {
-    // Show words inside a sentence where we have one.
-    if (w.example && i % 2 === 1) {
+    // Show words inside a sentence where we have a usable fill-in-the-blank.
+    if (w.example && /\{[^}]+\}/.test(w.example.is) && i % 2 === 1) {
       questions.push(buildExampleCloze(w, pool));
     } else {
       let type = pickType(i, pool.length);
