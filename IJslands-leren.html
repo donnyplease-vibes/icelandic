@@ -203,6 +203,21 @@
   .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
   .fail-screen.active { display:flex; }
 
+  /* ---------- Level chips ---------- */
+  .levels-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .level-chip {
+    width: 46px; height: 46px; border-radius: 12px; font-size: 16px; font-weight: 800;
+    display: grid; place-items: center; border: 2px solid var(--line); border-bottom-width: 4px;
+    background: var(--card); color: var(--muted);
+  }
+  .level-chip.current { background: var(--blue); color: #fff; border-color: var(--blue-dark); box-shadow: var(--shadow); }
+  .level-chip.done { background: #eaf7e3; color: var(--green-dark); border-color: #cfe9c0; }
+  .level-chip.locked { opacity: .5; font-size: 14px; }
+  .level-chip:not(.locked):active { transform: translateY(1px); }
+
+  .intro-card .ic-ex { font-size: 12.5px; color: var(--ink); opacity: .75; margin-top: 6px; font-style: italic; }
+  .intro-card .ic-ex b { color: var(--blue); font-style: normal; }
+
   /* ---------- Cloze (word in context) ---------- */
   .cloze-sentence { font-size: 23px; font-weight: 800; line-height: 1.4; margin-bottom: 10px; }
   .cloze-blank {
@@ -270,12 +285,12 @@ window.ICELANDIC_DATA = {
       "id": "pronouns",
       "title": { "en": "Pronouns", "nl": "Voornaamwoorden" },
       "items": [
-        { "is": "ég", "en": "I", "nl": "ik", "hint": "yeh" },
-        { "is": "þú", "en": "you (singular)", "nl": "jij", "hint": "thoo" },
-        { "is": "hann", "en": "he", "nl": "hij", "hint": "hahn" },
-        { "is": "hún", "en": "she", "nl": "zij", "hint": "hoon" },
+        { "is": "ég", "en": "I", "nl": "ik", "hint": "yeh", "example": { "is": "{Ég} heiti Anna.", "nl": "Ik heet Anna.", "en": "I am called Anna.", "options": ["Ég", "Þú", "Hann"], "hint": "yeh HAY-ti AH-na" } },
+        { "is": "þú", "en": "you (singular)", "nl": "jij", "hint": "thoo", "example": { "is": "Hvað heitir {þú}?", "nl": "Hoe heet jij?", "en": "What is your name?", "options": ["þú", "hann", "hún"], "hint": "kvath HAY-tir thoo" } },
+        { "is": "hann", "en": "he", "nl": "hij", "hint": "hahn", "example": { "is": "{Hann} er stór.", "nl": "Hij is groot.", "en": "He is big.", "options": ["Hann", "Hún", "Ég"], "hint": "hahn er stohr" } },
+        { "is": "hún", "en": "she", "nl": "zij", "hint": "hoon", "example": { "is": "{Hún} er lítil.", "nl": "Zij is klein.", "en": "She is small.", "options": ["Hún", "Hann", "Það"], "hint": "hoon er LEE-til" } },
         { "is": "það", "en": "it", "nl": "het", "hint": "thath" },
-        { "is": "við", "en": "we", "nl": "wij", "hint": "vith" },
+        { "is": "við", "en": "we", "nl": "wij", "hint": "vith", "example": { "is": "{Við} erum hér.", "nl": "Wij zijn hier.", "en": "We are here.", "options": ["Við", "Þið", "Þeir"], "hint": "vith EH-rum hyer" } },
         { "is": "þið", "en": "you (plural)", "nl": "jullie", "hint": "thith" },
         { "is": "þeir", "en": "they (masculine)", "nl": "zij (m.)", "hint": "thay-r" },
         { "is": "þær", "en": "they (feminine)", "nl": "zij (v.)", "hint": "thai-r" },
@@ -689,16 +704,16 @@ window.ICELANDIC_DATA = {
       "id": "feelings",
       "title": { "en": "Feelings", "nl": "Gevoelens" },
       "items": [
-        { "is": "glaður", "en": "happy", "nl": "blij", "hint": "GLAH-thur" },
-        { "is": "leiður", "en": "sad", "nl": "verdrietig", "hint": "LAY-thur" },
-        { "is": "hræddur", "en": "scared", "nl": "bang", "hint": "HRAI-dur" },
-        { "is": "reiður", "en": "angry", "nl": "boos", "hint": "RAY-thur" },
-        { "is": "spenntur", "en": "excited", "nl": "opgewonden", "hint": "SPEN-tur" },
-        { "is": "þreyttur", "en": "tired", "nl": "moe", "hint": "THRAY-tur" },
-        { "is": "svangur", "en": "hungry", "nl": "hongerig", "hint": "SVAHN-gur" },
-        { "is": "þyrstur", "en": "thirsty", "nl": "dorstig", "hint": "THIR-stur" },
-        { "is": "stressaður", "en": "stressed", "nl": "gestrest", "hint": "STRESS-ath-ur" },
-        { "is": "afslappaður", "en": "relaxed", "nl": "ontspannen", "hint": "AV-slah-path-ur" }
+        { "is": "glaður", "en": "happy", "nl": "blij", "hint": "GLAH-thur", "example": { "is": "Ég er {glaður}.", "nl": "Ik ben blij.", "en": "I am happy.", "options": ["glaður", "leiður", "þreyttur"], "hint": "yeh er GLAH-thur" } },
+        { "is": "leiður", "en": "sad", "nl": "verdrietig", "hint": "LAY-thur", "example": { "is": "Ég er {leiður}.", "nl": "Ik ben verdrietig.", "en": "I am sad.", "options": ["leiður", "glaður", "reiður"], "hint": "yeh er LAY-thur" } },
+        { "is": "hræddur", "en": "scared", "nl": "bang", "hint": "HRAI-dur", "example": { "is": "Ég er {hræddur}.", "nl": "Ik ben bang.", "en": "I am scared.", "options": ["hræddur", "reiður", "glaður"], "hint": "yeh er HRAI-dur" } },
+        { "is": "reiður", "en": "angry", "nl": "boos", "hint": "RAY-thur", "example": { "is": "Ég er {reiður}.", "nl": "Ik ben boos.", "en": "I am angry.", "options": ["reiður", "glaður", "leiður"], "hint": "yeh er RAY-thur" } },
+        { "is": "spenntur", "en": "excited", "nl": "opgewonden", "hint": "SPEN-tur", "example": { "is": "Ég er {spenntur}.", "nl": "Ik ben opgewonden.", "en": "I am excited.", "options": ["spenntur", "þreyttur", "glaður"], "hint": "yeh er SPEN-tur" } },
+        { "is": "þreyttur", "en": "tired", "nl": "moe", "hint": "THRAY-tur", "example": { "is": "Ég er {þreyttur}.", "nl": "Ik ben moe.", "en": "I am tired.", "options": ["þreyttur", "svangur", "glaður"], "hint": "yeh er THRAY-tur" } },
+        { "is": "svangur", "en": "hungry", "nl": "hongerig", "hint": "SVAHN-gur", "example": { "is": "Ég er {svangur}.", "nl": "Ik ben hongerig.", "en": "I am hungry.", "options": ["svangur", "þyrstur", "þreyttur"], "hint": "yeh er SVAHN-gur" } },
+        { "is": "þyrstur", "en": "thirsty", "nl": "dorstig", "hint": "THIR-stur", "example": { "is": "Ég er {þyrstur}.", "nl": "Ik ben dorstig.", "en": "I am thirsty.", "options": ["þyrstur", "svangur", "þreyttur"], "hint": "yeh er THIR-stur" } },
+        { "is": "stressaður", "en": "stressed", "nl": "gestrest", "hint": "STRESS-ath-ur", "example": { "is": "Ég er {stressaður}.", "nl": "Ik ben gestrest.", "en": "I am stressed.", "options": ["stressaður", "afslappaður", "þreyttur"], "hint": "yeh er STRESS-ath-ur" } },
+        { "is": "afslappaður", "en": "relaxed", "nl": "ontspannen", "hint": "AV-slah-path-ur", "example": { "is": "Ég er {afslappaður}.", "nl": "Ik ben ontspannen.", "en": "I am relaxed.", "options": ["afslappaður", "stressaður", "glaður"], "hint": "yeh er AV-slah-path-ur" } }
       ]
     },
     {
@@ -1192,7 +1207,7 @@ if (window.ICELANDIC_DATA && Array.isArray(window.ICELANDIC_DATA.categories)) {
     id: c.id,
     emoji: CATEGORY_EMOJI[c.id] || "📘",
     title: c.title,
-    words: c.items.map(it => ({ is: it.is, nl: it.nl, en: it.en, hint: it.hint, notes: it.notes }))
+    words: c.items.map(it => ({ is: it.is, nl: it.nl, en: it.en, hint: it.hint, notes: it.notes, example: it.example }))
   }));
   DIALOGUES = Array.isArray(data.dialogues) ? data.dialogues : [];
   SENTENCES = Array.isArray(data.sentences) ? data.sentences : [];
@@ -1228,6 +1243,26 @@ function recordMistake(word) {
 function clearMistake(is) {
   if (!state.mistakes) return;
   state.mistakes = state.mistakes.filter(w => w.is !== is);
+  saveState();
+}
+
+/* ---------- Levels per theme ----------
+   Each theme's words (in their natural order) are split into small levels
+   that unlock one after another, so learning has a logical build-up. */
+const LEVEL_SIZE = 5;
+function levelCount(unit) { return Math.max(1, Math.ceil(unit.words.length / LEVEL_SIZE)); }
+function levelsDone(unit) { return (state.levelProgress && state.levelProgress[unit.id]) || 0; }
+function unitDone(unit) { return levelsDone(unit) >= levelCount(unit); }
+
+/* One-time migration: a theme marked complete under the old scheme counts
+   as all its levels done. */
+function migrateProgress() {
+  state.levelProgress = state.levelProgress || {};
+  if (state.progress) {
+    UNITS.forEach(u => {
+      if (state.progress[u.id] && !state.levelProgress[u.id]) state.levelProgress[u.id] = levelCount(u);
+    });
+  }
   saveState();
 }
 
@@ -1361,8 +1396,8 @@ function renderHome() {
 
   const prog = state.progress || {};
 
-  // Overall progress across the real category units
-  const doneCount = UNITS.filter(u => prog[u.id]).length;
+  // Overall progress across the real category units (all levels done)
+  const doneCount = UNITS.filter(unitDone).length;
   const pct = UNITS.length ? Math.round(doneCount / UNITS.length * 100) : 0;
   $("#hero-progress").innerHTML =
     `<div class="track"><span style="width:${pct}%"></span></div>
@@ -1372,28 +1407,27 @@ function renderHome() {
   UNITS.forEach((unit, i) => {
     const div = document.createElement("div");
     div.className = "unit";
-    const done = prog[unit.id] ? 100 : 0;
+    const M = levelCount(unit);
+    const doneLv = levelsDone(unit);
+    const finishedTheme = doneLv >= M;
     div.innerHTML = `
       <div class="unit-head">
-        <div class="num">${i + 1}</div>
+        <div class="num">${finishedTheme ? "⭐" : (i + 1)}</div>
         <div>
           <h2>${unit.emoji} ${unit.title[lang]}</h2>
-          <div class="sub">${unit.words.length} ${t("words")}</div>
+          <div class="sub">Level ${Math.min(doneLv + (finishedTheme ? 0 : 1), M)}/${M} · ${unit.words.length} ${t("words")}</div>
         </div>
       </div>
-      <div class="lessons"></div>`;
-    const lessonBtn = document.createElement("button");
-    lessonBtn.className = "lesson" + (done ? " done" : "");
-    lessonBtn.innerHTML = `
-      <div class="emoji">${unit.emoji}</div>
-      <div class="info">
-        <div class="t">${unit.title[lang]}</div>
-        <div class="d">${previewWord(unit)}</div>
-        <div class="bar"><span style="width:${done}%"></span></div>
-      </div>
-      <div class="badge">${done ? "⭐" : "▶️"}</div>`;
-    lessonBtn.onclick = () => startLesson(unit);
-    div.querySelector(".lessons").appendChild(lessonBtn);
+      <div class="levels-row"></div>`;
+    const row = div.querySelector(".levels-row");
+    for (let li = 0; li < M; li++) {
+      const chip = document.createElement("button");
+      const stt = li < doneLv ? "done" : (li === doneLv ? "current" : "locked");
+      chip.className = "level-chip " + stt;
+      chip.innerHTML = stt === "done" ? "✓" : (stt === "locked" ? "🔒" : (li + 1));
+      if (stt !== "locked") chip.onclick = () => startLevel(unit, li);
+      row.appendChild(chip);
+    }
     box.appendChild(div);
   });
 
@@ -1411,8 +1445,8 @@ function renderHome() {
     box.appendChild(div);
   }
 
-  // Review lesson (all learned words) once user finished at least 2 units
-  const finished = Object.keys(prog).length;
+  // Review lesson (all learned words) once at least 2 themes have progress
+  const finished = UNITS.filter(u => levelsDone(u) > 0).length;
   if (finished >= 2) {
     const div = document.createElement("div");
     div.className = "unit";
@@ -1493,6 +1527,54 @@ function startLesson(unit) {
   lesson = { unit, questions, idx: 0, hearts: 3, correct: 0, total: questions.length, gradable, xp: 0 };
   renderQuestion();
   showScreen("lesson-screen");
+}
+
+/* One level of a theme: a fixed, ordered slice of the theme's words, with
+   already-learned words as multiple-choice distractors. */
+function startLevel(unit, li) {
+  const words = unit.words.slice(li * LEVEL_SIZE, li * LEVEL_SIZE + LEVEL_SIZE);
+  const learned = unit.words.slice(0, (li + 1) * LEVEL_SIZE);
+  const pool = learned.length >= 4 ? learned : unit.words;
+  const questions = [{ type: "intro", words }];
+  words.forEach((w, i) => {
+    // Show words inside a sentence where we have one.
+    if (w.example && i % 2 === 1) {
+      questions.push(buildExampleCloze(w, pool));
+    } else {
+      let type = pickType(i, pool.length);
+      if (hasVariants(w) && (type === "build" || type === "speak")) type = "from";
+      questions.push(buildQuestion(type, w, pool));
+    }
+  });
+  if (pool.length >= 4) questions.splice(Math.min(3, questions.length), 0, buildMatch(pool));
+  const gradable = questions.filter(q => q.type !== "intro").length;
+  lesson = { unit, levelIndex: li, questions, idx: 0, hearts: 3, correct: 0, total: questions.length, gradable, xp: 0 };
+  renderQuestion();
+  showScreen("lesson-screen");
+}
+
+/* Cloze built from a word's own example sentence. */
+function buildExampleCloze(w, pool) {
+  const ex = w.example;
+  const open = ex.is.indexOf("{"), close = ex.is.indexOf("}");
+  const answer = ex.is.slice(open + 1, close);
+  const pre = ex.is.slice(0, open);
+  const post = ex.is.slice(close + 1);
+  const full = pre + answer + post;
+  let opts = (ex.options && ex.options.length) ? ex.options.slice() : null;
+  if (!opts) {
+    const others = sample(pool.filter(x => x !== w), 2).map(x => firstForm(x.is));
+    opts = [answer, ...others];
+  }
+  if (!opts.includes(answer)) opts.push(answer);
+  return {
+    type: "cloze", qlabel: "qCloze",
+    answer, full, pre, post,
+    translation: ex[lang] || ex.en,
+    speakText: full,
+    word: { is: full, hint: ex.hint },
+    options: shuffle(opts).map(o => ({ text: o, correct: o === answer }))
+  };
 }
 
 function startSentences() {
@@ -1621,14 +1703,19 @@ function renderIntro(q, wrap, footer) {
     card.className = "intro-card";
     const hint = w.hint ? `<div class="ic-hint">🗣️ ${esc(w.hint)}</div>` : "";
     const notes = w.notes ? ` <span style="opacity:.7">(${esc(w.notes)})</span>` : "";
+    const ex = w.example
+      ? `<div class="ic-ex">“${esc(w.example.is).replace(/\{([^}]+)\}/, "<b>$1</b>")}” — ${esc(w.example[lang] || w.example.en)}</div>`
+      : "";
     card.innerHTML = `
       <div class="txt">
         <div class="ic-is">${esc(w.is)}</div>
         <div class="ic-tr">${esc(loc(w))}${notes}</div>
         ${hint}
+        ${ex}
       </div>
       <div class="ic-play">🔊</div>`;
-    card.onclick = () => speak(firstForm(w.is));
+    // Tapping plays the example sentence when there is one, else the word.
+    card.onclick = () => speak(w.example ? w.example.is.replace(/[{}]/g, "") : firstForm(w.is));
     list.appendChild(card);
   });
   wrap.appendChild(list);
@@ -1946,7 +2033,14 @@ function finishLesson() {
   touchStreak();
   state.xp = (state.xp || 0) + lesson.xp;
   state.progress = state.progress || {};
-  if (!["review", "mistakes", "sentences"].includes(lesson.unit.id)) state.progress[lesson.unit.id] = true;
+  if (lesson.levelIndex != null) {
+    // Mark this theme level complete (unlocks the next one).
+    state.levelProgress = state.levelProgress || {};
+    const cur = state.levelProgress[lesson.unit.id] || 0;
+    if (lesson.levelIndex + 1 > cur) state.levelProgress[lesson.unit.id] = lesson.levelIndex + 1;
+  } else if (!["review", "mistakes", "sentences"].includes(lesson.unit.id)) {
+    state.progress[lesson.unit.id] = true;
+  }
   saveState();
   const acc = Math.round(lesson.correct / Math.max(1, lesson.gradable) * 100);
   $("#done-title").textContent = t("doneTitle");
@@ -2079,5 +2173,6 @@ document.addEventListener("keydown", e => {
   }
 });
 
+migrateProgress();
 renderHome();
 </script>

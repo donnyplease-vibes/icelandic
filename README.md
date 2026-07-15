@@ -124,5 +124,39 @@ De app kiest automatisch: `ICELANDIC_DATA` (rijk) → `ICELANDIC_CONTENT`
 (simpel) → ingebouwde lessen. Een emoji per categorie zit in de app zelf
 (`CATEGORY_EMOJI`); onbekende id's krijgen 📘.
 
-Wil je meer materiaal genereren, laat Sonnet dan exact dit formaat aanhouden
-(zelfde veldnamen, correcte IJslandse tekens þ ð æ ö á é í ó ú ý, korte zinnen).
+### Niveaus per thema
+
+Elk thema wordt automatisch opgedeeld in levels van 5 woorden, in de volgorde
+van de `items`. Zet woorden dus in een logische leervolgorde (bij getallen:
+núll, einn, tveir, … zodat level 1 = 0–4). Levels ontgrendelen één voor één.
+
+### Woorden in een zin (`example`)
+
+Elk item mag een `example` hebben: een voorbeeldzin met het doelwoord tussen
+accolades. De app toont die zin in de intro (woord in context) en maakt er een
+invuloefening van.
+
+```js
+{ "is": "glaður", "nl": "blij", "en": "happy", "hint": "GLAH-thur",
+  "example": {
+    "is": "Ég er {glaður}.", "nl": "Ik ben blij.", "en": "I am happy.",
+    "options": ["glaður", "leiður", "þreyttur"], "hint": "yeh er GLAH-thur"
+  }
+}
+```
+
+### Sonnet-prompt om `example` overal toe te voegen
+
+> Ik geef je een JSON-bestand met IJslandse woordenschat (`window.ICELANDIC_DATA`).
+> Voeg aan **elk** item in elke categorie een veld `example` toe, zonder de
+> bestaande velden te wijzigen. Elke `example` is een korte, natuurlijke,
+> grammaticaal correcte IJslandse zin waarin het woord voorkomt, met het
+> doelwoord (in de juiste verbogen vorm) tussen accolades `{...}`. Structuur:
+> `{ "is": "...{woord}...", "nl": "<Nederlandse vertaling>", "en": "<English>",
+> "options": ["<juiste vorm>", "<afleider1>", "<afleider2>"], "hint": "<uitspraak
+> van de hele zin, zelfde stijl als bestaande hints>" }`.
+> Regels: houd zinnen kort (max ~6 woorden); `options` bevat exact 3 keuzes
+> inclusief het juiste antwoord, alle 3 aannemelijk maar met één juist antwoord
+> dat uit de vertaling volgt; gebruik correcte IJslandse spelling en verbuiging
+> (þ ð æ ö á é í ó ú ý); bij naamwoorden een correcte naamval. Geef het volledige
+> bijgewerkte JavaScript-bestand terug, beginnend met `window.ICELANDIC_DATA =`.
