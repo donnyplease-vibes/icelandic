@@ -1,91 +1,127 @@
-# 🌍 Natuurlijke stem hosten (Azure, Europa)
+# 🌍 Natuurlijke stem hosten (Azure, Europa) — concrete checklist
 
-Deze gids zet de app online op **Azure Static Web Apps** (regio **West-Europa**)
-met een **neurale IJslandse stem** (Guðrún/Gunnar). Je gezin opent daarna
-gewoon een **linkje** — geen sleutel, geen installatie, werkt op Android,
-iPhone en desktop. Je Azure-sleutel blijft geheim op de server.
+Doel: de app online op **Azure Static Web Apps** (regio **West-Europa**) met een
+**neurale IJslandse stem**. Je gezin opent daarna een **link** — geen sleutel,
+geen installatie, werkt op Android/iPhone/desktop. Je Azure-sleutel blijft
+geheim op de server.
 
-Kosten: binnen de **gratis tiers** (Static Web Apps Free + Speech F0 =
-500.000 tekens/maand). Ruim voldoende voor een gezin.
+Kosten: binnen de **gratis tiers** (Static Web Apps Free + Speech **F0** =
+500.000 tekens/maand). Eenmalig ± 15 minuten.
 
-Eenmalig ± 15 minuten.
-
----
-
-## Stap 1 — Azure Speech-sleutel aanmaken
-
-1. Ga naar <https://portal.azure.com> en log in (gratis account aanmaken kan).
-2. Zoek bovenin op **"Speech services"** → **Create**.
-3. Vul in:
-   - **Resource group**: maak een nieuwe, bv. `islensku`.
-   - **Region**: **West Europe**.
-   - **Name**: bv. `islensku-speech`.
-   - **Pricing tier**: **Free F0**.
-4. **Review + create** → **Create**. Wacht tot het klaar is → **Go to resource**.
-5. Links **Keys and Endpoint** openen. Noteer:
-   - **KEY 1**  → dit wordt straks `SPEECH_KEY`
-   - **Location/Region** (staat er als `westeurope`) → dit wordt `SPEECH_REGION`
-
-## Stap 2 — Code op GitHub
-
-De code staat al in je repo (`donnyplease-vibes/icelandic`), inclusief de
-map `api/` (de proxy) en `staticwebapp.config.json`. Zorg dat de branch met de
-laatste code beschikbaar is (bv. merge naar `main`, of gebruik de
-`claude/icelandic-learning-app-...`-branch in de volgende stap).
-
-## Stap 3 — Static Web App aanmaken
-
-1. In de Azure portal: zoek **"Static Web Apps"** → **Create**.
-2. Vul in:
-   - **Resource group**: dezelfde (`islensku`).
-   - **Name**: bv. `lera-islensku`.
-   - **Plan type**: **Free**.
-   - **Region** (voor de functies): **West Europe**.
-   - **Source**: **GitHub** → autoriseer → kies je **organization/repo** en de
-     **branch** met de code.
-   - **Build Details → Build Presets**: **Custom**.
-     - **App location**: `/`
-     - **Api location**: `api`
-     - **Output location**: *(leeg laten)*
-3. **Review + create** → **Create**. Azure voegt automatisch een GitHub
-   Actions-workflow toe en begint te deployen (te volgen op het **Actions**-
-   tabblad van je GitHub-repo).
-
-## Stap 4 — Sleutel als geheim instellen
-
-1. Open je nieuwe **Static Web App** in Azure.
-2. Ga naar **Settings → Environment variables** (of **Configuration**).
-3. Voeg twee **application settings** toe:
-   - `SPEECH_KEY` = *(KEY 1 uit stap 1)*
-   - `SPEECH_REGION` = `westeurope`
-4. **Save**. (De proxy in `api/tts` leest deze; ze staan nooit in de browser.)
-
-## Stap 5 — Openen & delen
-
-1. Wacht tot de GitHub Action groen is.
-2. Open de URL van je Static Web App (iets als
-   `https://lera-islensku.azurestaticapps.net`).
-3. Tik in een les op 🔊 — je hoort nu de **neurale IJslandse stem**.
-   Rechtsboven staat een **✨-knop** om de natuurlijke stem aan/uit te zetten
-   (uit = de gewone browserstem, bv. om quota te sparen).
-4. **Deel de link** met je gezin. Klaar. 🎉
+> Wat ik al voor je deed: de map `api/` (de proxy), `staticwebapp.config.json`
+> en alle app-code staan deploy-klaar in de repo. Jij hoeft alleen in Azure te
+> klikken en 2 geheimen in te vullen.
 
 ---
 
-## Hoe het werkt / terugval
+## Alle waarden die je nodig hebt (kopieer-klaar)
 
-- De app roept `POST /api/tts` aan met de tekst; de functie
-  (`api/tts/index.js`) vraagt de audio op bij Azure Speech met jouw geheime
-  sleutel en stuurt alleen de **mp3** terug.
-- Werkt de proxy niet (of open je het losse `IJslands-leren.html` offline),
-  dan valt de app **automatisch terug** op de browserstem — er gaat dus nooit
-  iets "stuk".
-- Audio per zin wordt in het geheugen gecachet, dus herhaald afspelen kost
-  geen extra quota.
+| Waar | Veld | Waarde |
+|---|---|---|
+| Speech | Resource group | `islensku` |
+| Speech | Name | `islensku-speech` |
+| Speech | Region | **West Europe** |
+| Speech | Pricing tier | **Free F0** |
+| Static Web App | Name | `lera-islensku` |
+| Static Web App | Plan type | **Free** |
+| Static Web App | Region | **West Europe** |
+| Static Web App | Branch | `claude/icelandic-learning-app-cup0a3` *(is de default — al voorgeselecteerd)* |
+| Static Web App | **App location** | `/` |
+| Static Web App | **Api location** | `api` |
+| Static Web App | **Output location** | *(leeg laten)* |
+| App setting 1 | Name / Value | `SPEECH_KEY` / *(KEY 1 uit stap 1)* |
+| App setting 2 | Name / Value | `SPEECH_REGION` / `westeurope` |
 
-## Alternatieve Europese host
+---
 
-Wil je liever een onafhankelijke Europese provider dan Azure voor de hosting?
-Dan werkt de proxy net zo goed op **Scaleway Serverless Functions** of
-**Clever Cloud** (beide Frans). Vraag me om een variant, dan lever ik de
-functie in het formaat van die provider.
+## ✅ Stap 0 — (aanrader) test je sleutel meteen
+
+Doe dit direct na stap 1, vóór al het andere, zodat je zeker weet dat je
+sleutel + regio werken. Plak in een terminal (Mac/Linux/WSL), vul je KEY in:
+
+```bash
+curl -X POST "https://westeurope.tts.speech.microsoft.com/cognitiveservices/v1" \
+  -H "Ocp-Apim-Subscription-Key: JOUW_KEY_HIER" \
+  -H "Content-Type: application/ssml+xml" \
+  -H "X-Microsoft-OutputFormat: audio-24khz-48kbitrate-mono-mp3" \
+  -H "User-Agent: test" \
+  --data "<speak version='1.0' xml:lang='is-IS'><voice name='is-IS-GudrunNeural'>Halló, góðan dag</voice></speak>" \
+  --output test.mp3
+```
+
+Open daarna `test.mp3`. Hoor je een natuurlijke IJslandse stem → je sleutel is
+goed en de rest is puur klikwerk. (Krijg je een foutmelding i.p.v. audio: zie
+**Problemen oplossen** onderaan.)
+
+---
+
+## ✅ Stap 1 — Azure Speech-sleutel
+
+- [ ] Ga naar <https://portal.azure.com> (gratis account aanmaken kan hier ook).
+- [ ] Zoek bovenin op **Speech services** → **Create**.
+- [ ] Vul in volgens de tabel (Resource group `islensku`, Region **West Europe**,
+      Name `islensku-speech`, Pricing **Free F0**).
+- [ ] **Review + create** → **Create** → **Go to resource**.
+- [ ] Open links **Keys and Endpoint**. Kopieer **KEY 1** en check dat de region
+      `westeurope` is.
+- [ ] (Doe **Stap 0** hierboven met deze KEY.)
+
+## ✅ Stap 2 — Static Web App aanmaken
+
+- [ ] Zoek in de portal op **Static Web Apps** → **Create**.
+- [ ] Vul in volgens de tabel (Name `lera-islensku`, Plan **Free**, Region
+      **West Europe**).
+- [ ] **Source: GitHub** → **Sign in / authorize** → kies je **Organization**,
+      **Repository** (`icelandic`) en **Branch**
+      (`claude/icelandic-learning-app-cup0a3`).
+- [ ] **Build Presets: Custom**, en zet exact:
+      **App location** `/` · **Api location** `api` · **Output location** *(leeg)*.
+- [ ] **Review + create** → **Create**.
+- [ ] Azure maakt automatisch een GitHub Actions-workflow in je repo en start de
+      deploy. Volg 'm op het **Actions**-tabblad van GitHub (± 2 min).
+
+## ✅ Stap 3 — De 2 geheimen invullen
+
+- [ ] Open je **Static Web App** → **Settings → Environment variables**
+      (heet soms **Configuration**).
+- [ ] **+ Add**: `SPEECH_KEY` = *(KEY 1)*.
+- [ ] **+ Add**: `SPEECH_REGION` = `westeurope`.
+- [ ] **Save**.
+
+## ✅ Stap 4 — Testen & delen
+
+- [ ] Wacht tot de GitHub Action **groen** is.
+- [ ] Open de URL van je Static Web App (staat op de overzichtspagina, iets als
+      `https://lera-islensku.azurestaticapps.net`).
+- [ ] Test de proxy los (vervang de URL):
+
+```bash
+curl -X POST "https://JOUW-APP.azurestaticapps.net/api/tts" \
+  -H "Content-Type: application/json" \
+  --data '{"text":"Halló, hvernig hefur þú það?"}' \
+  --output proxy.mp3
+```
+
+- [ ] Open `proxy.mp3` → hoor je de stem, dan werkt alles.
+- [ ] Open de app-URL in Chrome, tik in een les op 🔊 → natuurlijke stem.
+      (Rechtsboven zet de **✨-knop** de natuurlijke stem aan/uit.)
+- [ ] **Deel de link met je gezin.** Klaar. 🎉
+
+---
+
+## Problemen oplossen
+
+| Symptoom | Oorzaak / oplossing |
+|---|---|
+| `curl` in stap 0 geeft **401** | Verkeerde KEY, of region klopt niet (moet `westeurope` zijn en matchen met je Speech-resource). |
+| Proxy geeft **500 "TTS not configured"** | `SPEECH_KEY`/`SPEECH_REGION` ontbreken of typefout in de app settings. Opnieuw opslaan. |
+| Proxy geeft **502 TTS error 401** | KEY of REGION in de app settings klopt niet. |
+| GitHub Action **faalt** | Controleer dat App location `/`, Api location `api`, Output location leeg is. |
+| Geluid werkt niet maar **geen** foutmelding | Autoplay-blokkade: tik eerst ergens in de app, daarna op 🔊. Of de ✨-knop staat uit. |
+| Stem is nog de robotstem | Je opent het **losse** `IJslands-leren.html` (offline). Gebruik de gehoste `…azurestaticapps.net`-link. |
+
+## Onafhankelijke Europese host (optioneel)
+
+Liever geen Azure voor de hosting? De proxy draait net zo goed op **Scaleway
+Serverless Functions** of **Clever Cloud** (beide Frans). Vraag me om die
+variant, dan lever ik de functie in dat formaat + een aangepaste gids.
