@@ -357,6 +357,10 @@ const UI = {
     qMatch: "Koppel de paren",
     tapSpeak: "Tik en spreek", listening: "Luisteren…", heard: "Gehoord:",
     micDenied: "Microfoon geweigerd of niet beschikbaar.",
+    micHint: "Chrome blokkeert de microfoon voor losse bestanden. Open de app via http://localhost of een https-adres, en sta de microfoon toe (klik op 🔒 in de adresbalk → Microfoon → Toestaan).",
+    micNoLang: "Je browser ondersteunt geen IJslandse spraakherkenning. Probeer Chrome, of sla deze oefening over.",
+    micNoNet: "Geen internet — spraakherkenning heeft internet nodig.",
+    micNoSpeech: "Ik hoorde niets. Tik opnieuw en spreek duidelijk.",
     skip: "Overslaan", tryAgain: "Nog eens",
     doneTitle: "Les voltooid!", doneSub: "Frábært! (Geweldig!)",
     xp: "XP", acc: "Goed",
@@ -387,6 +391,10 @@ const UI = {
     qMatch: "Match the pairs",
     tapSpeak: "Tap and speak", listening: "Listening…", heard: "Heard:",
     micDenied: "Microphone denied or unavailable.",
+    micHint: "Chrome blocks the microphone for local files. Open the app via http://localhost or an https address, and allow the microphone (click 🔒 in the address bar → Microphone → Allow).",
+    micNoLang: "Your browser doesn't support Icelandic speech recognition. Try Chrome, or skip this exercise.",
+    micNoNet: "No internet — speech recognition needs a connection.",
+    micNoSpeech: "I didn't hear anything. Tap again and speak clearly.",
     skip: "Skip", tryAgain: "Again",
     doneTitle: "Lesson complete!", doneSub: "Frábært! (Awesome!)",
     xp: "XP", acc: "Correct",
@@ -1243,14 +1251,21 @@ function renderSpeak(q, wrap, footer) {
 
   const want = normalizeText(q.prompt);
 
-  mic.onclick = () => {
-    if (answered) return;
-    listenOnce({
+  const showMicError = (err) => {
+    mic.style.opacity = "1";
+    let msg;
+    if (err === "not-allowed" || err === "service-not-allowed" || err === "insecure") msg = t("micDenied") + " " + t("micHint");
+    else if (err === "language-not-supported") msg = t("micNoLang");
+    else if (err === "network") msg = t("micNoNet");
+    else if (err === "no-speech" || err === "aborted") msg = t("micNoSpeech");
+    else msg = t("micDenied") + " " + t("micHint");
+    status.innerHTML = `<span style="color:var(--red)">${esc(msg)}</span>`;
+  };
+
+  const startListening = () => listenOnce({
       onStart: () => { status.textContent = "🎙️ " + t("listening"); mic.style.opacity = ".6"; },
       onEnd:   () => { mic.style.opacity = "1"; },
-      onError: (err) => {
-        status.innerHTML = `<span style="color:var(--red)">${t("micDenied")}</span>`;
-      },
+      onError: showMicError,
       onResult: (alts) => {
         const heard = alts[0] || "";
         const ok = alts.some(a => {
@@ -1271,6 +1286,19 @@ function renderSpeak(q, wrap, footer) {
         check.onclick = nextQuestion;
       }
     });
+
+  mic.onclick = () => {
+    if (answered) return;
+    status.textContent = "";
+    // Ask for mic permission explicitly first — this makes Chrome show the
+    // prompt, and lets us give a clear message when it's blocked (e.g. file://).
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices.getUserMedia({ audio: true })
+        .then(stream => { stream.getTracks().forEach(tr => tr.stop()); startListening(); })
+        .catch(() => showMicError("not-allowed"));
+    } else {
+      startListening();
+    }
   };
 
   // Speak exercises are graded inside onResult; no separate answer getter.

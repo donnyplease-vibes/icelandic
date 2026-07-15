@@ -51,6 +51,13 @@ beginscherm" er een app-icoon van maken die ook offline werkt.
   - Je kunt een spreek-oefening **altijd overslaan**; een mislukte herkenning
     kost géén hart. Zie het als extra oefening, niet als examen.
 
+  **Microfoon geweigerd in Chrome?** Chrome staat de microfoon niet toe voor
+  bestanden die je rechtstreeks opent (`file://`). Serveer de app dan lokaal:
+  open een terminal in de map en draai `python3 -m http.server 8000` (of
+  `npx serve`), en ga vervolgens naar **`http://localhost:8000/IJslands-leren.html`**.
+  Klik bij de eerste keer op **Toestaan** in de microfoon-prompt (of via 🔒 in
+  de adresbalk → Microfoon → Toestaan). Op een gehost https-adres werkt het ook.
+
 ## Eigen of gegenereerd materiaal toevoegen
 
 De app gebruikt ingebouwde lessen, maar je kunt die volledig vervangen door je
