@@ -273,6 +273,7 @@
       <div class="stat"><span class="ic">🔥</span><span id="streak">0</span></div>
       <div class="stat"><span class="ic">⭐</span><span id="xp">0</span></div>
       <div class="spacer"></div>
+      <button id="voice-toggle" class="sound-toggle" title="" style="display:none">✨</button>
       <button id="sound-toggle" class="sound-toggle" title="">🔊</button>
       <div class="lang-toggle">
         <button data-lang="nl" class="on">NL</button>
@@ -376,6 +377,7 @@ const UI = {
     qCloze: "Kies het ontbrekende woord",
     mistakes: "Herhaal je fouten", mistakesSub: "Oefen woorden die je fout had",
     progressDone: "thema's voltooid", soundOnLbl: "Geluid aan", soundOffLbl: "Geluid uit",
+    voiceNaturalOn: "Natuurlijke stem aan", voiceNaturalOff: "Natuurlijke stem uit (browserstem)",
   },
   en: {
     heroSub: "Learn handy Icelandic words and phrases for your trip. Tap 🔊 to hear the pronunciation.",
@@ -410,6 +412,7 @@ const UI = {
     qCloze: "Choose the missing word",
     mistakes: "Practice your mistakes", mistakesSub: "Review words you got wrong",
     progressDone: "topics completed", soundOnLbl: "Sound on", soundOffLbl: "Sound off",
+    voiceNaturalOn: "Natural voice on", voiceNaturalOff: "Natural voice off (browser voice)",
   }
 };
 
@@ -650,7 +653,7 @@ function bestIcelandicVoice() {
       || is.find(v => v.localService)
       || is[0];
 }
-function speak(text) {
+function browserSpeak(text) {
   if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
@@ -660,6 +663,56 @@ function speak(text) {
   u.rate = 0.95;
   u.pitch = 1;
   speechSynthesis.speak(u);
+}
+
+/* ---------- Natural (neural) voice via an optional TTS proxy ----------
+   When the app is hosted with the /api/tts proxy (Azure neural Icelandic),
+   we play that audio; otherwise we transparently fall back to the browser
+   voice. Audio per phrase is cached in memory. */
+const CLOUD_TTS_URL = "/api/tts";
+const IS_HOSTED = /^https?:$/.test(location.protocol);
+const ttsCache = new Map();       // text -> object URL
+let cloudTTSbroken = false;       // set true after a failure, then we stop trying
+let currentAudio = null;
+
+function naturalVoiceOn() {
+  // Default on when hosted and not disabled by the user.
+  return IS_HOSTED && !cloudTTSbroken && state.naturalVoice !== false;
+}
+function stopSpeaking() {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (currentAudio) { try { currentAudio.pause(); } catch (_) {} currentAudio = null; }
+}
+async function cloudSpeak(text) {
+  let url = ttsCache.get(text);
+  if (!url) {
+    let res;
+    try {
+      res = await fetch(CLOUD_TTS_URL, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+    } catch (e) { const err = new Error("net"); err.fatal = true; throw err; }
+    if (!res.ok) { const err = new Error("http " + res.status); err.fatal = true; throw err; }
+    url = URL.createObjectURL(await res.blob());
+    ttsCache.set(text, url);
+  }
+  stopSpeaking();
+  currentAudio = new Audio(url);
+  await currentAudio.play(); // autoplay policy may reject — that's non-fatal
+}
+function speak(text) {
+  if (!text) return;
+  if (naturalVoiceOn()) {
+    cloudSpeak(text).catch(err => {
+      // Only a missing/broken proxy disables the natural voice; an autoplay
+      // block (no user gesture yet) just falls back for this one phrase.
+      if (err && err.fatal) cloudTTSbroken = true;
+      browserSpeak(text);
+    });
+    return;
+  }
+  browserSpeak(text);
 }
 
 /* ---------- Sound effects (generated, no assets) ---------- */
@@ -751,6 +804,17 @@ function renderHome() {
   st.textContent = soundOn() ? "🔊" : "🔇";
   st.classList.toggle("off", !soundOn());
   st.title = soundOn() ? t("soundOnLbl") : t("soundOffLbl");
+
+  // Natural-voice toggle: only meaningful when hosted with the TTS proxy.
+  const vt = $("#voice-toggle");
+  if (IS_HOSTED) {
+    vt.style.display = "";
+    const on = state.naturalVoice !== false && !cloudTTSbroken;
+    vt.classList.toggle("off", !on);
+    vt.title = on ? t("voiceNaturalOn") : t("voiceNaturalOff");
+  } else {
+    vt.style.display = "none";
+  }
 
   const prog = state.progress || {};
 
@@ -1472,7 +1536,7 @@ function openDialogue(dlg) {
 
 function stopDialoguePlay() {
   if (dlgPlayTimer) { clearTimeout(dlgPlayTimer); dlgPlayTimer = null; }
-  if (window.speechSynthesis) speechSynthesis.cancel();
+  stopSpeaking();
   document.querySelectorAll(".turn.playing").forEach(t => t.classList.remove("playing"));
 }
 
@@ -1525,6 +1589,16 @@ $("#sound-toggle").onclick = () => {
   st.classList.toggle("off", !soundOn());
   st.title = soundOn() ? t("soundOnLbl") : t("soundOffLbl");
   if (soundOn()) sfxCorrect();
+};
+$("#voice-toggle").onclick = () => {
+  state.naturalVoice = state.naturalVoice === false; // flip: false->true, else->false
+  if (state.naturalVoice) cloudTTSbroken = false;    // re-enable attempts
+  saveState();
+  const on = state.naturalVoice !== false && !cloudTTSbroken;
+  const vt = $("#voice-toggle");
+  vt.classList.toggle("off", !on);
+  vt.title = on ? t("voiceNaturalOn") : t("voiceNaturalOff");
+  speak("Halló"); // quick preview
 };
 
 /* ---------- keyboard shortcuts (desktop) ---------- */

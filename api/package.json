@@ -1,0 +1,9 @@
+{
+  "name": "leraislensku-api",
+  "version": "1.0.0",
+  "description": "TTS proxy for the Læra íslensku app (Azure Static Web Apps functions).",
+  "main": "tts/index.js",
+  "engines": {
+    "node": ">=18"
+  }
+}
