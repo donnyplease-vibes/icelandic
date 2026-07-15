@@ -88,6 +88,10 @@
   }
   .unit-head h2 { margin: 0; font-size: 17px; }
   .unit-head .sub { font-size: 12px; color: var(--muted); }
+  .tips-btn { flex: none; align-self: center; background: #eef5fc; color: var(--blue); border: 1px solid #d3e5f7;
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .tips-btn:active { transform: translateY(1px); }
+  @media (prefers-color-scheme: dark) { }
 
   .lessons { display: flex; flex-direction: column; gap: 12px; }
   .lesson {
@@ -202,6 +206,27 @@
   /* ---------- Failed (no hearts) ---------- */
   .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
   .fail-screen.active { display:flex; }
+
+  /* ---------- Theory / tips ---------- */
+  .theory-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .theory-screen.active { display: flex; }
+  .theory-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--blue);
+    color: #fff; position: sticky; top: 0; z-index: 10; }
+  .theory-head .back { font-size: 24px; color: #fff; padding: 0 4px; line-height: 1; }
+  .theory-head h2 { margin: 0; font-size: 17px; flex: 1; }
+  .theory-body { flex: 1; padding: 20px 18px 24px; }
+  .theory-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 4px 18px 8px; }
+  .theory-tag { font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+    color: var(--muted); margin: 14px 0 2px; }
+  .theory-card p { font-size: 15px; line-height: 1.55; margin: 12px 0; }
+  .theory-card b { color: var(--blue); }
+  .theory-card i { color: var(--ink); }
+  .theory-card table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+  .theory-card th, .theory-card td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+  .theory-card th { background: rgba(2,82,156,.07); font-weight: 800; }
+  .theory-foot { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    background: var(--card); }
 
   /* ---------- Level chips ---------- */
   .levels-row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -8005,7 +8030,109 @@ window.ICELANDIC_DATA = {
       ],
       "hint": "yeh kem ow MOR-gun"
     }
-  ]
+  ],
+  "tips": {
+    "pronouns": {
+      "nl": "<p>IJslandse persoonlijke voornaamwoorden. <b>Þú</b> (jij) gebruik je gewoon informeel — ook tegen vreemden, dat is heel normaal in IJsland.</p><p>'Zij' in het meervoud heeft drie vormen, afhankelijk van de groep:</p><table><tr><td>þeir</td><td>mannen / gemengd</td></tr><tr><td>þær</td><td>alleen vrouwen</td></tr><tr><td>þau</td><td>gemengd of onzijdig</td></tr></table><p>Bezittelijk komt meestal <b>ná</b> het woord: <b>bróðir minn</b> = mijn broer.</p>",
+      "en": "<p>Icelandic personal pronouns. <b>Þú</b> (you) is used informally — even with strangers, which is normal in Iceland.</p><p>Plural 'they' has three forms depending on the group:</p><table><tr><td>þeir</td><td>men / mixed</td></tr><tr><td>þær</td><td>women only</td></tr><tr><td>þau</td><td>mixed or neuter</td></tr></table><p>Possessives usually come <b>after</b> the word: <b>bróðir minn</b> = my brother.</p>"
+    },
+    "question_words": {
+      "nl": "<p>Veel vraagwoorden beginnen met <b>hv-</b>, uitgesproken als 'kv'.</p><table><tr><td>hvað</td><td>wat (kvath)</td></tr><tr><td>hver</td><td>wie (kver)</td></tr><tr><td>hvar</td><td>waar (kvar)</td></tr><tr><td>hvenær</td><td>wanneer</td></tr><tr><td>hvernig</td><td>hoe</td></tr><tr><td>af hverju</td><td>waarom</td></tr></table><p>Bijv.: <b>Hvað kostar þetta?</b> = Wat kost dit?</p>",
+      "en": "<p>Many question words start with <b>hv-</b>, pronounced like 'kv'.</p><table><tr><td>hvað</td><td>what (kvath)</td></tr><tr><td>hver</td><td>who (kver)</td></tr><tr><td>hvar</td><td>where (kvar)</td></tr><tr><td>hvenær</td><td>when</td></tr><tr><td>hvernig</td><td>how</td></tr><tr><td>af hverju</td><td>why</td></tr></table><p>E.g.: <b>Hvað kostar þetta?</b> = How much is this?</p>"
+    },
+    "numbers": {
+      "nl": "<p>De getallen <b>1 t/m 4</b> veranderen mee met het geslacht van wat je telt. Bij hardop tellen gebruik je de mannelijke vorm.</p><table><tr><th></th><th>m</th><th>v</th><th>o</th></tr><tr><td>1</td><td>einn</td><td>ein</td><td>eitt</td></tr><tr><td>2</td><td>tveir</td><td>tvær</td><td>tvö</td></tr><tr><td>3</td><td>þrír</td><td>þrjár</td><td>þrjú</td></tr><tr><td>4</td><td>fjórir</td><td>fjórar</td><td>fjögur</td></tr></table><p>Vanaf 5 blijven getallen gelijk. Koppel tientallen en eenheden met <b>og</b> (en): <i>tuttugu og einn</i> = 21.</p>",
+      "en": "<p>The numbers <b>1 to 4</b> change with the gender of what you count. When counting out loud, use the masculine form.</p><table><tr><th></th><th>m</th><th>f</th><th>n</th></tr><tr><td>1</td><td>einn</td><td>ein</td><td>eitt</td></tr><tr><td>2</td><td>tveir</td><td>tvær</td><td>tvö</td></tr><tr><td>3</td><td>þrír</td><td>þrjár</td><td>þrjú</td></tr><tr><td>4</td><td>fjórir</td><td>fjórar</td><td>fjögur</td></tr></table><p>From 5 on, numbers stay the same. Join tens and units with <b>og</b> (and): <i>tuttugu og einn</i> = 21.</p>"
+    },
+    "greetings": {
+      "nl": "<p>IJslanders tutoyeren standaard — gebruik gerust <b>þú</b> (jij), ook in winkels en restaurants.</p><p>Kernwoorden: <b>Takk</b> (dank), <b>Takk fyrir</b> (dank je wel), <b>Fyrirgefðu</b> (sorry/pardon).</p><p>Uitspraak: <b>ð</b> en <b>þ</b> klinken allebei als de Engelse 'th' (als in <i>this</i> / <i>thin</i>).</p>",
+      "en": "<p>Icelanders use the informal <b>þú</b> (you) by default — including in shops and restaurants.</p><p>Core words: <b>Takk</b> (thanks), <b>Takk fyrir</b> (thank you), <b>Fyrirgefðu</b> (sorry/excuse me).</p><p>Pronunciation: <b>ð</b> and <b>þ</b> both sound like English 'th' (as in <i>this</i> / <i>thin</i>).</p>"
+    },
+    "colors": {
+      "nl": "<p>Kleuren zijn bijvoeglijke naamwoorden en passen zich aan aan het geslacht van het woord (bijv. <i>rauður bíll</i> = rode auto). Hier leer je de basisvorm.</p><p>Tip: de uitgang <b>-ur</b> is vaak de mannelijke vorm: <i>rauður, gulur, svartur</i>.</p>",
+      "en": "<p>Colors are adjectives and adapt to the gender of the noun (e.g. <i>rauður bíll</i> = red car). Here you learn the base form.</p><p>Tip: the ending <b>-ur</b> is often the masculine form: <i>rauður, gulur, svartur</i>.</p>"
+    },
+    "family": {
+      "nl": "<p>Het bezittelijk woord komt meestal <b>na</b> het familielid: <b>mamma mín</b> (mijn moeder), <b>bróðir minn</b> (mijn broer).</p><p>Leuk om te weten: IJsland gebruikt patroniemen. Iemand heet bijv. <i>...dóttir</i> (dochter van) of <i>...son</i> (zoon van) — geen echte achternaam.</p>",
+      "en": "<p>The possessive usually comes <b>after</b> the family word: <b>mamma mín</b> (my mother), <b>bróðir minn</b> (my brother).</p><p>Fun fact: Iceland uses patronymics. People are called <i>...dóttir</i> (daughter of) or <i>...son</i> (son of) — not a family surname.</p>"
+    },
+    "body_parts": {
+      "nl": "<p>Sommige lichaamsdelen komen in paren; je ziet dan enkelvoud/meervoud: <i>auga/augu</i> (oog/ogen), <i>eyra/eyru</i> (oor/oren).</p><p>Handig bij de dokter: <b>Ég er með verk hér</b> = Ik heb hier pijn.</p>",
+      "en": "<p>Some body parts come in pairs, so you see singular/plural: <i>auga/augu</i> (eye/eyes), <i>eyra/eyru</i> (ear/ears).</p><p>Useful at the doctor: <b>Ég er með verk hér</b> = I have pain here.</p>"
+    },
+    "clothing": {
+      "nl": "<p>Neem in IJsland altijd warme kleren mee — het weer wisselt snel.</p><p>Onmisbaar: <b>úlpa</b> (winterjas), <b>húfa</b> (muts), <b>vettlingar</b> (handschoenen), <b>regnjakki</b> (regenjas), <b>gönguskór</b> (wandelschoenen) en <b>sundföt</b> (zwemkleding, voor de warmwaterbronnen).</p>",
+      "en": "<p>Always pack warm clothes in Iceland — the weather changes fast.</p><p>Essentials: <b>úlpa</b> (winter coat), <b>húfa</b> (beanie), <b>vettlingar</b> (gloves), <b>regnjakki</b> (raincoat), <b>gönguskór</b> (hiking boots) and <b>sundföt</b> (swimwear, for the hot springs).</p>"
+    },
+    "house_home": {
+      "nl": "<p>Woorden voor je verblijf: <b>herbergi</b> (kamer), <b>lykill</b> (sleutel), <b>handklæði</b> (handdoek), <b>sturta</b> (douche).</p><p>Veel accommodaties hebben een <b>heitur pottur</b> (hot tub) — heerlijk en typisch IJslands.</p>",
+      "en": "<p>Words for your stay: <b>herbergi</b> (room), <b>lykill</b> (key), <b>handklæði</b> (towel), <b>sturta</b> (shower).</p><p>Many places have a <b>heitur pottur</b> (hot tub) — lovely and very Icelandic.</p>"
+    },
+    "food_drink": {
+      "nl": "<p>Typisch IJslands: <b>skyr</b> (dikke yoghurt), <b>pylsa</b> (populaire hotdog), veel <b>fiskur</b> (vis) en <b>lambakjöt</b> (lamsvlees).</p><p>Het kraanwater (<b>vatn</b>) is uitstekend en gratis — vraag gerust om leidingwater.</p>",
+      "en": "<p>Typically Icelandic: <b>skyr</b> (thick yogurt), <b>pylsa</b> (popular hot dog), lots of <b>fiskur</b> (fish) and <b>lambakjöt</b> (lamb).</p><p>Tap water (<b>vatn</b>) is excellent and free — feel free to ask for it.</p>"
+    },
+    "animals": {
+      "nl": "<p>Dieren die je kunt tegenkomen: <b>lundi</b> (papegaaiduiker), <b>hvalur</b> (walvis), <b>selur</b> (zeehond) en het beroemde <b>hestur</b> (IJslandse paard).</p><p>Overal loopt <b>sauðfé</b> (schapen) — let op langs de weg!</p>",
+      "en": "<p>Animals you may meet: <b>lundi</b> (puffin), <b>hvalur</b> (whale), <b>selur</b> (seal) and the famous <b>hestur</b> (Icelandic horse).</p><p>Sheep (<b>sauðfé</b>) roam everywhere — watch the roads!</p>"
+    },
+    "nature_iceland": {
+      "nl": "<p>Landschapswoorden: <b>foss</b> (waterval), <b>jökull</b> (gletsjer), <b>eldfjall</b> (vulkaan), <b>hver</b> (hete bron), <b>norðurljós</b> (noorderlicht).</p><p>Je ziet ze vaak terug in plaatsnamen: <i>-foss</i>, <i>-jökull</i> (bv. Skógafoss, Vatnajökull).</p>",
+      "en": "<p>Landscape words: <b>foss</b> (waterfall), <b>jökull</b> (glacier), <b>eldfjall</b> (volcano), <b>hver</b> (hot spring), <b>norðurljós</b> (northern lights).</p><p>You'll spot them in place names: <i>-foss</i>, <i>-jökull</i> (e.g. Skógafoss, Vatnajökull).</p>"
+    },
+    "weather_seasons": {
+      "nl": "<p>Over het weer praat je met <b>Það er…</b> (Het is…): <i>Það er kalt</i> (koud), <i>Það er rok</i> (winderig).</p><p>Voor regen en sneeuw gebruik je een werkwoord: <b>Það rignir</b> (het regent), <b>Það snjóar</b> (het sneeuwt).</p>",
+      "en": "<p>Talk about weather with <b>Það er…</b> (It is…): <i>Það er kalt</i> (cold), <i>Það er rok</i> (windy).</p><p>For rain and snow, use a verb: <b>Það rignir</b> (it's raining), <b>Það snjóar</b> (it's snowing).</p>"
+    },
+    "months": {
+      "nl": "<p>Maandnamen lijken op het Nederlands en worden met een <b>kleine letter</b> geschreven. De klemtoon ligt meestal vooraan: <i>janúar</i> (YAH-noo-ar).</p>",
+      "en": "<p>Month names resemble English and are written with a <b>lowercase</b> letter. Stress is usually on the first syllable: <i>janúar</i> (YAH-noo-ar).</p>"
+    },
+    "days_time": {
+      "nl": "<p>Bijna alle dagen eindigen op <b>-dagur</b>: <i>mánudagur, þriðjudagur…</i> Vraag de tijd met <b>Hvað er klukkan?</b> (Hoe laat is het?).</p><table><tr><td>í dag</td><td>vandaag</td></tr><tr><td>á morgun</td><td>morgen</td></tr><tr><td>í gær</td><td>gisteren</td></tr></table>",
+      "en": "<p>Almost all days end in <b>-dagur</b>: <i>mánudagur, þriðjudagur…</i> Ask the time with <b>Hvað er klukkan?</b> (What time is it?).</p><table><tr><td>í dag</td><td>today</td></tr><tr><td>á morgun</td><td>tomorrow</td></tr><tr><td>í gær</td><td>yesterday</td></tr></table>"
+    },
+    "common_verbs": {
+      "nl": "<p>De basisvorm (infinitief) begint met <b>að</b> (te): <i>að tala</i> (spreken), <i>að fara</i> (gaan).</p><p>In de 'ik'-vorm valt <i>að</i> weg: <i>ég tala</i> (ik spreek), <i>ég fer</i> (ik ga). Voor de vakantie kom je al ver met <b>ég vil…</b> (ik wil…) + basisvorm.</p>",
+      "en": "<p>The base form (infinitive) starts with <b>að</b> (to): <i>að tala</i> (to speak), <i>að fara</i> (to go).</p><p>In the 'I' form, <i>að</i> drops: <i>ég tala</i> (I speak), <i>ég fer</i> (I go). For travel you'll get far with <b>ég vil…</b> (I want…) + base form.</p>"
+    },
+    "common_adjectives": {
+      "nl": "<p>Bijvoeglijke naamwoorden passen zich aan (geslacht/naamval); hier leer je de basisvorm. Veel eindigen op <b>-ur</b>: <i>stór, góður, kaldur</i>.</p><p>Tegenstellingen helpen onthouden: stór/lítill, heitur/kaldur, dýr/ódýr.</p>",
+      "en": "<p>Adjectives adapt (gender/case); here you learn the base form. Many end in <b>-ur</b>: <i>stór, góður, kaldur</i>.</p><p>Opposites help you remember: stór/lítill, heitur/kaldur, dýr/ódýr.</p>"
+    },
+    "feelings": {
+      "nl": "<p>Gevoelens zeg je met <b>Ég er…</b> (Ik ben…): <i>Ég er þreyttur</i> (moe), <i>Ég er svangur</i> (hongerig).</p><p>Let op: mannen en vrouwen gebruiken soms een iets andere vorm (bv. <i>þreyttur</i> / <i>þreytt</i>). Hier leer je de mannelijke vorm.</p>",
+      "en": "<p>Say feelings with <b>Ég er…</b> (I am…): <i>Ég er þreyttur</i> (tired), <i>Ég er svangur</i> (hungry).</p><p>Note: men and women sometimes use a slightly different form (e.g. <i>þreyttur</i> / <i>þreytt</i>). Here you learn the masculine form.</p>"
+    },
+    "prepositions": {
+      "nl": "<p>Kleine verbindingswoordjes. In IJslands bepalen voorzetsels de naamval van het volgende woord — maak je daar nu niet druk om; herken ze eerst.</p><p>Veelgebruikt: <b>og</b> (en), <b>en</b> (maar), <b>í</b> (in), <b>á</b> (op), <b>með</b> (met), <b>til</b> (naar).</p>",
+      "en": "<p>Small connecting words. In Icelandic, prepositions decide the case of the next word — don't worry about that now; just recognize them first.</p><p>Common ones: <b>og</b> (and), <b>en</b> (but), <b>í</b> (in), <b>á</b> (on), <b>með</b> (with), <b>til</b> (to).</p>"
+    },
+    "restaurant": {
+      "nl": "<p>Beleefd bestellen: <b>Get ég fengið…?</b> (Mag ik… krijgen?) of <b>Ég ætla að fá…</b> (Ik wil graag…).</p><p>Afrekenen: <b>Reikninginn, takk</b> (de rekening, graag). Pinnen kan vrijwel overal: <b>Get ég borgað með korti?</b> Proosten doe je met <b>Skál!</b></p>",
+      "en": "<p>Order politely: <b>Get ég fengið…?</b> (May I have…?) or <b>Ég ætla að fá…</b> (I'd like…).</p><p>Paying: <b>Reikninginn, takk</b> (the bill, please). Card works almost everywhere: <b>Get ég borgað með korti?</b> Toast with <b>Skál!</b></p>"
+    },
+    "directions_transport": {
+      "nl": "<p>Vraag de weg met <b>Hvar er…?</b> (Waar is…?). Richtingen: <b>til hægri</b> (rechts), <b>til vinstri</b> (links), <b>beint áfram</b> (rechtdoor).</p><p>Onderweg: <b>einbreið brú</b> (eenbaansbrug) en <b>malarvegur</b> (grindweg) — rijd voorzichtig. De hoofdroute heet <b>hringvegurinn</b> (de Ringweg).</p>",
+      "en": "<p>Ask the way with <b>Hvar er…?</b> (Where is…?). Directions: <b>til hægri</b> (right), <b>til vinstri</b> (left), <b>beint áfram</b> (straight ahead).</p><p>On the road: <b>einbreið brú</b> (single-lane bridge) and <b>malarvegur</b> (gravel road) — drive carefully. The main route is <b>hringvegurinn</b> (the Ring Road).</p>"
+    },
+    "accommodation": {
+      "nl": "<p>Inchecken: <b>Ég er með bókun</b> (Ik heb een reservering). Vraag naar ontbijt: <b>Er morgunmatur innifalinn?</b> (Is ontbijt inbegrepen?).</p><p>Veel plekken hebben een <b>heitur pottur</b> (hot tub) — neem <b>sundföt</b> (zwemkleding) mee.</p>",
+      "en": "<p>Checking in: <b>Ég er með bókun</b> (I have a reservation). Ask about breakfast: <b>Er morgunmatur innifalinn?</b> (Is breakfast included?).</p><p>Many places have a <b>heitur pottur</b> (hot tub) — bring <b>sundföt</b> (swimwear).</p>"
+    },
+    "shopping": {
+      "nl": "<p>Vraag de prijs met <b>Hvað kostar þetta?</b> (Wat kost dit?). Let op <b>opið</b> (open) en <b>lokað</b> (gesloten).</p><p>IJsland is prijzig; pinnen kan overal, ook kleine bedragen. Vraag een bonnetje: <b>Get ég fengið kvittun?</b></p>",
+      "en": "<p>Ask the price with <b>Hvað kostar þetta?</b> (How much is this?). Note <b>opið</b> (open) and <b>lokað</b> (closed).</p><p>Iceland is pricey; cards work everywhere, even small amounts. Ask for a receipt: <b>Get ég fengið kvittun?</b></p>"
+    },
+    "emergency_health": {
+      "nl": "<p>Het alarmnummer in IJsland is <b>112</b>.</p><p>Belangrijke zinnen: <b>Hjálp!</b> (Help!), <b>Ég þarf lækni</b> (Ik heb een dokter nodig), <b>Hvar er næsta apótek?</b> (Waar is de dichtstbijzijnde apotheek?).</p>",
+      "en": "<p>The emergency number in Iceland is <b>112</b>.</p><p>Key phrases: <b>Hjálp!</b> (Help!), <b>Ég þarf lækni</b> (I need a doctor), <b>Hvar er næsta apótek?</b> (Where is the nearest pharmacy?).</p>"
+    },
+    "conversation": {
+      "nl": "<p>Small talk: <b>Hvað er að frétta?</b> (Wat is er nieuw?) → <b>Ekkert mikið</b> (niet veel).</p><p>Vriendelijk afscheid: <b>Gangi þér vel</b> (veel succes), <b>Njóttu dagsins</b> (fijne dag), <b>Það var gaman að hitta þig</b> (leuk je te ontmoeten).</p>",
+      "en": "<p>Small talk: <b>Hvað er að frétta?</b> (What's new?) → <b>Ekkert mikið</b> (not much).</p><p>Friendly goodbyes: <b>Gangi þér vel</b> (good luck), <b>Njóttu dagsins</b> (enjoy your day), <b>Það var gaman að hitta þig</b> (nice to meet you).</p>"
+    }
+  }
 };
 
 </script>
@@ -8071,6 +8198,23 @@ window.ICELANDIC_DATA = {
     <div class="dlg-body" id="dlg-body"></div>
   </div>
 
+  <!-- THEORY / TIPS -->
+  <div id="theory-screen" class="theory-screen">
+    <div class="theory-head">
+      <button class="back" id="theory-back">←</button>
+      <h2 id="theory-title"></h2>
+    </div>
+    <div class="theory-body">
+      <div class="theory-card">
+        <div class="theory-tag" id="theory-tag"></div>
+        <div id="theory-content"></div>
+      </div>
+    </div>
+    <div class="theory-foot">
+      <button class="btn" id="theory-continue"></button>
+    </div>
+  </div>
+
   <!-- FAIL -->
   <div id="fail-screen" class="fail-screen">
     <div class="big">💔</div>
@@ -8117,6 +8261,7 @@ const UI = {
     you: "Jij", staff: "Medewerker", playAll: "Alles afspelen", stop: "Stop",
     newWords: "Nieuwe woorden", newWordsSub: "Bekijk, luister en lees de uitspraak. Tik om te horen.",
     startPractice: "Begin met oefenen",
+    theory: "Uitleg", readTheory: "Uitleg", closeTheory: "Sluiten",
     sentences: "Zinnen in context", sentencesSub: "Vul het juiste woord in",
     qCloze: "Kies het ontbrekende woord",
     mistakes: "Herhaal je fouten", mistakesSub: "Oefen woorden die je fout had",
@@ -8152,6 +8297,7 @@ const UI = {
     you: "You", staff: "Staff", playAll: "Play all", stop: "Stop",
     newWords: "New words", newWordsSub: "Look, listen and read the pronunciation. Tap to hear.",
     startPractice: "Start practising",
+    theory: "Tips", readTheory: "Tips", closeTheory: "Close",
     sentences: "Sentences in context", sentencesSub: "Fill in the correct word",
     qCloze: "Choose the missing word",
     mistakes: "Practice your mistakes", mistakesSub: "Review words you got wrong",
@@ -8312,6 +8458,7 @@ if (window.ICELANDIC_DATA && Array.isArray(window.ICELANDIC_DATA.categories)) {
     id: c.id,
     emoji: CATEGORY_EMOJI[c.id] || "📘",
     title: c.title,
+    tips: (data.tips && data.tips[c.id]) || null,
     words: c.items.map(it => ({ is: it.is, nl: it.nl, en: it.en, hint: it.hint, notes: it.notes, example: it.example }))
   }));
   DIALOGUES = Array.isArray(data.dialogues) ? data.dialogues : [];
@@ -8579,12 +8726,14 @@ function renderHome() {
     div.innerHTML = `
       <div class="unit-head">
         <div class="num">${finishedTheme ? "⭐" : (i + 1)}</div>
-        <div>
+        <div style="flex:1;min-width:0">
           <h2>${unit.emoji} ${unit.title[lang]}</h2>
           <div class="sub">Level ${Math.min(doneLv + (finishedTheme ? 0 : 1), M)}/${M} · ${unit.words.length} ${t("words")}</div>
         </div>
+        ${unit.tips ? `<button class="tips-btn">📖 ${t("readTheory")}</button>` : ""}
       </div>
       <div class="levels-row"></div>`;
+    if (unit.tips) div.querySelector(".tips-btn").onclick = () => openTheory(unit, renderHome);
     const row = div.querySelector(".levels-row");
     for (let li = 0; li < M; li++) {
       const chip = document.createElement("button");
@@ -8695,9 +8844,23 @@ function startLesson(unit) {
   showScreen("lesson-screen");
 }
 
-/* One level of a theme: a fixed, ordered slice of the theme's words, with
-   already-learned words as multiple-choice distractors. */
+/* Show the theme's theory the first time you enter it, then start the level.
+   The theory stays reachable any time via the 📖 button on the home screen. */
 function startLevel(unit, li) {
+  const seen = (state.seenTips || {})[unit.id];
+  if (unit.tips && !seen) {
+    openTheory(unit, () => {
+      state.seenTips = state.seenTips || {};
+      state.seenTips[unit.id] = true;
+      saveState();
+      runLevel(unit, li);
+    }, t("startPractice"));
+    return;
+  }
+  runLevel(unit, li);
+}
+
+function runLevel(unit, li) {
   const words = unit.words.slice(li * LEVEL_SIZE, li * LEVEL_SIZE + LEVEL_SIZE);
   const learned = unit.words.slice(0, (li + 1) * LEVEL_SIZE);
   const pool = learned.length >= 4 ? learned : unit.words;
@@ -9308,10 +9471,23 @@ function setupDialoguePlay(dlg) {
   };
 }
 
+/* ---------- Theory / tips screen ---------- */
+let theoryReturn = null;
+function openTheory(unit, onContinue, btnLabel) {
+  $("#theory-title").textContent = unit.emoji + " " + unit.title[lang];
+  $("#theory-tag").textContent = t("theory");
+  $("#theory-content").innerHTML = (unit.tips && unit.tips[lang]) || "";
+  const btn = $("#theory-continue");
+  btn.textContent = btnLabel || t("closeTheory");
+  theoryReturn = onContinue || renderHome;
+  btn.onclick = () => { const f = theoryReturn; theoryReturn = null; f(); };
+  showScreen("theory-screen");
+}
+
 /* ---------- screens ---------- */
 function showScreen(id) {
   if (id !== "dlg-screen") stopDialoguePlay();
-  ["home", "lesson-screen", "done-screen", "fail-screen", "dlg-screen"].forEach(s => {
+  ["home", "lesson-screen", "done-screen", "fail-screen", "dlg-screen", "theory-screen"].forEach(s => {
     const el = $("#" + s);
     if (s === "home") el.style.display = (id === "home") ? "block" : "none";
     else el.classList.toggle("active", s === id);
@@ -9322,6 +9498,7 @@ function showScreen(id) {
 /* ---------- events ---------- */
 $("#btn-quit").onclick = () => { if (confirm("Les afbreken?")) renderHome(); };
 $("#dlg-back").onclick = () => { stopDialoguePlay(); renderHome(); };
+$("#theory-back").onclick = () => { theoryReturn = null; renderHome(); };
 document.querySelectorAll(".lang-toggle button").forEach(b => {
   b.onclick = () => { lang = b.dataset.lang; state.lang = lang; saveState(); renderHome(); };
 });

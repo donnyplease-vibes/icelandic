@@ -88,6 +88,10 @@
   }
   .unit-head h2 { margin: 0; font-size: 17px; }
   .unit-head .sub { font-size: 12px; color: var(--muted); }
+  .tips-btn { flex: none; align-self: center; background: #eef5fc; color: var(--blue); border: 1px solid #d3e5f7;
+    border-radius: 999px; padding: 6px 11px; font-size: 12px; font-weight: 800; white-space: nowrap; }
+  .tips-btn:active { transform: translateY(1px); }
+  @media (prefers-color-scheme: dark) { }
 
   .lessons { display: flex; flex-direction: column; gap: 12px; }
   .lesson {
@@ -202,6 +206,27 @@
   /* ---------- Failed (no hearts) ---------- */
   .fail-screen { display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; min-height:100vh; padding:30px; gap:6px; }
   .fail-screen.active { display:flex; }
+
+  /* ---------- Theory / tips ---------- */
+  .theory-screen { display: none; flex-direction: column; min-height: 100vh; }
+  .theory-screen.active { display: flex; }
+  .theory-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--blue);
+    color: #fff; position: sticky; top: 0; z-index: 10; }
+  .theory-head .back { font-size: 24px; color: #fff; padding: 0 4px; line-height: 1; }
+  .theory-head h2 { margin: 0; font-size: 17px; flex: 1; }
+  .theory-body { flex: 1; padding: 20px 18px 24px; }
+  .theory-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 4px 18px 8px; }
+  .theory-tag { font-size: 12px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase;
+    color: var(--muted); margin: 14px 0 2px; }
+  .theory-card p { font-size: 15px; line-height: 1.55; margin: 12px 0; }
+  .theory-card b { color: var(--blue); }
+  .theory-card i { color: var(--ink); }
+  .theory-card table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+  .theory-card th, .theory-card td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; }
+  .theory-card th { background: rgba(2,82,156,.07); font-weight: 800; }
+  .theory-foot { padding: 12px 18px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    background: var(--card); }
 
   /* ---------- Level chips ---------- */
   .levels-row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -327,6 +352,23 @@
     <div class="dlg-body" id="dlg-body"></div>
   </div>
 
+  <!-- THEORY / TIPS -->
+  <div id="theory-screen" class="theory-screen">
+    <div class="theory-head">
+      <button class="back" id="theory-back">←</button>
+      <h2 id="theory-title"></h2>
+    </div>
+    <div class="theory-body">
+      <div class="theory-card">
+        <div class="theory-tag" id="theory-tag"></div>
+        <div id="theory-content"></div>
+      </div>
+    </div>
+    <div class="theory-foot">
+      <button class="btn" id="theory-continue"></button>
+    </div>
+  </div>
+
   <!-- FAIL -->
   <div id="fail-screen" class="fail-screen">
     <div class="big">💔</div>
@@ -373,6 +415,7 @@ const UI = {
     you: "Jij", staff: "Medewerker", playAll: "Alles afspelen", stop: "Stop",
     newWords: "Nieuwe woorden", newWordsSub: "Bekijk, luister en lees de uitspraak. Tik om te horen.",
     startPractice: "Begin met oefenen",
+    theory: "Uitleg", readTheory: "Uitleg", closeTheory: "Sluiten",
     sentences: "Zinnen in context", sentencesSub: "Vul het juiste woord in",
     qCloze: "Kies het ontbrekende woord",
     mistakes: "Herhaal je fouten", mistakesSub: "Oefen woorden die je fout had",
@@ -408,6 +451,7 @@ const UI = {
     you: "You", staff: "Staff", playAll: "Play all", stop: "Stop",
     newWords: "New words", newWordsSub: "Look, listen and read the pronunciation. Tap to hear.",
     startPractice: "Start practising",
+    theory: "Tips", readTheory: "Tips", closeTheory: "Close",
     sentences: "Sentences in context", sentencesSub: "Fill in the correct word",
     qCloze: "Choose the missing word",
     mistakes: "Practice your mistakes", mistakesSub: "Review words you got wrong",
@@ -568,6 +612,7 @@ if (window.ICELANDIC_DATA && Array.isArray(window.ICELANDIC_DATA.categories)) {
     id: c.id,
     emoji: CATEGORY_EMOJI[c.id] || "📘",
     title: c.title,
+    tips: (data.tips && data.tips[c.id]) || null,
     words: c.items.map(it => ({ is: it.is, nl: it.nl, en: it.en, hint: it.hint, notes: it.notes, example: it.example }))
   }));
   DIALOGUES = Array.isArray(data.dialogues) ? data.dialogues : [];
@@ -835,12 +880,14 @@ function renderHome() {
     div.innerHTML = `
       <div class="unit-head">
         <div class="num">${finishedTheme ? "⭐" : (i + 1)}</div>
-        <div>
+        <div style="flex:1;min-width:0">
           <h2>${unit.emoji} ${unit.title[lang]}</h2>
           <div class="sub">Level ${Math.min(doneLv + (finishedTheme ? 0 : 1), M)}/${M} · ${unit.words.length} ${t("words")}</div>
         </div>
+        ${unit.tips ? `<button class="tips-btn">📖 ${t("readTheory")}</button>` : ""}
       </div>
       <div class="levels-row"></div>`;
+    if (unit.tips) div.querySelector(".tips-btn").onclick = () => openTheory(unit, renderHome);
     const row = div.querySelector(".levels-row");
     for (let li = 0; li < M; li++) {
       const chip = document.createElement("button");
@@ -951,9 +998,23 @@ function startLesson(unit) {
   showScreen("lesson-screen");
 }
 
-/* One level of a theme: a fixed, ordered slice of the theme's words, with
-   already-learned words as multiple-choice distractors. */
+/* Show the theme's theory the first time you enter it, then start the level.
+   The theory stays reachable any time via the 📖 button on the home screen. */
 function startLevel(unit, li) {
+  const seen = (state.seenTips || {})[unit.id];
+  if (unit.tips && !seen) {
+    openTheory(unit, () => {
+      state.seenTips = state.seenTips || {};
+      state.seenTips[unit.id] = true;
+      saveState();
+      runLevel(unit, li);
+    }, t("startPractice"));
+    return;
+  }
+  runLevel(unit, li);
+}
+
+function runLevel(unit, li) {
   const words = unit.words.slice(li * LEVEL_SIZE, li * LEVEL_SIZE + LEVEL_SIZE);
   const learned = unit.words.slice(0, (li + 1) * LEVEL_SIZE);
   const pool = learned.length >= 4 ? learned : unit.words;
@@ -1564,10 +1625,23 @@ function setupDialoguePlay(dlg) {
   };
 }
 
+/* ---------- Theory / tips screen ---------- */
+let theoryReturn = null;
+function openTheory(unit, onContinue, btnLabel) {
+  $("#theory-title").textContent = unit.emoji + " " + unit.title[lang];
+  $("#theory-tag").textContent = t("theory");
+  $("#theory-content").innerHTML = (unit.tips && unit.tips[lang]) || "";
+  const btn = $("#theory-continue");
+  btn.textContent = btnLabel || t("closeTheory");
+  theoryReturn = onContinue || renderHome;
+  btn.onclick = () => { const f = theoryReturn; theoryReturn = null; f(); };
+  showScreen("theory-screen");
+}
+
 /* ---------- screens ---------- */
 function showScreen(id) {
   if (id !== "dlg-screen") stopDialoguePlay();
-  ["home", "lesson-screen", "done-screen", "fail-screen", "dlg-screen"].forEach(s => {
+  ["home", "lesson-screen", "done-screen", "fail-screen", "dlg-screen", "theory-screen"].forEach(s => {
     const el = $("#" + s);
     if (s === "home") el.style.display = (id === "home") ? "block" : "none";
     else el.classList.toggle("active", s === id);
@@ -1578,6 +1652,7 @@ function showScreen(id) {
 /* ---------- events ---------- */
 $("#btn-quit").onclick = () => { if (confirm("Les afbreken?")) renderHome(); };
 $("#dlg-back").onclick = () => { stopDialoguePlay(); renderHome(); };
+$("#theory-back").onclick = () => { theoryReturn = null; renderHome(); };
 document.querySelectorAll(".lang-toggle button").forEach(b => {
   b.onclick = () => { lang = b.dataset.lang; state.lang = lang; saveState(); renderHome(); };
 });
