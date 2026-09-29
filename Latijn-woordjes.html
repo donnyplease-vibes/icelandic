@@ -710,5 +710,97 @@ function finishPractice() {
   show("s-result", "Resultaat", () => ses.wk.id === "__all__" ? renderHome() : renderWeek(ses.wk.id));
 }
 
+/* =====================================================================
+   INGEBOUWDE STARTWEKEN
+   Elke week hieronder wordt één keer toegevoegd, herkenbaar aan zijn
+   "key". Verwijder je een week, dan komt hij niet terug. Je eigen
+   geplakte weken blijven altijd ongemoeid. Nieuwe week erbij? Zet er
+   gewoon een nieuw blok onder met een nieuwe key.
+   ===================================================================== */
+const SEED_WEEKS = [
+  {
+    key: "tekst1",
+    name: "Tekst 1",
+    list: `deus = god
+est = (hij/zij/het) is
+esse = zijn
+in = op
+Olympus = de Olympus
+habitat = (hij/zij) woont
+habitare = wonen
+rex, reges = koning, koningen
+deorum = van de goden
+et = en
+sunt = (zij) zijn
+frater, fratres = broer, broers
+Iovis = van Jupiter
+non = niet
+semper = altijd
+saepe = dikwijls
+in mari = in zee
+ibi = daar
+Tartarus = de Tartarus
+vivit = (hij/zij) leeft
+vivere = leven
+sub = onder(in)
+terra = aarde
+locus = plaats
+obscurus = donker
+nox, noctes = nacht
+umbra = schim, schaduw
+huc = hierheen
+veniunt = (zij) komen
+venire = komen
+hic = hier`
+  },
+  {
+    key: "tekst2",
+    name: "Tekst 2",
+    list: `dea = godin
+soror, sorores = zus
+uxor, uxores = vrouw, echtgenote
+Iovis = van Jupiter
+quoque = ook
+Iunonis = van Juno
+mater, matres = moeder
+Proserpinae = van Proserpina
+pater, patres = vader
+filia = dochter
+in = in, op
+insula = eiland
+lacus = een meer
+ubi = waar
+albi cygni = witte zwanen
+natant = (ze) zwemmen
+silva = bos
+multi = veel
+flos, flores = bloem
+florent = (zij) bloeien
+florere = bloeien (inf.)
+puella = meisje
+ludit = (zij/hij) speelt
+ludere = spelen (inf.)`
+  }
+];
+
+function applySeeds() {
+  db.seeded = db.seeded || [];
+  let changed = false;
+  SEED_WEEKS.forEach(s => {
+    if (db.seeded.indexOf(s.key) !== -1) return;   // al eens toegevoegd
+    const words = parseList(s.list).words;
+    if (words.length) {
+      db.weeks.push({
+        id: uid(), name: s.name, created: new Date().toISOString().slice(0, 10),
+        words: words, seed: s.key
+      });
+    }
+    db.seeded.push(s.key);
+    changed = true;
+  });
+  if (changed) save();
+}
+
+applySeeds();
 renderHome();
 </script>
