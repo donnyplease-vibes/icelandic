@@ -1,0 +1,714 @@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#1f4e5f" />
+<title>Latijn — woordjes oefenen</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>" />
+<style>
+  :root {
+    --bg: #f5f7f8; --card: #ffffff; --ink: #17202a; --muted: #64727f;
+    --line: #e2e8ec; --accent: #1f4e5f; --accent-dark: #163c4a;
+    --gold: #a97c2f; --ok: #2f7d4f; --ok-dark: #24623d; --bad: #c2402f;
+    --shadow: 0 1px 2px rgba(20,40,50,.06), 0 6px 18px rgba(20,40,50,.07);
+    --radius: 14px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #10151a; --card: #18202a; --ink: #e8eef4; --muted: #94a3b1;
+      --line: #27323e; --accent: #5fa3b8; --accent-dark: #3d7d92; --gold: #d0a04e;
+      --ok: #4fa873; --ok-dark: #2f7d4f; --bad: #e0705f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 22px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans);
+    display: flex; justify-content: center; line-height: 1.5; }
+  #app { width: 100%; max-width: 480px; min-height: 100vh; display: flex; flex-direction: column; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea { font-family: inherit; font-size: 16px; color: var(--ink); background: var(--card);
+    border: 2px solid var(--line); border-radius: 10px; padding: 12px; width: 100%; }
+  input:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .lat { font-family: var(--serif); }
+
+  /* ---- header ---- */
+  .top { background: var(--accent); color: #fff; padding: 16px 18px; display: flex; align-items: center; gap: 12px; }
+  .top .back { font-size: 22px; line-height: 1; padding: 0 4px; color: #fff; }
+  .top h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; flex: 1; }
+  .top .meta { font-size: 12px; opacity: .85; }
+
+  .body { flex: 1; padding: 18px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ---- buttons ---- */
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-dark); text-align: center; }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn.ok { background: var(--ok); box-shadow: 0 3px 0 var(--ok-dark); }
+  .btn.ghost { background: transparent; color: var(--accent); box-shadow: none; border: 2px solid var(--line); }
+  .btn.danger { background: transparent; color: var(--bad); box-shadow: none; border: 2px solid var(--line); }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .btn + .btn { margin-top: 10px; }
+
+  /* ---- cards ---- */
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 15px 16px; margin-bottom: 12px; }
+  .week { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; }
+  .week .n { flex: none; width: 42px; height: 42px; border-radius: 11px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .week .info { flex: 1; min-width: 0; }
+  .week .ttl { font-weight: 800; font-size: 15px; }
+  .week .sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .bar { height: 6px; background: var(--line); border-radius: 99px; overflow: hidden; margin-top: 7px; }
+  .bar > span { display: block; height: 100%; background: var(--gold); border-radius: 99px; }
+  .week .go { color: var(--muted); font-size: 20px; }
+
+  .empty { text-align: center; padding: 26px 10px; color: var(--muted); }
+  .empty .big { font-size: 42px; }
+  .empty h2 { color: var(--ink); font-size: 18px; margin: 10px 0 6px; }
+  .empty p { margin: 0 0 18px; font-size: 14px; }
+
+  h2.sec { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+    margin: 24px 0 10px; font-weight: 800; }
+
+  /* ---- word list ---- */
+  .wrow { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .wrow:last-child { border-bottom: none; }
+  .wrow .w1 { flex: 1; min-width: 0; }
+  .wrow .la { font-family: var(--serif); font-size: 16px; font-weight: 600; }
+  .wrow .fm { font-family: var(--serif); font-size: 13px; color: var(--gold); }
+  .wrow .nl { font-size: 13.5px; color: var(--muted); margin-top: 2px; }
+  .wrow .del { color: var(--muted); font-size: 16px; padding: 2px 6px; }
+
+  /* ---- import ---- */
+  textarea { min-height: 190px; resize: vertical; line-height: 1.5; font-size: 14px; }
+  .hint { font-size: 12.5px; color: var(--muted); margin: 8px 0 14px; }
+  .hint code { font-family: ui-monospace, Menlo, Consolas, monospace; background: var(--line);
+    padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+  .preview { max-height: 210px; overflow-y: auto; }
+  .pill { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    background: var(--line); color: var(--muted); }
+  .pill.good { background: rgba(47,125,79,.14); color: var(--ok); }
+  .pill.warn { background: rgba(194,64,47,.13); color: var(--bad); }
+  .row2 { display: flex; gap: 10px; }
+  .row2 > * { flex: 1; }
+
+  /* ---- practice ---- */
+  .qprog { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .qprog > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
+  .qlabel { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    font-weight: 800; margin-bottom: 10px; }
+  .qword { font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.2; margin-bottom: 4px; }
+  .qsub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
+  .qask { font-size: 22px; font-weight: 700; margin-bottom: 18px; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice { text-align: left; background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px;
+    border-radius: 12px; padding: 13px 15px; font-size: 15.5px; font-weight: 600; }
+  .choice.sel { border-color: var(--accent); }
+  .choice.good { border-color: var(--ok); background: rgba(47,125,79,.1); color: var(--ok); }
+  .choice.bad { border-color: var(--bad); background: rgba(194,64,47,.09); color: var(--bad); }
+  .choice.off { opacity: .5; pointer-events: none; }
+
+  .reveal { background: var(--card); border: 2px dashed var(--line); border-radius: 12px; padding: 16px;
+    text-align: center; margin-bottom: 16px; }
+  .reveal .big { font-family: var(--serif); font-size: 22px; font-weight: 600; color: var(--gold); }
+  .reveal .small { font-size: 14px; color: var(--muted); margin-top: 4px; }
+
+  .fb { border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; }
+  .fb.good { background: rgba(47,125,79,.12); color: var(--ok); font-weight: 700; }
+  .fb.bad { background: rgba(194,64,47,.1); color: var(--bad); font-weight: 700; }
+  .fb .ans { display: block; color: var(--ink); font-weight: 600; margin-top: 4px; font-family: var(--serif); font-size: 16px; }
+
+  .foot { padding: 14px 18px calc(16px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
+    background: var(--card); }
+
+  .result { text-align: center; padding: 30px 10px; }
+  .result .big { font-size: 52px; }
+  .result h2 { margin: 8px 0 4px; font-size: 22px; }
+  .result p { color: var(--muted); margin: 0 0 20px; }
+  .score { display: flex; gap: 10px; margin-bottom: 20px; }
+  .score > div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .score .v { font-size: 22px; font-weight: 800; }
+  .score .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+</style>
+
+<div id="app">
+  <div class="top">
+    <button class="back" id="back" style="display:none">←</button>
+    <h1 id="title">Latijn — woordjes</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="body">
+    <div id="s-home" class="screen active"></div>
+    <div id="s-week" class="screen"></div>
+    <div id="s-import" class="screen"></div>
+    <div id="s-practice" class="screen"></div>
+    <div id="s-result" class="screen"></div>
+  </div>
+  <div class="foot" id="foot" style="display:none"></div>
+</div>
+
+<script>
+/* =====================================================================
+   Latijn — woordjes oefenen
+   Eén bestand, geen internet nodig. Woordenlijsten en voortgang worden
+   in de browser van dit apparaat bewaard (localStorage).
+   ===================================================================== */
+
+const KEY = "latijn_woordjes_v1";
+const $ = s => document.querySelector(s);
+
+let db = load();
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY));
+    if (d && Array.isArray(d.weeks)) return d;
+  } catch (e) {}
+  return { weeks: [], stats: {} };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+function uid() { return "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+/* ---------- parsing a pasted list ----------
+   Accepts one word per line, e.g.
+     amare, amo, amavi, amatum = beminnen, liefhebben
+     servus, servi, m = slaaf
+     pater - vader
+     murus<TAB>muur
+   The part before the first separator is the Latin side; its first comma
+   chunk is the headword, the rest are the forms (stamtijden / genitief). */
+const SEPARATORS = ["=", "\t", ";", "|", " – ", " — ", " - ", ":"];
+function splitLine(line) {
+  for (const sep of SEPARATORS) {
+    const i = line.indexOf(sep);
+    if (i > 0) return [line.slice(0, i), line.slice(i + sep.length)];
+  }
+  return null;
+}
+function parseList(text) {
+  const words = [], skipped = [];
+  text.split(/\r?\n/).forEach(raw => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) return;
+    const parts = splitLine(line);
+    if (!parts) { skipped.push(line); return; }
+    const left = parts[0].trim(), nl = parts[1].trim();
+    if (!left || !nl) { skipped.push(line); return; }
+    const chunks = left.split(",").map(s => s.trim()).filter(Boolean);
+    const la = chunks[0];
+    const form = chunks.slice(1).join(", ");
+    if (!la) { skipped.push(line); return; }
+    words.push({ la, form, nl });
+  });
+  return { words, skipped };
+}
+
+/* ---------- answer checking ---------- */
+function norm(s) {
+  return String(s || "").toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z\s]/g, " ")
+    .replace(/\s+/g, " ").trim();
+}
+const FILLER = /^(de|het|een|te|to)\s+/;
+function meanings(nl) {
+  return String(nl).split(/[,;/]| of /).map(s => norm(s).replace(FILLER, "")).filter(Boolean);
+}
+function matchesMeaning(given, nl) {
+  const g = norm(given).replace(FILLER, "");
+  if (!g) return false;
+  return meanings(nl).some(m => m === g);
+}
+function matchesLatin(given, la) { return norm(given) === norm(la); }
+
+/* ---------- stats ---------- */
+function statKey(weekId, la) { return weekId + "::" + la; }
+function scoreOf(weekId, la) { return (db.stats[statKey(weekId, la)] || 0); }
+function bump(weekId, la, ok) {
+  const k = statKey(weekId, la);
+  const cur = db.stats[k] || 0;
+  db.stats[k] = ok ? Math.min(3, cur + 1) : 0;
+  save();
+}
+function mastery(week) {
+  if (!week.words.length) return 0;
+  const known = week.words.filter(w => scoreOf(week.id, w.la) >= 2).length;
+  return Math.round(known / week.words.length * 100);
+}
+
+/* ---------- navigation ---------- */
+let backTo = null;
+function show(id, title, back) {
+  ["s-home", "s-week", "s-import", "s-practice", "s-result"]
+    .forEach(s => $("#" + s).classList.toggle("active", s === id));
+  $("#title").textContent = title;
+  backTo = back || null;
+  $("#back").style.display = back ? "" : "none";
+  $("#foot").style.display = "none";
+  $("#foot").innerHTML = "";
+  window.scrollTo(0, 0);
+}
+$("#back").onclick = () => { if (backTo) backTo(); };
+
+function totalWords() { return db.weeks.reduce((a, w) => a + w.words.length, 0); }
+
+/* =====================================================================
+   HOME
+   ===================================================================== */
+function renderHome() {
+  const el = $("#s-home");
+  $("#meta").textContent = db.weeks.length ? totalWords() + " woorden" : "";
+  el.innerHTML = "";
+
+  if (!db.weeks.length) {
+    el.innerHTML = `
+      <div class="empty">
+        <div class="big">📜</div>
+        <h2>Nog geen woordenlijst</h2>
+        <p>Plak je eerste lijst van school en begin met oefenen.</p>
+      </div>`;
+    const b = document.createElement("button");
+    b.className = "btn"; b.textContent = "+ Woordenlijst plakken";
+    b.onclick = () => renderImport(null);
+    el.appendChild(b);
+    return;
+  }
+
+  const h = document.createElement("h2");
+  h.className = "sec"; h.textContent = "Weken";
+  el.appendChild(h);
+
+  db.weeks.forEach((wk, i) => {
+    const card = document.createElement("div");
+    card.className = "card"; card.style.padding = "0";
+    const btn = document.createElement("button");
+    btn.className = "week"; btn.style.padding = "15px 16px";
+    const m = mastery(wk);
+    btn.innerHTML = `
+      <div class="n">${i + 1}</div>
+      <div class="info">
+        <div class="ttl">${esc(wk.name)}</div>
+        <div class="sub">${wk.words.length} woorden · ${m}% gekend</div>
+        <div class="bar"><span style="width:${m}%"></span></div>
+      </div>
+      <div class="go">›</div>`;
+    btn.onclick = () => renderWeek(wk.id);
+    card.appendChild(btn);
+    el.appendChild(card);
+  });
+
+  const add = document.createElement("button");
+  add.className = "btn"; add.textContent = "+ Nieuwe week toevoegen";
+  add.onclick = () => renderImport(null);
+  el.appendChild(add);
+
+  if (totalWords() >= 8) {
+    const all = document.createElement("button");
+    all.className = "btn ghost"; all.textContent = "🔀 Alle weken door elkaar";
+    all.onclick = () => chooseMode({ id: "__all__", name: "Alle weken", words: db.weeks.flatMap(w => w.words.map(x => Object.assign({ _wk: w.id }, x))) });
+    el.appendChild(all);
+  }
+
+  const bk = document.createElement("button");
+  bk.className = "btn ghost"; bk.style.marginTop = "18px"; bk.textContent = "💾 Back-up / overzetten";
+  bk.onclick = renderBackup;
+  el.appendChild(bk);
+
+  show("s-home", "Latijn — woordjes", null);
+}
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+/* =====================================================================
+   WEEK
+   ===================================================================== */
+function weekById(id) { return db.weeks.find(w => w.id === id); }
+
+function renderWeek(id) {
+  const wk = weekById(id);
+  if (!wk) return renderHome();
+  const el = $("#s-week");
+  const m = mastery(wk);
+  const withForms = wk.words.filter(w => w.form).length;
+
+  el.innerHTML = `
+    <div class="card">
+      <div style="font-size:13px;color:var(--muted)">${wk.words.length} woorden · ${m}% gekend</div>
+      <div class="bar" style="margin-top:9px"><span style="width:${m}%"></span></div>
+    </div>
+    <h2 class="sec">Oefenen</h2>`;
+
+  const modes = [
+    ["mc", "Latijn → Nederlands", "meerkeuze", true],
+    ["type", "Nederlands → Latijn", "zelf typen", true],
+    ["forms", "Stamtijden & vormen", withForms + " woorden met vormen", withForms > 0],
+    ["flash", "Overhoorkaartjes", "zelf nakijken", true]
+  ];
+  modes.forEach(([mode, ttl, sub, enabled]) => {
+    const b = document.createElement("button");
+    b.className = "btn" + (mode === "mc" ? "" : " ghost");
+    b.style.textAlign = "left";
+    b.innerHTML = `${esc(ttl)}<div style="font-weight:600;font-size:12px;opacity:.75">${esc(sub)}</div>`;
+    if (!enabled) b.setAttribute("disabled", "");
+    b.onclick = () => startPractice(wk, mode);
+    el.appendChild(b);
+  });
+
+  const h2 = document.createElement("h2");
+  h2.className = "sec"; h2.textContent = "Woorden";
+  el.appendChild(h2);
+
+  const list = document.createElement("div");
+  list.className = "card";
+  wk.words.forEach((w, idx) => {
+    const r = document.createElement("div");
+    r.className = "wrow";
+    r.innerHTML = `
+      <div class="w1">
+        <div class="la">${esc(w.la)}${w.form ? ` <span class="fm">${esc(w.form)}</span>` : ""}</div>
+        <div class="nl">${esc(w.nl)}</div>
+      </div>
+      <button class="del" title="verwijderen">✕</button>`;
+    r.querySelector(".del").onclick = () => {
+      if (confirm("“" + w.la + "” verwijderen?")) { wk.words.splice(idx, 1); save(); renderWeek(id); }
+    };
+    list.appendChild(r);
+  });
+  el.appendChild(list);
+
+  const addW = document.createElement("button");
+  addW.className = "btn ghost"; addW.textContent = "+ Woorden toevoegen aan deze week";
+  addW.onclick = () => renderImport(wk.id);
+  el.appendChild(addW);
+
+  const share = document.createElement("button");
+  share.className = "btn ghost"; share.textContent = "📋 Lijst kopiëren (om te delen)";
+  share.onclick = () => {
+    const txt = wk.words.map(w => (w.form ? w.la + ", " + w.form : w.la) + " = " + w.nl).join("\n");
+    copy(txt, share, "Gekopieerd ✓", "📋 Lijst kopiëren (om te delen)");
+  };
+  el.appendChild(share);
+
+  const del = document.createElement("button");
+  del.className = "btn danger"; del.textContent = "Week verwijderen";
+  del.onclick = () => {
+    if (confirm("“" + wk.name + "” helemaal verwijderen?")) {
+      db.weeks = db.weeks.filter(x => x.id !== id); save(); renderHome();
+    }
+  };
+  el.appendChild(del);
+
+  show("s-week", wk.name, renderHome);
+}
+
+function copy(text, btn, done, back) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = done;
+    setTimeout(() => { btn.textContent = back; }, 1600);
+  }).catch(() => { alert(text); });
+}
+
+/* =====================================================================
+   IMPORT (paste a list)
+   ===================================================================== */
+const SAMPLE = `amare, amo, amavi, amatum = beminnen, liefhebben
+servus, servi, m = slaaf
+pater, patris, m = vader
+videre, video, vidi, visum = zien
+urbs, urbis, v = stad
+magnus = groot`;
+
+function renderImport(intoWeekId) {
+  const el = $("#s-import");
+  const into = intoWeekId ? weekById(intoWeekId) : null;
+  const defName = "Week " + (db.weeks.length + 1);
+
+  el.innerHTML = `
+    ${into ? "" : `<label style="font-size:13px;font-weight:700">Naam van de week</label>
+      <input id="wname" value="${esc(defName)}" style="margin:6px 0 16px" />`}
+    <label style="font-size:13px;font-weight:700">Plak hier je woordenlijst</label>
+    <textarea id="paste" placeholder="amare, amo, amavi, amatum = beminnen&#10;servus, servi, m = slaaf"></textarea>
+    <div class="hint">Eén woord per regel. Scheid Latijn en Nederlands met <code>=</code>,
+      <code>-</code>, <code>;</code> of een tab. Zet stamtijden of genitief + geslacht achter een komma:
+      <code>servus, servi, m = slaaf</code>.</div>
+    <button class="btn ghost" id="sample">Voorbeeldlijst invullen</button>
+    <h2 class="sec">Controle</h2>
+    <div class="card"><div id="prev" class="preview"><span class="pill">nog niets geplakt</span></div></div>`;
+
+  const ta = el.querySelector("#paste");
+  const prev = el.querySelector("#prev");
+  el.querySelector("#sample").onclick = () => { ta.value = SAMPLE; update(); };
+
+  // Show the screen first — show() clears the footer, so the save button
+  // has to be built after it.
+  show("s-import", into ? "Woorden toevoegen" : "Nieuwe week",
+    into ? () => renderWeek(into.id) : renderHome);
+
+  $("#foot").style.display = "";
+  const saveBtn = document.createElement("button");
+  saveBtn.className = "btn ok"; saveBtn.setAttribute("disabled", "");
+  saveBtn.textContent = into ? "Toevoegen aan " + into.name : "Week opslaan";
+  saveBtn.onclick = () => {
+    const { words } = parseList(ta.value);
+    if (!words.length) return;
+    if (into) {
+      into.words = into.words.concat(words);
+      save(); renderWeek(into.id);
+    } else {
+      const nameEl = el.querySelector("#wname");
+      const name = (nameEl && nameEl.value.trim()) || defName;
+      const wk = { id: uid(), name, created: new Date().toISOString().slice(0, 10), words };
+      db.weeks.push(wk); save(); renderWeek(wk.id);
+    }
+  };
+  $("#foot").appendChild(saveBtn);
+
+  function update() {
+    const { words, skipped } = parseList(ta.value);
+    if (!words.length && !skipped.length) {
+      prev.innerHTML = `<span class="pill">nog niets geplakt</span>`;
+      saveBtn.setAttribute("disabled", "");
+      return;
+    }
+    saveBtn.toggleAttribute("disabled", words.length === 0);
+    let html = `<div style="margin-bottom:10px">
+      <span class="pill good">${words.length} woorden herkend</span>
+      ${skipped.length ? ` <span class="pill warn">${skipped.length} regels overgeslagen</span>` : ""}
+    </div>`;
+    html += words.slice(0, 40).map(w => `
+      <div class="wrow"><div class="w1">
+        <div class="la">${esc(w.la)}${w.form ? ` <span class="fm">${esc(w.form)}</span>` : ""}</div>
+        <div class="nl">${esc(w.nl)}</div>
+      </div></div>`).join("");
+    if (words.length > 40) html += `<div class="hint" style="margin:8px 0 0">… en nog ${words.length - 40}</div>`;
+    if (skipped.length) {
+      html += `<div class="hint" style="margin-top:10px">Overgeslagen (geen scheidingsteken gevonden):<br>` +
+        skipped.slice(0, 5).map(s => "<code>" + esc(s) + "</code>").join("<br>") + `</div>`;
+    }
+    prev.innerHTML = html;
+  }
+  ta.addEventListener("input", update);
+  update();
+}
+
+/* =====================================================================
+   BACK-UP
+   ===================================================================== */
+function renderBackup() {
+  const el = $("#s-import");
+  el.innerHTML = `
+    <div class="hint" style="margin-top:0">Je woorden en voortgang staan alleen in de browser van dit
+      apparaat. Kopieer de tekst hieronder om een back-up te maken of alles naar een ander toestel over
+      te zetten — daar plak je hem bij “Herstellen”.</div>
+    <label style="font-size:13px;font-weight:700">Back-up</label>
+    <textarea id="bk" readonly style="min-height:120px"></textarea>
+    <button class="btn ghost" id="cp" style="margin-top:10px">📋 Back-up kopiëren</button>
+    <h2 class="sec">Herstellen</h2>
+    <textarea id="rs" placeholder="Plak hier een eerdere back-up" style="min-height:110px"></textarea>
+    <button class="btn danger" id="do" style="margin-top:10px">Back-up terugzetten (vervangt alles)</button>`;
+  const bk = el.querySelector("#bk");
+  bk.value = JSON.stringify(db);
+  el.querySelector("#cp").onclick = e => copy(bk.value, e.target, "Gekopieerd ✓", "📋 Back-up kopiëren");
+  el.querySelector("#do").onclick = () => {
+    try {
+      const d = JSON.parse(el.querySelector("#rs").value);
+      if (!d || !Array.isArray(d.weeks)) throw new Error("bad");
+      if (!confirm("Alles vervangen door deze back-up?")) return;
+      db = { weeks: d.weeks, stats: d.stats || {} };
+      save(); renderHome();
+    } catch (e) { alert("Dat lijkt geen geldige back-up."); }
+  };
+  show("s-import", "Back-up", renderHome);
+}
+
+/* =====================================================================
+   PRACTICE
+   ===================================================================== */
+let ses = null;
+
+function chooseMode(wk) { startPractice(wk, "mc"); }
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+function startPractice(wk, mode) {
+  let pool = wk.words.slice();
+  if (mode === "forms") pool = pool.filter(w => w.form);
+  if (!pool.length) return;
+  // Least-known words first, then a light shuffle.
+  pool = shuffle(pool).sort((a, b) => scoreOf(wk.id, a.la) - scoreOf(wk.id, b.la));
+  const queue = pool.slice(0, 20);
+  ses = { wk, mode, queue, done: 0, total: queue.length, right: 0, wrong: 0, current: null, answered: false };
+  const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Overhoorkaartjes" };
+  show("s-practice", titles[mode] || "Oefenen",
+    () => wk.id === "__all__" ? renderHome() : renderWeek(wk.id));
+  nextQuestion();
+}
+
+function nextQuestion() {
+  if (!ses.queue.length) return finishPractice();
+  ses.current = ses.queue.shift();
+  ses.answered = false;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const el = $("#s-practice");
+  const w = ses.current, mode = ses.mode, wk = ses.wk;
+  const pct = ses.total ? Math.round(ses.done / (ses.done + ses.queue.length + 1) * 100) : 0;
+  el.innerHTML = `<div class="qprog"><span style="width:${pct}%"></span></div>`;
+
+  $("#foot").style.display = "";
+  $("#foot").innerHTML = "";
+
+  if (mode === "mc") {
+    el.innerHTML += `<div class="qlabel">Wat betekent dit?</div>
+      <div class="qword">${esc(w.la)}</div>
+      ${w.form ? `<div class="qsub lat">${esc(w.form)}</div>` : `<div style="height:8px"></div>`}`;
+    const others = shuffle(wk.words.filter(x => x.la !== w.la)).slice(0, 3);
+    const opts = shuffle([w, ...others]);
+    const box = document.createElement("div");
+    box.className = "choices";
+    let picked = null;
+    opts.forEach(o => {
+      const b = document.createElement("button");
+      b.className = "choice"; b.textContent = o.nl;
+      b.onclick = () => {
+        if (ses.answered) return;
+        box.querySelectorAll(".choice").forEach(c => c.classList.remove("sel"));
+        b.classList.add("sel"); picked = o; check.removeAttribute("disabled");
+      };
+      box.appendChild(b);
+    });
+    el.appendChild(box);
+    const check = mkBtn("Nakijken", true);
+    check.onclick = () => {
+      if (ses.answered) return;
+      const ok = picked && picked.la === w.la;
+      box.querySelectorAll(".choice").forEach((c, i) => {
+        c.classList.add("off");
+        if (opts[i].la === w.la) c.classList.add("good");
+        else if (picked && opts[i].la === picked.la) c.classList.add("bad");
+      });
+      grade(ok, w.nl);
+    };
+
+  } else if (mode === "type") {
+    el.innerHTML += `<div class="qlabel">Hoe zeg je dit in het Latijn?</div>
+      <div class="qask">${esc(w.nl)}</div>`;
+    const inp = document.createElement("input");
+    inp.placeholder = "typ het Latijnse woord"; inp.autocapitalize = "none";
+    inp.autocomplete = "off"; inp.spellcheck = false;
+    el.appendChild(inp);
+    setTimeout(() => inp.focus(), 60);
+    const check = mkBtn("Nakijken");
+    const submit = () => {
+      if (ses.answered) return;
+      grade(matchesLatin(inp.value, w.la), w.form ? w.la + ", " + w.form : w.la);
+      inp.blur();
+    };
+    inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ses.answered ? nextQuestion() : submit(); } });
+    check.onclick = submit;
+
+  } else if (mode === "forms") {
+    el.innerHTML += `<div class="qlabel">Ken je de vormen?</div>
+      <div class="qword">${esc(w.la)}</div>
+      <div class="qsub">${esc(w.nl)}</div>
+      <div class="reveal" id="rv"><span class="pill">tik op “Toon vormen”</span></div>`;
+    const check = mkBtn("Toon vormen");
+    check.onclick = () => {
+      $("#rv").innerHTML = `<div class="big">${esc(w.la)}, ${esc(w.form)}</div>
+        <div class="small">${esc(w.nl)}</div>`;
+      selfAssess();
+    };
+
+  } else { // flash
+    el.innerHTML += `<div class="qlabel">Overhoorkaartje</div>
+      <div class="qword">${esc(w.la)}</div>
+      ${w.form ? `<div class="qsub lat">${esc(w.form)}</div>` : `<div style="height:8px"></div>`}
+      <div class="reveal" id="rv"><span class="pill">tik op “Draai om”</span></div>`;
+    const check = mkBtn("Draai om");
+    check.onclick = () => {
+      $("#rv").innerHTML = `<div class="big">${esc(w.nl)}</div>`;
+      selfAssess();
+    };
+  }
+}
+
+function mkBtn(label, disabled) {
+  const b = document.createElement("button");
+  b.className = "btn"; b.textContent = label;
+  if (disabled) b.setAttribute("disabled", "");
+  $("#foot").appendChild(b);
+  return b;
+}
+
+/* Self-check modes: the learner decides. */
+function selfAssess() {
+  ses.answered = true;
+  $("#foot").innerHTML = "";
+  const row = document.createElement("div");
+  row.className = "row2";
+  const no = document.createElement("button");
+  no.className = "btn ghost"; no.textContent = "Nog niet";
+  no.onclick = () => { record(false); nextQuestion(); };
+  const yes = document.createElement("button");
+  yes.className = "btn ok"; yes.textContent = "Wist ik";
+  yes.onclick = () => { record(true); nextQuestion(); };
+  row.appendChild(no); row.appendChild(yes);
+  $("#foot").appendChild(row);
+}
+
+function record(ok) {
+  const wkId = ses.current._wk || ses.wk.id;
+  bump(wkId, ses.current.la, ok);
+  if (ok) { ses.right++; ses.done++; }
+  else { ses.wrong++; ses.queue.push(ses.current); } // wrong words come back
+}
+
+function grade(ok, answerText) {
+  ses.answered = true;
+  record(ok);
+  const el = $("#s-practice");
+  const fb = document.createElement("div");
+  fb.className = "fb " + (ok ? "good" : "bad");
+  fb.innerHTML = ok ? "Goed!" : `Niet goed<span class="ans">${esc(answerText)}</span>`;
+  el.appendChild(fb);
+  $("#foot").innerHTML = "";
+  const cont = document.createElement("button");
+  cont.className = "btn ok"; cont.textContent = "Volgende";
+  cont.onclick = nextQuestion;
+  $("#foot").appendChild(cont);
+  cont.focus();
+}
+
+function finishPractice() {
+  const el = $("#s-result");
+  const total = ses.right + ses.wrong;
+  const pct = total ? Math.round(ses.right / total * 100) : 0;
+  el.innerHTML = `
+    <div class="result">
+      <div class="big">${pct >= 90 ? "🏛️" : pct >= 60 ? "📜" : "✍️"}</div>
+      <h2>Klaar!</h2>
+      <p>${esc(ses.wk.name)}</p>
+      <div class="score">
+        <div><div class="v" style="color:var(--ok)">${ses.right}</div><div class="l">goed</div></div>
+        <div><div class="v" style="color:var(--bad)">${ses.wrong}</div><div class="l">fout</div></div>
+        <div><div class="v">${pct}%</div><div class="l">score</div></div>
+      </div>
+    </div>`;
+  const again = document.createElement("button");
+  again.className = "btn"; again.textContent = "Nog een ronde";
+  again.onclick = () => startPractice(ses.wk, ses.mode);
+  el.appendChild(again);
+  const back = document.createElement("button");
+  back.className = "btn ghost"; back.textContent = "Terug";
+  back.onclick = () => ses.wk.id === "__all__" ? renderHome() : renderWeek(ses.wk.id);
+  el.appendChild(back);
+  show("s-result", "Resultaat", () => ses.wk.id === "__all__" ? renderHome() : renderWeek(ses.wk.id));
+}
+
+renderHome();
+</script>
