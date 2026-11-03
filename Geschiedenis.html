@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="nl">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<meta name="theme-color" content="#7a4a1e" />
+<title>Geschiedenis — Jagers, boeren en farao's</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏺</text></svg>" />
+<style>
+  :root {
+    --bg: #f7f4ef; --card: #ffffff; --ink: #1f1a14; --muted: #6f655a;
+    --line: #e7e0d5; --accent: #7a4a1e; --accent-dark: #5c3714;
+    --gold: #b8862f; --ok: #2f7d4f; --ok-dark: #24623d; --bad: #c2402f;
+    --shadow: 0 1px 2px rgba(60,40,20,.06), 0 6px 18px rgba(60,40,20,.08);
+    --radius: 14px;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #15120e; --card: #201b15; --ink: #f1ebe2; --muted: #a89c8d;
+      --line: #342c22; --accent: #d39a5c; --accent-dark: #a8743d; --gold: #e0b25e;
+      --ok: #4fa873; --ok-dark: #2f7d4f; --bad: #e0705f;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 22px rgba(0,0,0,.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; min-height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans);
+    display: flex; justify-content: center; line-height: 1.5; }
+  #app { width: 100%; max-width: 520px; min-height: 100vh; display: flex; flex-direction: column; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; font-size: inherit; }
+
+  .top { background: var(--accent); color: #fff; padding: 16px 18px; display: flex; align-items: center; gap: 12px;
+    position: sticky; top: 0; z-index: 5; }
+  @media (prefers-color-scheme: dark) { .top { color: #1b130b; } .top .back { color: #1b130b !important; } }
+  .top .back { font-size: 22px; line-height: 1; padding: 0 4px; color: #fff; }
+  .top h1 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -.01em; flex: 1; }
+  .top .meta { font-size: 12px; opacity: .85; }
+
+  .body { flex: 1; padding: 18px 16px 28px; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .btn { display: block; width: 100%; padding: 14px; border-radius: 12px; font-weight: 800; font-size: 15px;
+    background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-dark); text-align: center; }
+  @media (prefers-color-scheme: dark) { .btn { color: #1b130b; } }
+  .btn:active { transform: translateY(2px); box-shadow: none; }
+  .btn.ok { background: var(--ok); box-shadow: 0 3px 0 var(--ok-dark); color: #fff; }
+  .btn.ghost { background: transparent; color: var(--accent); box-shadow: none; border: 2px solid var(--line); }
+  .btn[disabled] { opacity: .45; pointer-events: none; }
+  .btn + .btn { margin-top: 10px; }
+
+  .hero { margin: 4px 0 18px; }
+  .hero h2 { font-family: var(--serif); font-size: 24px; margin: 0 0 4px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  h3.sec { font-size: 11.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted);
+    margin: 22px 0 10px; font-weight: 800; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 14px 15px; margin-bottom: 10px; }
+  .par { display: flex; align-items: center; gap: 13px; width: 100%; text-align: left; }
+  .par .n { flex: none; width: 44px; height: 44px; border-radius: 11px; background: var(--accent); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; }
+  @media (prefers-color-scheme: dark) { .par .n { color: #1b130b; } }
+  .par .info { flex: 1; min-width: 0; }
+  .par .ttl { font-weight: 800; font-size: 15px; }
+  .par .sub { font-size: 12.5px; color: var(--muted); margin-top: 1px; }
+  .par .go { color: var(--muted); font-size: 20px; }
+  .badges { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px;
+    background: var(--line); color: var(--muted); }
+  .pill.good { background: rgba(47,125,79,.14); color: var(--ok); }
+
+  .modes { display: flex; gap: 10px; margin-bottom: 6px; }
+  .mode { flex: 1; text-align: center; padding: 16px 10px; }
+  .mode .ic { font-size: 30px; }
+  .mode .ttl { font-weight: 800; margin-top: 4px; }
+  .mode .sub { font-size: 12.5px; color: var(--muted); }
+
+  /* ---------- timeline ---------- */
+  .intro { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
+  .tip { font-size: 13px; background: rgba(184,134,47,.12); border-radius: 10px; padding: 10px 12px; margin: 0 0 14px; }
+  .end { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+    padding-left: 34px; margin: 4px 0; }
+  .tl { position: relative; padding-left: 34px; }
+  .tl::before { content: ""; position: absolute; left: 13px; top: 6px; bottom: 6px; width: 4px; border-radius: 4px;
+    background: linear-gradient(var(--gold), var(--accent)); opacity: .55; }
+  .ev { position: relative; display: flex; align-items: stretch; background: var(--card); border: 2px solid var(--line);
+    border-radius: 12px; margin-bottom: 9px; box-shadow: var(--shadow); user-select: none; -webkit-user-select: none;
+    touch-action: none; cursor: grab; transition: border-color .2s, background .2s; }
+  .ev::before { content: ""; position: absolute; left: -27px; top: 50%; width: 14px; height: 14px; margin-top: -7px;
+    border-radius: 50%; background: var(--card); border: 3px solid var(--gold); }
+  .ev .grip { flex: none; width: 40px; display: grid; place-items: center; color: var(--muted); font-size: 18px; }
+  .ev .txt { flex: 1; padding: 11px 12px 11px 0; font-size: 14.5px; font-weight: 600; line-height: 1.35; }
+  .ev .yr { display: none; font-family: var(--serif); color: var(--gold); font-weight: 700; font-size: 15px; margin-bottom: 2px; }
+  .ev.dragging { z-index: 10; cursor: grabbing; box-shadow: 0 12px 30px rgba(0,0,0,.25); border-color: var(--accent);
+    transition: none; }
+  .ev.right { border-color: var(--ok); }
+  .ev.right::before { border-color: var(--ok); background: var(--ok); }
+  .ev.wrong { border-color: var(--line); }
+  .tl.done .ev { cursor: default; touch-action: auto; border-color: var(--ok); }
+  .tl.done .ev::before { border-color: var(--ok); background: var(--ok); }
+  .tl.done .ev .grip { display: none; }
+  .tl.done .ev .txt { padding-left: 14px; }
+  .tl.done .ev .yr { display: block; animation: pop .45s ease both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+  .status { text-align: center; font-weight: 700; margin: 12px 0; min-height: 24px; }
+  .status.good { color: var(--ok); }
+  .status.mid { color: var(--gold); }
+
+  /* ---------- quiz ---------- */
+  .qprog { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
+  .qprog > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
+  .qlabel { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    font-weight: 800; margin-bottom: 8px; }
+  .qask { font-size: 19px; font-weight: 700; margin-bottom: 16px; line-height: 1.35; }
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+  .choice { text-align: left; background: var(--card); border: 2px solid var(--line); border-bottom-width: 4px;
+    border-radius: 12px; padding: 12px 14px; font-size: 15px; font-weight: 600; line-height: 1.35; }
+  .choice.good { border-color: var(--ok); background: rgba(47,125,79,.1); color: var(--ok); }
+  .choice.bad { border-color: var(--bad); background: rgba(194,64,47,.09); color: var(--bad); }
+  .choice.off { opacity: .55; pointer-events: none; }
+  .choice.good.off, .choice.bad.off { opacity: 1; }
+  .fb { border-radius: 12px; padding: 12px 14px; margin: 14px 0 12px; font-size: 14px; }
+  .fb.good { background: rgba(47,125,79,.12); }
+  .fb.bad { background: rgba(194,64,47,.1); }
+  .fb b { display: block; margin-bottom: 3px; }
+  .fb.good b { color: var(--ok); }
+  .fb.bad b { color: var(--bad); }
+  .fb .src { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .result { text-align: center; padding: 26px 6px; }
+  .result .big { font-size: 52px; }
+  .result h2 { margin: 8px 0 4px; font-size: 22px; }
+  .result p { color: var(--muted); margin: 0 0 20px; }
+  .score { display: flex; gap: 10px; margin-bottom: 20px; }
+  .score > div { flex: 1; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+  .score .v { font-size: 22px; font-weight: 800; }
+  .score .l { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .review { text-align: left; }
+  .review .card { font-size: 14px; }
+  .review .card b { display: block; margin-bottom: 4px; }
+  .review .card .a { color: var(--ok); font-weight: 700; }
+</style>
+
+<div id="app">
+  <div class="top">
+    <button class="back" id="back" style="display:none" aria-label="Terug">←</button>
+    <h1 id="title">Jagers, boeren en farao's</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="body">
+    <div id="s-home" class="screen active"></div>
+    <div id="s-pick" class="screen"></div>
+    <div id="s-tl" class="screen"></div>
+    <div id="s-quiz" class="screen"></div>
+    <div id="s-result" class="screen"></div>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   Geschiedenis — Hoofdstuk 2: Jagers, boeren en farao's (§2.1–2.4)
+   Eén bestand, werkt offline. Voortgang staat in de browser (localStorage).
+
+   Tijdlijn-items staan per paragraaf in de JUISTE volgorde (oudst eerst);
+   de app husselt ze zelf. Jaartallen komen uit het lesboek.
+   ===================================================================== */
+
+const PARS = [
+  {
+    id: "2.1", title: "De eerste mensen jagen en verzamelen",
+    tip: "Hier tel je in ‘jaar geleden’. Hoe groter het getal, hoe langer geleden — dus het grootste getal hoort bovenaan.",
+    events: [
+      { t: "De aarde ontstaat", y: "± 4,7 miljard jaar geleden" },
+      { t: "De Australopithecus leeft in het zuiden van Afrika: hij klimt in bomen, maar kan ook een beetje rechtop lopen", y: "bijna 4 miljoen jaar geleden" },
+      { t: "Een van de eerste menssoorten ontstaat: de Homo habilis (‘handige mens’)", y: "± 2 miljoen jaar geleden" },
+      { t: "De Homo sapiens ontstaat (net als de neanderthaler uit de Homo erectus)", y: "± 250.000 jaar geleden" },
+      { t: "De laatste ijstijd begint: het ijs van de Noordpool breidt zich uit tot Noord-Europa", y: "± 115.000 jaar geleden" },
+      { t: "De Homo sapiens verspreidt zich vanuit Afrika over de wereld", y: "± 100.000 jaar geleden" },
+      { t: "De eerste Homo sapiens vestigen zich in Europa en leven daar samen met neanderthalers", y: "± 45.000 jaar geleden" },
+      { t: "De neanderthalers sterven uit; de Homo sapiens is de enige menssoort die overblijft", y: "28.000 jaar geleden" },
+      { t: "Een jager maakt een speerwerper van een gewei, met een hertje erop", y: "14.000 jaar geleden" },
+      { t: "De laatste ijstijd eindigt: de zeespiegel stijgt en de Noordzee ontstaat", y: "± 11.000 jaar geleden" }
+    ]
+  },
+  {
+    id: "2.2", title: "De landbouwrevolutie",
+    tip: "Let op: het boek wisselt tussen ‘jaar geleden’ en ‘v.Chr.’. Ezelsbruggetje: x jaar geleden ≈ (x − 2000) v.Chr. Dus 14.000 jaar geleden ≈ 12.000 v.Chr.",
+    events: [
+      { t: "Langs de Dode Zee blijven jager-verzamelaars langer op één plek wonen: er ontstaan dorpen", y: "± 14.000 jaar geleden (± 12.000 v.Chr.)" },
+      { t: "Het klimaat in het Midden-Oosten wordt kouder en droger: er groeien steeds minder eetbare planten", y: "vanaf 11.000 v.Chr." },
+      { t: "Dorpsbewoners gaan zelf zaaien en temmen geiten en schapen: de landbouwrevolutie begint", y: "± 10.000 v.Chr." },
+      { t: "In Europa ontstaan de eerste boerendorpen", y: "tussen 5000 en 3000 v.Chr." },
+      { t: "In Tiel gebruiken boeren een heuvel met houten palen als heiligdom en zonnekalender", y: "± 2000 v.Chr. (± 4000 jaar geleden)" }
+    ]
+  },
+  {
+    id: "2.3", title: "Machtige steden en staten",
+    tip: "Bij ‘v.Chr.’ tel je terug: hoe groter het getal, hoe langer geleden. 5000 v.Chr. is dus ouder dan 3000 v.Chr.",
+    events: [
+      { t: "Het klimaat wordt warmer en droger: boeren trekken naar de Eufraat, Tigris en Nijl en beginnen met irrigatielandbouw", y: "rond 5000 v.Chr." },
+      { t: "In Mesopotamië ontstaat het spijkerschrift (op kleitabletten)", y: "rond 3200 v.Chr." },
+      { t: "Farao Narmer verenigt Boven- en Beneden-Egypte tot één staat", y: "rond 3100 v.Chr." },
+      { t: "In Mesopotamië bestaan Sumerische stadstaten, zoals Uruk", y: "ca. 2900 – 2300 v.Chr." },
+      { t: "Koning Sargon verovert verschillende steden en sticht het Rijk van Akkad", y: "rond 2300 v.Chr." },
+      { t: "Farao Ramses II ontvangt geschenken na de verovering van Nubië", y: "rond 1250 v.Chr." }
+    ]
+  },
+  {
+    id: "2.4", title: "Leven vóór én na de dood",
+    tip: "Hoe groter het getal vóór ‘v.Chr.’, hoe langer geleden. De ‘derde eeuw v.Chr.’ = de jaren 300 tot 200 v.Chr.",
+    events: [
+      { t: "Een man wordt begraven in het woestijnzand en al gebalsemd: een van de oudste mummies", y: "bijna 6000 jaar geleden (± 4000 v.Chr.)" },
+      { t: "De eerste dynastie van farao’s gaat over Egypte regeren", y: "vanaf 3100 v.Chr." },
+      { t: "Voor de farao’s worden piramides gebouwd als graf", y: "tussen 2600 en 2100 v.Chr." },
+      { t: "Arbeiders in de Vallei der Koningen staken, omdat ze geen eten krijgen", y: "rond 1157 v.Chr." },
+      { t: "De macht van de Egyptische staat neemt definitief af", y: "vanaf ± 1000 v.Chr." },
+      { t: "De Assyrische koning Esarhaddon verslaat Egypte", y: "rond 670 v.Chr." },
+      { t: "De Griekse koning Alexander de Grote verovert Egypte", y: "332 v.Chr." },
+      { t: "De priester Manetho maakt een overzicht van alle dynastieën", y: "derde eeuw v.Chr." },
+      { t: "Cleopatra sterft; Egypte wordt een provincie van het Romeinse Rijk", y: "30 v.Chr." }
+    ]
+  }
+];
+
+/* Meerkeuzevragen: a = juiste antwoord, w = foute opties, u = uitleg. */
+const QUIZ = {
+  "2.1": [
+    { q: "Wat is evolutie?", a: "Een lang proces waarin nuttige kenmerken van een soort blijven bestaan en nadelige verdwijnen",
+      w: ["Het moment dat de aarde ontstond", "Het verhuizen van mensen van Afrika naar Europa", "Het leren maken van stenen werktuigen"],
+      u: "Door evolutie veranderen soorten heel langzaam. Kenmerken die nuttig zijn in hun leefomgeving blijven bestaan." },
+    { q: "Stammen mensen af van apen?", a: "Nee, mensen en apen hebben dezelfde voorouders",
+      w: ["Ja, van de chimpansee", "Ja, van de gorilla", "Nee, mensen bestaan al sinds de aarde ontstond"],
+      u: "Mensen stammen níet van apen af. Mensen en apen hebben dezelfde voorouders: de mensachtigen." },
+    { q: "Waarom ging de Homo erectus volledig rechtop lopen?", a: "Door klimaatverandering ontstonden graslanden; rechtop zag je gevaar beter aankomen",
+      w: ["Om beter in bomen te kunnen klimmen", "Omdat hij vuur moest dragen", "Omdat de ijstijd begon en er sneeuw lag"],
+      u: "Oorzaak → gevolg: klimaatverandering → graslanden → rechtop lopen om gevaar te zien aankomen." },
+    { q: "Welke menssoort gebruikte als eerste vuur?", a: "De Homo erectus",
+      w: ["De Australopithecus", "De Homo sapiens", "De neanderthaler"],
+      u: "De Homo erectus (‘mens die rechtop loopt’) was de eerste menssoort die vuur gebruikte." },
+    { q: "Wat is een mogelijke verklaring waarom de Homo sapiens overbleef en de neanderthaler niet?", a: "De Homo sapiens werkte intensief samen en gaf kennis door aan volgende generaties",
+      w: ["De Homo sapiens was groter en sterker", "De neanderthalers konden geen werktuigen maken", "De neanderthalers leefden alleen in Afrika"],
+      u: "Door samen te werken en kennis door te geven konden Homo sapiens hun werktuigen en jachttechnieken steeds verbeteren. Neanderthalers waren juist iets kleiner, maar maakten óók werktuigen en sieraden." },
+    { q: "Wat zijn nomaden?", a: "Mensen die niet op een vaste plek wonen, maar rondtrekken",
+      w: ["Mensen die op een boerderij wonen", "Mensen die in grotten schilderingen maakten", "De eerste mensen in Europa"],
+      u: "Jager-verzamelaars waren nomaden: als het voedsel op was of het weer veranderde, trokken ze verder." },
+    { q: "Hoe kozen jager-verzamelaars een goede plek voor hun tijdelijke kamp?", a: "Een hoge plek, bij water en waar dieren langs kwamen",
+      w: ["Zo ver mogelijk van een rivier", "Altijd diep in een grot", "In de buurt van een stad"],
+      u: "Een geschikte plek was bijvoorbeeld een verhoging in het landschap, langs de oever van een rivier of in de buurt van trekroutes van dieren." },
+    { q: "Wat dachten onderzoekers vroeger over de taakverdeling, en wat weten ze nu?", a: "Vroeger: mannen jaagden en vrouwen verzamelden. Nu: ook vrouwen jaagden",
+      w: ["Vroeger: vrouwen jaagden. Nu: alleen mannen jaagden", "Er was nooit een taakverdeling", "Kinderen deden al het jachtwerk"],
+      u: "Er zijn graven gevonden van vrouwen die samen met hun jachtwerktuigen zijn begraven." },
+    { q: "Waarom heet de periode van de eerste jager-verzamelaars de oude steentijd?", a: "Omdat de meeste werktuigen van steen (vuursteen) werden gemaakt",
+      w: ["Omdat mensen in stenen huizen woonden", "Omdat de aarde toen van steen was", "Omdat de mensen stenen beelden aanbaden"],
+      u: "Vuursteen was hard en scherp: ideaal voor speerpunten, messen en schrapers. De periode is genoemd naar het materiaal." },
+    { q: "Wat veranderde er vanaf ongeveer 40.000 jaar geleden?", a: "Werktuigen werden ingewikkelder en er kwamen versieringen, grotschilderingen en muziekinstrumenten",
+      w: ["Mensen gingen in steden wonen", "Mensen begonnen met landbouw", "Het spijkerschrift ontstond"],
+      u: "Tot ongeveer 40.000 jaar geleden waren de werktuigen eenvoudig. Daarna kwamen versieringen, grotschilderingen, muziekinstrumenten en vrouwenbeeldjes." },
+    { q: "Wat was een gevolg van het einde van de laatste ijstijd?", a: "De zeespiegel steeg en de Noordzee ontstond",
+      w: ["Het werd zo koud dat mensen naar Afrika vluchtten", "Mammoeten kwamen naar Nederland", "De neanderthalers ontstonden"],
+      u: "Door het smelten van de ijskap steeg de zeespiegel en ontstond de Noordzee. Sommige diersoorten, zoals de mammoet, stierven uit." },
+    { q: "Je kwam te laat op school omdat je band lek was. Wat is hier de oorzaak?", a: "De lekke band",
+      w: ["Te laat komen", "De straf die je kreeg", "De les die je miste"],
+      u: "De oorzaak is de reden waarom iets gebeurt (de lekke band). Te laat komen en de straf zijn gevolgen." },
+    { q: "Wanneer spreken we van een revolutie?", a: "Als de gevolgen van gebeurtenissen heel groot en ingrijpend zijn",
+      w: ["Als er een oorlog uitbreekt", "Als iets heel snel gebeurt, ook als het weinig verandert", "Als een koning wordt afgezet"],
+      u: "Uit de vaardigheid ‘oorzaak en gevolg’: grote en ingrijpende gevolgen = revolutie (bijvoorbeeld de landbouwrevolutie)." },
+    { q: "Hoe heet de periode van veranderingen bij jager-verzamelaars na de ijstijd (betere hutten, precieze werktuigen, kano’s)?", a: "De middensteentijd",
+      w: ["De oude steentijd", "De nieuwe steentijd", "De bronstijd"],
+      u: "Na de ijstijd ging het leven van jager-verzamelaars veranderen: dat heet de middensteentijd. De nieuwe steentijd begint pas met de landbouw (§2.2)." }
+  ],
+  "2.2": [
+    { q: "Wat bedoelen we met landbouw?", a: "Akkerbouw en veeteelt samen",
+      w: ["Alleen het verbouwen van graan", "Jagen en verzamelen", "Het temmen van honden"],
+      u: "Akkerbouw (gewassen verbouwen) + veeteelt (dieren houden en fokken) = landbouw." },
+    { q: "Waar en wanneer begon de landbouwrevolutie?", a: "In het Midden-Oosten, rond 10.000 v.Chr.",
+      w: ["In Egypte, rond 3100 v.Chr.", "In Nederland, rond 2000 v.Chr.", "In Afrika, 100.000 jaar geleden"],
+      u: "Bron 10 laat het gebied in het Midden-Oosten zien waar rond 10.000 v.Chr. de landbouwrevolutie begon." },
+    { q: "Waarom begonnen de dorpsbewoners met akkerbouw?", a: "Het klimaat werd kouder en droger, waardoor er minder eetbare planten groeiden",
+      w: ["Ze hadden geen zin meer om te jagen", "Een farao gaf daar opdracht toe", "Het werd warmer, waardoor graan vanzelf groeide"],
+      u: "Oorzaak → gevolg: klimaat kouder en droger → minder eetbare planten → zelf zaaien, zodat ze in hun dorp konden blijven wonen." },
+    { q: "Wat is veeteelt?", a: "Wilde dieren tam maken en fokken, voor wol, melk, vlees en mest",
+      w: ["Dieren jagen met speren", "Planten zaaien en oogsten", "Dieren offeren aan de goden"],
+      u: "Het lukte om wilde geiten en schapen tam te maken en te fokken. Zo kon je makkelijker aan wol, melk, vlees en mest komen." },
+    { q: "Hoe heet de periode waarin de landbouw ontstond?", a: "De nieuwe steentijd",
+      w: ["De oude steentijd", "De middensteentijd", "De ijstijd"],
+      u: "Oude steentijd → middensteentijd → nieuwe steentijd (begin landbouw)." },
+    { q: "Welke van deze uitspraken was GEEN gevolg van de landbouwrevolutie?", a: "Boeren werden groter en sterker dan jager-verzamelaars",
+      w: ["Boeren gingen op een vaste plek wonen", "Boeren bouwden tempels en grafmonumenten", "Boeren maakten potten van aardewerk"],
+      u: "Uit skeletten blijkt juist dat de eerste boeren kleiner waren dan jager-verzamelaars, en ze hadden zwakkere botten." },
+    { q: "Waarom konden boeren veel meer spullen hebben dan jager-verzamelaars?", a: "Ze woonden op een vaste plek en hoefden niet alles mee te nemen",
+      w: ["Ze waren rijker omdat ze geld hadden", "Ze kregen spullen van de farao", "Ze konden beter jagen"],
+      u: "Een jager-verzamelaar trok rond en moest alles meedragen. Een boer bleef in zijn woning." },
+    { q: "Wat was een nadeel van de overgang naar landbouw?", a: "Ziektes verspreidden sneller, omdat mensen en dieren dicht op elkaar woonden",
+      w: ["Er was nooit meer genoeg water", "Mensen mochten niet meer jagen", "Er kwamen geen kinderen meer bij"],
+      u: "Ook groeide de bevolking soms zo snel dat er niet genoeg eten was. Het leven als boer was ongezonder en zwaarder." },
+    { q: "Waarvoor maakten boeren potten van aardewerk?", a: "Om voedsel en zaden te bewaren en om maaltijden te bereiden",
+      w: ["Om water uit de rivier naar de akkers te leiden", "Alleen als versiering", "Om in te begraven"],
+      u: "Boeren gebruikten andere werktuigen, zoals een ploeg, en maakten potten van aardewerk voor opslag en koken." },
+    { q: "Waarvoor werd de heuvel bij Tiel (± 2000 v.Chr.) gebruikt?", a: "Als heiligdom en als zonnekalender",
+      w: ["Als woning van de koning", "Als fort tegen vijanden", "Als graanschuur"],
+      u: "Door de houten palen konden boeren zien wanneer de kortste en langste dag was. Zo wisten ze wanneer ze moesten zaaien en oogsten." },
+    { q: "In graven bij Tiel lag een speerpunt van brons en een glazen kraal uit het Midden-Oosten. Wat laat dat zien?", a: "Er waren rijke, machtige mensen en er was contact (handel) met verre gebieden",
+      w: ["Dat er in Tiel een farao woonde", "Dat de boeren in Tiel uit Egypte kwamen", "Dat iedereen in Tiel even rijk was"],
+      u: "Kostbare grafgiften wijzen op rijke en machtige boeren. Het leefde dus niet iedereen gelijk." }
+  ],
+  "2.3": [
+    { q: "Wat is irrigatielandbouw?", a: "Kanaaltjes graven om rivierwater naar of van de akkers te leiden",
+      w: ["Akkers alleen laten bewateren door regen", "Landbouw met machines", "Landbouw in de bergen"],
+      u: "Boeren groeven kanaaltjes van de rivier naar hun akkers. Dit werkte erg goed langs de Nijl, Eufraat en Tigris." },
+    { q: "Waarom trokken boeren rond 5000 v.Chr. naar grote rivieren?", a: "Het klimaat werd warmer en droger; het regende in de zomer nauwelijks",
+      w: ["Ze wilden gaan vissen", "Er was oorlog in de bergen", "De farao dwong hen"],
+      u: "Oorzaak → gevolg: droger klimaat → voedsel verbouwen werd moeilijk → boeren trokken naar de oevers van rivieren." },
+    { q: "Hoe hielp de Nijl de Egyptische boeren?", a: "De Nijl overstroomde elk jaar en liet vruchtbaar slib achter op de akkers",
+      w: ["De Nijl was een snelle handelsroute naar Europa", "De Nijl bevroor in de winter", "De Nijl stroomde precies op de oogsttijd over"],
+      u: "Van juli tot oktober stond het land onder water. Daarna bleef vruchtbare modder (slib) achter waarin de boeren konden zaaien." },
+    { q: "Wat was het probleem met de overstroming van Eufraat en Tigris?", a: "Die kwam in oktober, precies als de boeren moesten zaaien; ze moesten hun akkers dus juist droog houden",
+      w: ["Ze overstroomden nooit", "Het rivierwater was te zout voor graan", "Ze overstroomden alleen om de tien jaar"],
+      u: "De Eufraat en Tigris overstroomden in oktober, vlak na de oogst: de tijd waarin de boeren moesten inzaaien. Met dammen en kanalen probeerden ze hun akkers droog te houden. Bij de Nijl was de timing juist gunstig." },
+    { q: "Waarom moesten boeren bij irrigatie samenwerken?", a: "Eén boer kon niet in zijn eentje de kanalen graven en onderhouden",
+      w: ["Omdat ze anders geen belasting betaalden", "Omdat ze samen in één huis woonden", "Omdat de goden dat wilden"],
+      u: "Samenwerken had gevolgen: dorpshoofden kregen de leiding en daarmee veel macht. Zo ontstonden machtsverschillen." },
+    { q: "Wat zijn ambachtslieden?", a: "Mensen met een ander beroep dan boer, zoals smid, pottenbakker of wever",
+      w: ["Ambtenaren van de farao", "Priesters in de tempel", "Soldaten in het leger"],
+      u: "Door de grote oogsten hoefden niet alle dorpsbewoners boer te zijn. Sommigen konden een ambacht uitoefenen." },
+    { q: "Wat is een kenmerk van de landbouw-stedelijke samenleving?", a: "In steden wonen naast boeren ook ambachtslieden, handelaren en kunstenaars",
+      w: ["Iedereen is jager-verzamelaar", "Er zijn geen machtsverschillen", "Mensen wonen niet op een vaste plek"],
+      u: "Andere kenmerken: een belastingstelsel, een elite die bestuurt en zorgt voor veiligheid." },
+    { q: "Waarom ontstond in Uruk het spijkerschrift?", a: "De samenleving werd ingewikkeld: belasting, eigendom en wetten moesten worden vastgelegd",
+      w: ["Om verhalen voor kinderen op te schrijven", "Omdat de farao brieven wilde sturen", "Om de sterren te tellen"],
+      u: "Eerst kregen boeren een kleiklompje als bewijs van betaalde belasting. Later kraste men tekens in klei. Rond 3200 v.Chr. ontstond zo het spijkerschrift." },
+    { q: "Wat is een ziggurat?", a: "Een hoge toren met een tempel bovenop, midden in de stad",
+      w: ["Een graf voor een farao", "Een kanaal voor irrigatie", "Een kleitablet met spijkerschrift"],
+      u: "In het midden van Uruk stond een ziggurat (bron 15). De priester-koning en priesters brachten daar offers aan de goden." },
+    { q: "Wie verenigde rond 3100 v.Chr. Egypte tot één staat?", a: "Farao Narmer",
+      w: ["Koning Sargon", "Ramses II", "Alexander de Grote"],
+      u: "Narmer kwam uit Boven-Egypte (het zuiden) en veroverde Beneden-Egypte (het noorden). Het Narmerpalet herinnert daaraan." },
+    { q: "Wat is een dynastie?", a: "Een periode waarin vorsten uit dezelfde familie elkaar opvolgen",
+      w: ["Een groep ambtenaren", "Een tempel voor de farao", "Een oorlog tussen twee steden"],
+      u: "Als een farao overleed, volgde een van zijn zonen hem op. Soms kwam er een nieuwe dynastie, bijvoorbeeld na een opstand." },
+    { q: "Waarom werd de farao vereerd als een god?", a: "De Egyptenaren geloofden dat hij een zoon van de goden was",
+      w: ["Hij had het spijkerschrift uitgevonden", "Hij was de rijkste boer", "Hij was gekozen door het volk"],
+      u: "De farao bepaalde de wetten en was opperbevelhebber van het leger." },
+    { q: "Hoe betaalden Egyptische boeren belasting?", a: "Met een deel van hun oogst",
+      w: ["Met munten", "Met papyrus", "Ze betaalden geen belasting"],
+      u: "Egypte kende geen geld. Ambtenaren controleerden de oogsten en sloegen het graan op in pakhuizen." },
+    { q: "Wie was in Egypte de belangrijkste ambtenaar?", a: "De vizier",
+      w: ["De schrijver", "De hogepriester", "Het dorpshoofd"],
+      u: "De vizier organiseerde de belasting en zorgde dat alles in pakhuizen werd bewaard." },
+    { q: "Waarom had de farao schrijvers in dienst?", a: "Het hiërogliefenschrift was moeilijk, en er moest veel worden bijgehouden",
+      w: ["Om gedichten over de farao te schrijven", "Omdat de farao zelf niet kon praten", "Om kinderen les te geven"],
+      u: "Voor belastingen en afspraken gebruikten schrijvers papyrus: papier van geperste, gedroogde stengels van de papyrusplant." },
+    { q: "Ons bestuur: Nederland is een monarchie. Wie is het staatshoofd?", a: "De koning",
+      w: ["De minister-president", "De Tweede Kamer", "De president"],
+      u: "De koning is officieel het hoofd van de staat, maar heeft weinig macht: de wetten worden gemaakt door het parlement." },
+    { q: "Hoe heet een land zonder koning, met een president als staatshoofd?", a: "Een republiek",
+      w: ["Een monarchie", "Een dynastie", "Een stadstaat"],
+      u: "Hoeveel macht een koning of president heeft, staat in de grondwet." }
+  ],
+  "2.4": [
+    { q: "Hoe was de Egyptische samenleving ingedeeld?", a: "Als strakke hiërarchie: farao, elite, boeren en ambachtslieden, slaven",
+      w: ["Iedereen was gelijk", "Priesters stonden boven de farao", "Boeren stonden boven de ambtenaren"],
+      u: "Bovenaan de farao, dan de elite (familie van de farao en hoge ambtenaren). Boeren en ambachtslieden hadden minder aanzien, slaven het minst." },
+    { q: "Hoe kon je in Egypte slaaf worden?", a: "Als krijgsgevangene, of als je een schuld niet kon aflossen",
+      w: ["Als je een vrouw was", "Als je op het platteland woonde", "Als je geen papyrus kon lezen"],
+      u: "Veel slaven waren buitenlandse soldaten die in oorlogen gevangen waren genomen." },
+    { q: "Hoe was de positie van Egyptische vrouwen, vergeleken met andere culturen in het Midden-Oosten?", a: "Ze waren zelfstandiger: ze konden zelf scheiden, erven en grote aankopen doen",
+      w: ["Ze mochten het huis nooit uit", "Ze hadden geen enkele rechten", "Ze regeerden altijd mee met de farao"],
+      u: "Vrouwen en mannen waren voor de wet min of meer gelijk. Een hoge functie, zoals ambtenaar of dokter, was wél een uitzondering." },
+    { q: "Wat leerden de meeste Egyptische jongens?", a: "Een vak, door mee te gaan met hun vader naar zijn werk",
+      w: ["Lezen en schrijven op school", "Vechten in het leger", "Mummificeren"],
+      u: "Alleen kinderen van rijke Egyptenaren gingen naar school om te leren lezen en schrijven. Meisjes leerden van hun moeder." },
+    { q: "Bron 20 (Herodotus) zegt dat in Egypte de vrouwen naar de markt gaan en handeldrijven. Wat wil hij laten zien?", a: "Dat de Egyptische gewoonten anders (‘tegenovergesteld’) waren dan elders",
+      w: ["Dat Egyptische mannen lui waren", "Dat er in Egypte geen markten waren", "Dat Herodotus zelf Egyptenaar was"],
+      u: "Herodotus was een Griekse schrijver (vijfde eeuw v.Chr.). Hij vond het opvallend hoe anders het in Egypte ging." },
+    { q: "Wat is polytheïsme?", a: "Het geloof in meerdere goden",
+      w: ["Het geloof in één god", "Het geloof in een leven na de dood", "Het vereren van de farao"],
+      u: "De Egyptenaren geloofden in meerdere goden tegelijk." },
+    { q: "De Egyptische godsdienst was een natuurgodsdienst. Wat betekent dat?", a: "Ze geloofden dat de krachten in de natuur door goden werden aangestuurd",
+      w: ["Ze aanbaden alleen dieren", "Ze hadden geen tempels nodig", "Ze geloofden niet in goden"],
+      u: "Bijvoorbeeld: Hapy zorgde voor de overstroming van de Nijl, Osiris liet het graan groeien en Ra (of Amon) liet de zon opkomen." },
+    { q: "Waarom zagen Egyptenaren ook de farao als een god?", a: "Dankzij zijn goddelijkheid kon hij zorgen voor rust en orde in de samenleving",
+      w: ["Omdat hij de piramides zelf bouwde", "Omdat hij de rijkste boer was", "Omdat hij nooit doodging"],
+      u: "Daardoor had de farao veel gezag." },
+    { q: "Waarom konden tempels zo rijk en machtig worden?", a: "Ze bezaten grond, boerderijen en werkplaatsen, en kregen offers",
+      w: ["Ze kregen belasting uit Rome", "Ze verkochten mummies", "De priesters waren ook boeren"],
+      u: "Een tempel leek op een bedrijf. Daardoor werden ook de priesters rijk en machtig." },
+    { q: "Waarom mummificeerden de Egyptenaren hun doden?", a: "Ze geloofden dat de ziel terugkeerde naar het lichaam; dat moest dus goed bewaard blijven",
+      w: ["Om ziektes te voorkomen", "Om de doden aan de goden te offeren", "Omdat de grond te hard was om te begraven"],
+      u: "Als het lichaam vergaan was, had de ziel geen rustplaats meer. Familieleden brachten daarom ook eten en drinken naar het graf." },
+    { q: "Hoe ging het mummificeren?", a: "Organen eruit, lichaam in zout, balsemen, in linnen wikkelen",
+      w: ["Lichaam verbranden en de as bewaren", "Lichaam in de Nijl leggen", "Lichaam bedekken met goud"],
+      u: "Het zout zorgde dat het vocht uit het lichaam wegtrok. Het balsemen (een olie die bacteriën doodt) gebeurde al bijna 6000 jaar geleden." },
+    { q: "Waar werden farao’s later begraven, in plaats van in piramides?", a: "In rotsgraven in de Vallei der Koningen",
+      w: ["In de Nijl", "In de tempel van Ra", "In Mesopotamië"],
+      u: "Piramides werden gebouwd tussen 2600 en 2100 v.Chr. Later kwamen de rotsgraven in de Vallei der Koningen, in het zuiden van Egypte." },
+    { q: "Waardoor weten we veel over het dagelijks leven van gewone Egyptenaren?", a: "Door opgravingen in het dorpje van de grafbouwers bij de Vallei der Koningen",
+      w: ["Door de piramides", "Door het Narmerpalet", "Door de dagboeken van farao’s"],
+      u: "In dat dorpje woonden de kunstenaars en arbeiders die de graven bouwden (zie ook hun staking in bron 23)." },
+    { q: "Waardoor nam de macht van de farao’s af (vanaf ± 1000 v.Chr.)?", a: "Ruzie over opvolging, priesters die macht grepen, en sterker wordende buurlanden",
+      w: ["Er waren geen piramides meer", "De Nijl stopte met overstromen", "Het volk koos een president"],
+      u: "De farao verloor steeds vaker de steun van de bevolking. Tussen 700 en 332 v.Chr. wilden koningen van buurvolken hun gebied vergroten, zoals de Assyriër Esarhaddon." },
+    { q: "Wie was de allerlaatste farao van Egypte?", a: "Cleopatra",
+      w: ["Ramses III", "Narmer", "Alexander de Grote"],
+      u: "Cleopatra pleegde zelfmoord in 30 v.Chr., waarschijnlijk met giftige slangen, om te voorkomen dat de Romeinen haar als oorlogsbuit naar Rome brachten." },
+    { q: "Wat gebeurde er met Egypte na de dood van Cleopatra?", a: "Egypte werd een provincie van het Romeinse Rijk",
+      w: ["Egypte werd een republiek", "Alexander de Grote veroverde Egypte", "Egypte werd weer verenigd door Narmer"],
+      u: "30 v.Chr.: einde van de staat Egypte die door farao’s werd geleid." }
+  ]
+};
+
+/* ---------- storage ---------- */
+const KEY = "geschiedenis_h2_v1";
+const $ = s => document.querySelector(s);
+let db = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } })();
+db.tl = db.tl || {}; db.quiz = db.quiz || {};
+function save() { try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) {} }
+
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+/* ---------- navigation ---------- */
+let backTo = null;
+function show(id, title, back) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("active", s.id === id));
+  $("#title").textContent = title;
+  backTo = back || null;
+  $("#back").style.display = back ? "" : "none";
+  $("#meta").textContent = "";
+  window.scrollTo(0, 0);
+}
+$("#back").onclick = () => backTo && backTo();
+
+/* ---------- home ---------- */
+function home() {
+  show("s-home", "Jagers, boeren en farao's");
+  const el = $("#s-home");
+  el.innerHTML = `
+    <div class="hero"><h2>Hoofdstuk 2</h2><p>§2.1 – 2.4 · oefenen voor het proefwerk</p></div>
+    <div class="modes">
+      <button class="card mode" id="m-tl"><div class="ic">📜</div><div class="ttl">Tijdlijn</div><div class="sub">Zet gebeurtenissen in de goede volgorde</div></button>
+      <button class="card mode" id="m-q"><div class="ic">💡</div><div class="ttl">Quiz</div><div class="sub">Meerkeuzevragen met uitleg</div></button>
+    </div>`;
+  $("#m-tl").onclick = () => pick("tl");
+  $("#m-q").onclick = () => pick("quiz");
+}
+
+function pick(mode) {
+  const isTl = mode === "tl";
+  show("s-pick", isTl ? "Tijdlijn" : "Quiz", home);
+  const el = $("#s-pick");
+  let h = `<p class="intro">${isTl ? "Kies een paragraaf. Sleep de gebeurtenissen in de goede volgorde — de jaartallen verschijnen pas als alles klopt." : "Kies een paragraaf. Na elke vraag zie je waarom het antwoord klopt."}</p>`;
+  PARS.forEach(p => {
+    let badge = "";
+    if (isTl) {
+      const r = db.tl[p.id];
+      badge = r ? `<span class="pill good">✓ gelukt · beste: ${r.best} ${r.best === 1 ? "poging" : "pogingen"}</span>` : `<span class="pill">${p.events.length} gebeurtenissen</span>`;
+    } else {
+      const r = db.quiz[p.id];
+      badge = `<span class="pill">${QUIZ[p.id].length} vragen</span>` + (r ? ` <span class="pill good">beste: ${r.best}%</span>` : "");
+    }
+    h += `<button class="card par" data-id="${p.id}"><div class="n">${p.id}</div>
+      <div class="info"><div class="ttl">${esc(p.title)}</div><div class="badges">${badge}</div></div><div class="go">›</div></button>`;
+  });
+  if (!isTl) {
+    const r = db.quiz.all;
+    h += `<button class="card par" data-id="all"><div class="n">★</div>
+      <div class="info"><div class="ttl">Alles door elkaar</div><div class="badges"><span class="pill">15 vragen uit 2.1–2.4</span>${r ? ` <span class="pill good">beste: ${r.best}%</span>` : ""}</div></div><div class="go">›</div></button>`;
+  }
+  el.innerHTML = h;
+  el.querySelectorAll(".par").forEach(b => b.onclick = () => isTl ? timeline(b.dataset.id) : quiz(b.dataset.id));
+}
+
+/* ================= TIJDLIJN ================= */
+let tl = null;
+function timeline(pid) {
+  const p = PARS.find(x => x.id === pid);
+  show("s-tl", `Tijdlijn §${pid}`, () => pick("tl"));
+  let order = shuffle(p.events.map((_, i) => i));
+  while (p.events.length > 2 && order.every((v, i) => v === i)) order = shuffle(order);
+  tl = { p, tries: 0, done: false };
+  const el = $("#s-tl");
+  el.innerHTML = `
+    <p class="intro"><b>${esc(p.title)}</b><br>Sleep aan ⠿ om de gebeurtenissen in de goede volgorde te zetten. Bovenaan = het langst geleden.</p>
+    <div class="tip">💡 ${esc(p.tip)}</div>
+    <div class="end">⬆ Langst geleden</div>
+    <div class="tl" id="tl">${order.map(i => `
+      <div class="ev" data-i="${i}"><div class="grip">⠿</div><div class="txt"><div class="yr">${esc(p.events[i].y)}</div>${esc(p.events[i].t)}</div></div>`).join("")}
+    </div>
+    <div class="end">⬇ Dichter bij nu</div>
+    <div class="status" id="status"></div>
+    <div id="tl-btns"><button class="btn" id="check">Controleer</button></div>`;
+  $("#check").onclick = checkTl;
+  $("#tl").querySelectorAll(".ev").forEach(makeDraggable);
+}
+
+function checkTl() {
+  if (!tl || tl.done) return;
+  tl.tries++;
+  const evs = [...$("#tl").children];
+  let right = 0;
+  evs.forEach((ev, pos) => {
+    const ok = +ev.dataset.i === pos;
+    ev.classList.toggle("right", ok); ev.classList.toggle("wrong", !ok);
+    if (ok) right++;
+  });
+  const st = $("#status"), n = evs.length;
+  if (right === n) {
+    tl.done = true;
+    $("#tl").classList.add("done");
+    st.className = "status good";
+    st.textContent = `🎉 Helemaal goed! (${tl.tries} ${tl.tries === 1 ? "poging" : "pogingen"}) Bekijk nu de jaartallen.`;
+    const prev = db.tl[tl.p.id];
+    db.tl[tl.p.id] = { best: prev ? Math.min(prev.best, tl.tries) : tl.tries };
+    save();
+    const idx = PARS.findIndex(x => x.id === tl.p.id), next = PARS[idx + 1];
+    $("#tl-btns").innerHTML = `<button class="btn ghost" id="again">Opnieuw husselen</button>` +
+      (next ? `<button class="btn" id="next">Volgende: §${next.id}</button>` : `<button class="btn" id="next">Naar de quiz</button>`);
+    $("#again").onclick = () => timeline(tl.p.id);
+    $("#next").onclick = () => next ? timeline(next.id) : pick("quiz");
+  } else {
+    st.className = "status mid";
+    st.textContent = `${right} van de ${n} staan al op de goede plek (groen). Schuif de rest nog eens.`;
+  }
+}
+
+/* Slepen met pointer events (werkt met muis én touch). Het kaartje beweegt
+   mee met je vinger; zodra het voorbij het midden van een buurkaartje komt,
+   wisselen ze van plek. */
+function makeDraggable(ev) {
+  const grip = ev.querySelector(".grip");
+  let drag = null;
+  ev.addEventListener("pointerdown", e => {
+    if (tl.done) return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    ev.setPointerCapture(e.pointerId);
+    drag = { startY: e.clientY, lastY: e.clientY };
+    ev.classList.add("dragging");
+    ev.classList.remove("right", "wrong");
+    autoScroll(() => drag);
+  });
+  ev.addEventListener("pointermove", e => {
+    if (!drag) return;
+    drag.lastY = e.clientY;
+    move();
+  });
+  function move() {
+    let dy = drag.lastY - drag.startY;
+    ev.style.transform = `translateY(${dy}px)`;
+    const r = ev.getBoundingClientRect(), mid = r.top + r.height / 2;
+    const prev = ev.previousElementSibling, next = ev.nextElementSibling;
+    if (prev) {
+      const pr = prev.getBoundingClientRect();
+      if (mid < pr.top + pr.height / 2) { const before = ev.offsetTop; ev.parentNode.insertBefore(ev, prev); drag.startY += ev.offsetTop - before; clearMarks(); return move(); }
+    }
+    if (next) {
+      const nr = next.getBoundingClientRect();
+      if (mid > nr.top + nr.height / 2) { const before = ev.offsetTop; ev.parentNode.insertBefore(next, ev); drag.startY += ev.offsetTop - before; clearMarks(); return move(); }
+    }
+  }
+  ev._move = () => drag && move();
+  const end = () => {
+    if (!drag) return;
+    drag = null;
+    ev.classList.remove("dragging");
+    ev.style.transform = "";
+  };
+  ev.addEventListener("pointerup", end);
+  ev.addEventListener("pointercancel", end);
+}
+function clearMarks() {
+  $("#tl").querySelectorAll(".ev").forEach(x => x.classList.remove("right", "wrong"));
+  $("#status").textContent = "";
+}
+/* Scroll de pagina mee als je een kaartje naar de rand van het scherm sleept. */
+function autoScroll(getDrag) {
+  const step = () => {
+    const d = getDrag();
+    if (!d) return;
+    const edge = 70, h = window.innerHeight;
+    let v = 0;
+    if (d.lastY < edge + 60) v = -Math.ceil((edge + 60 - d.lastY) / 6);
+    else if (d.lastY > h - edge) v = Math.ceil((d.lastY - (h - edge)) / 6);
+    if (v) {
+      const before = window.scrollY;
+      window.scrollBy(0, v);
+      const moved = window.scrollY - before;
+      if (moved) { d.startY -= moved; const el = document.querySelector(".ev.dragging"); el && el._move(); }
+    }
+    requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+/* ================= QUIZ ================= */
+let qz = null;
+function quiz(pid) {
+  let pool;
+  if (pid === "all") {
+    pool = shuffle(Object.entries(QUIZ).flatMap(([id, qs]) => qs.map(q => ({ ...q, par: id })))).slice(0, 15);
+  } else {
+    pool = shuffle(QUIZ[pid].map(q => ({ ...q, par: pid })));
+  }
+  qz = { pid, queue: pool, total: pool.length, firstTry: 0, answered: 0, missed: [], seen: new Set() };
+  nextQ();
+}
+
+function nextQ() {
+  const title = qz.pid === "all" ? "Quiz · alles" : `Quiz §${qz.pid}`;
+  if (!qz.queue.length) return quizResult();
+  show("s-quiz", title, () => pick("quiz"));
+  const q = qz.queue[0];
+  const retry = qz.seen.has(q.q);
+  const opts = shuffle([q.a, ...q.w]);
+  $("#meta").textContent = `${qz.answered}/${qz.total}`;
+  const el = $("#s-quiz");
+  el.innerHTML = `
+    <div class="qprog"><span style="width:${(qz.answered / qz.total) * 100}%"></span></div>
+    <div class="qlabel">§${q.par}${retry ? " · nog een keer" : ""}</div>
+    <div class="qask">${esc(q.q)}</div>
+    <div class="choices">${opts.map(o => `<button class="choice">${esc(o)}</button>`).join("")}</div>
+    <div id="after"></div>`;
+  el.querySelectorAll(".choice").forEach(b => b.onclick = () => answer(b, q, retry));
+}
+
+function answer(btn, q, retry) {
+  const ok = btn.textContent === q.a;
+  document.querySelectorAll(".choice").forEach(c => {
+    c.classList.add("off");
+    if (c.textContent === q.a) c.classList.add("good");
+  });
+  if (!ok) btn.classList.add("bad");
+  qz.queue.shift();
+  if (ok) {
+    qz.answered++;
+    if (!retry) qz.firstTry++;
+  } else {
+    if (!retry) qz.missed.push(q);
+    qz.seen.add(q.q);
+    qz.queue.splice(Math.min(qz.queue.length, 3), 0, q); // komt na een paar vragen terug
+  }
+  $("#after").innerHTML = `
+    <div class="fb ${ok ? "good" : "bad"}"><b>${ok ? "✓ Goed!" : "✗ Niet goed — deze vraag komt straks terug."}</b>${esc(q.u)}</div>
+    <button class="btn ${ok ? "ok" : ""}" id="nx">Verder</button>`;
+  $("#nx").onclick = nextQ;
+  $("#nx").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
+function quizResult() {
+  show("s-result", "Klaar!", () => pick("quiz"));
+  const pct = Math.round((qz.firstTry / qz.total) * 100);
+  const prev = db.quiz[qz.pid];
+  db.quiz[qz.pid] = { best: prev ? Math.max(prev.best, pct) : pct };
+  save();
+  const face = pct >= 90 ? "🏆" : pct >= 70 ? "👏" : pct >= 50 ? "💪" : "📖";
+  const msg = pct >= 90 ? "Jij kent dit echt goed!" : pct >= 70 ? "Goed bezig!" : pct >= 50 ? "Op de goede weg — nog één rondje?" : "Lees de paragraaf nog eens en probeer het opnieuw.";
+  $("#s-result").innerHTML = `
+    <div class="result">
+      <div class="big">${face}</div><h2>${msg}</h2><p>Zo vaak had je het in één keer goed:</p>
+      <div class="score"><div><div class="v">${qz.firstTry}/${qz.total}</div><div class="l">in één keer</div></div>
+        <div><div class="v">${pct}%</div><div class="l">score</div></div></div>
+      <button class="btn" id="again">Nog een keer</button>
+      <button class="btn ghost" id="other">Andere paragraaf</button>
+    </div>
+    ${qz.missed.length ? `<div class="review"><h3 class="sec">Hier wist je het eerst niet</h3>${qz.missed.map(q => `
+      <div class="card"><b>${esc(q.q)}</b><span class="a">${esc(q.a)}</span></div>`).join("")}</div>` : ""}`;
+  $("#again").onclick = () => quiz(qz.pid);
+  $("#other").onclick = () => pick("quiz");
+}
+
+home();
+</script>
+</html>
