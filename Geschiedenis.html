@@ -72,11 +72,28 @@
     background: var(--line); color: var(--muted); }
   .pill.good { background: rgba(47,125,79,.14); color: var(--ok); }
 
-  .modes { display: flex; gap: 10px; margin-bottom: 6px; }
-  .mode { flex: 1; text-align: center; padding: 16px 10px; }
-  .mode .ic { font-size: 30px; }
-  .mode .ttl { font-weight: 800; margin-top: 4px; }
-  .mode .sub { font-size: 12.5px; color: var(--muted); }
+  .mode { display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; padding: 15px; }
+  .mode .ic { font-size: 30px; flex: none; width: 40px; text-align: center; }
+  .mode .ttl { font-weight: 800; }
+  .mode .sub { font-size: 13px; color: var(--muted); }
+
+  /* ---------- denkvragen ---------- */
+  .goals { font-size: 13px; color: var(--muted); margin: 0 0 16px; padding-left: 18px; }
+  textarea { width: 100%; min-height: 110px; resize: vertical; font-family: inherit; font-size: 16px; line-height: 1.45;
+    color: var(--ink); background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 12px; }
+  textarea:focus { outline: none; border-color: var(--accent); }
+  .mine { font-size: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    margin-bottom: 10px; white-space: pre-wrap; }
+  .mine i, .kern i { display: block; font-style: normal; font-size: 11.5px; font-weight: 800; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
+  .kern { font-size: 15px; background: rgba(184,134,47,.13); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+  .self { display: flex; gap: 8px; }
+  .self button { flex: 1; padding: 12px 6px; border-radius: 12px; font-weight: 800; font-size: 14px;
+    border: 2px solid var(--line); background: var(--card); }
+  .self .y { border-color: var(--ok); color: var(--ok); }
+  .self .m { border-color: var(--gold); color: var(--gold); }
+  .self .n { border-color: var(--bad); color: var(--bad); }
+  .ask-self { font-size: 13.5px; font-weight: 700; margin: 0 0 8px; text-align: center; }
 
   /* ---------- timeline ---------- */
   .intro { font-size: 14px; color: var(--muted); margin: 0 0 14px; }
@@ -412,6 +429,330 @@ const QUIZ = {
   ]
 };
 
+/* Open denkvragen (eerst zelf antwoorden, dan de kern bekijken). */
+const OPEN = [
+ {
+  "id": "2.1",
+  "titel": "De eerste mensen jagen en verzamelen",
+  "leerdoelen": [
+   "Je kunt beschrijven hoe de evolutie van de mens verliep.",
+   "Je kunt kenmerken beschrijven van de manier van leven van jager-verzamelaars."
+  ],
+  "vragen": [
+   {
+    "id": "2.1-01",
+    "vraag": "Iemand zegt: \"Mensen stammen af van apen.\" Klopt dat? Leg uit.",
+    "antwoordhint": "Nee, mensen en apen hebben dezelfde voorouders (mensachtigen)."
+   },
+   {
+    "id": "2.1-02",
+    "vraag": "Waarom bleef rechtop lopen bewaard tijdens de evolutie?",
+    "antwoordhint": "Door klimaatverandering ontstonden graslanden; rechtop zag je gevaar aankomen. Nuttige kenmerken blijven, nadelige verdwijnen."
+   },
+   {
+    "id": "2.1-03",
+    "vraag": "Zet in de goede volgorde en noem bij elk iets bijzonders: Homo erectus, Australopithecus, Homo sapiens, Homo habilis.",
+    "antwoordhint": "Australopithecus (klimt én loopt een beetje rechtop) → Homo habilis ('handige mens') → Homo erectus (eerste die vuur gebruikte) → Homo sapiens (ca. 250.000 jaar geleden, verspreidt zich vanuit Afrika)."
+   },
+   {
+    "id": "2.1-04",
+    "vraag": "Waarom bestaat alleen Homo sapiens nog, terwijl de neanderthaler er ook was? Waarom weten we het niet zeker?",
+    "antwoordhint": "Mogelijke verklaring: Homo sapiens werkte intensiever samen en gaf kennis door aan volgende generaties, waardoor werktuigen en jachttechnieken beter werden. Het is een verklaring, geen bewijs."
+   },
+   {
+    "id": "2.1-05",
+    "vraag": "Waarom waren jager-verzamelaars nomaden?",
+    "antwoordhint": "Als het voedsel op was of het weer veranderde, trokken ze verder."
+   },
+   {
+    "id": "2.1-06",
+    "vraag": "Je bent jager-verzamelaar en zoekt een kampplek. Waar let je op, en waarom?",
+    "antwoordhint": "Veilig en beschut, voedsel en drinkwater. Bijvoorbeeld een verhoging, rivieroever of langs trekroutes van dieren."
+   },
+   {
+    "id": "2.1-07",
+    "vraag": "Waarom heet deze periode de oude steentijd?",
+    "antwoordhint": "De meeste werktuigen waren van steen, vooral vuursteen (scherp, en je kunt er vuur mee maken)."
+   },
+   {
+    "id": "2.1-08",
+    "vraag": "Waarom staat er bij de speerwerper \"hij\", terwijl het misschien \"zij\" had moeten zijn? Hoe weten onderzoekers dat?",
+    "antwoordhint": "Lang dacht men: mannen jagen, vrouwen verzamelen. Maar er zijn vrouwen gevonden die met jachtwerktuigen zijn begraven, en ook nu jagen vrouwen bij jager-verzamelaarsvolken."
+   },
+   {
+    "id": "2.1-09",
+    "vraag": "Volgens het boek wilden jager-verzamelaars met vrouwenbeeldjes 'misschien' iets laten zien. Waarom staat daar 'misschien'?",
+    "antwoordhint": "Ze schreven niets op; we kunnen hun bedoeling alleen afleiden uit wat we vinden."
+   },
+   {
+    "id": "2.1-10",
+    "vraag": "Maak een oorzaak-gevolgketen: de ijstijd eindigt (ca. 11.000 jaar geleden) → ... → mensen blijven langer op één plek.",
+    "antwoordhint": "Warmer → ijs smelt, zeespiegel stijgt (Noordzee ontstaat, moerassen) en er komen bossen → veel eetbare planten en kleine dieren → langer op één plek → grotere groepen, betere hutten, preciezere werktuigen. Dit is de middensteentijd."
+   },
+   {
+    "id": "2.1-11",
+    "vraag": "Kijk naar bron 7 (temperatuurgrafiek). Wat zie je rond 11.000 jaar geleden gebeuren, en past dat bij de tekst?",
+    "antwoordhint": "De temperatuur stijgt en blijft hoger: einde van de ijstijd."
+   },
+   {
+    "id": "2.1-12",
+    "vraag": "Hoe weten we dat groepen jager-verzamelaars contact met elkaar hadden?",
+    "antwoordhint": "Gereedschap gemaakt van materiaal dat alleen honderden kilometers verderop voorkomt; ze ruilden bijvoorbeeld vuursteen."
+   },
+   {
+    "id": "2.1-13",
+    "vraag": "Leg uit wat het verschil is tussen een oorzaak en een gevolg. Wanneer noem je iets een revolutie?",
+    "antwoordhint": "Oorzaak = waardoor iets gebeurt, gevolg = wat eruit voortkomt. Revolutie = de gevolgen zijn heel groot en ingrijpend."
+   }
+  ]
+ },
+ {
+  "id": "2.2",
+  "titel": "De landbouwrevolutie",
+  "leerdoelen": [
+   "Je kunt het ontstaan van de landbouw in het Midden-Oosten en de verspreiding ervan naar Europa beschrijven.",
+   "Je kunt beschrijven welke gevolgen de landbouwrevolutie had voor de leefwijze van prehistorische mensen."
+  ],
+  "vragen": [
+   {
+    "id": "2.2-01",
+    "vraag": "Waarom konden mensen in het Midden-Oosten rond 14.000 jaar geleden in dorpen gaan wonen, nog vóór de landbouw?",
+    "antwoordhint": "Het warme, vochtige klimaat gaf het hele jaar door genoeg eetbare planten."
+   },
+   {
+    "id": "2.2-02",
+    "vraag": "Wat veranderde er vanaf 11.000 v.Chr., en waarom leidde dat tot akkerbouw?",
+    "antwoordhint": "Kouder en droger, dus minder wilde planten. Om toch in hun dorp te kunnen blijven, gingen ze zelf voedsel verbouwen."
+   },
+   {
+    "id": "2.2-03",
+    "vraag": "Hoe hebben mensen misschien ontdekt dat je zelf graan kunt laten groeien?",
+    "antwoordhint": "Langs de weg en bij voorraadschuren groeide graan uit verloren graankorrels."
+   },
+   {
+    "id": "2.2-04",
+    "vraag": "Leg het verschil uit tussen akkerbouw en veeteelt. Wat leverde veeteelt op?",
+    "antwoordhint": "Akkerbouw = gewassen zaaien en verzorgen; veeteelt = dieren temmen en fokken (wol, melk, vlees, mest). Samen: landbouw. Periode: nieuwe steentijd."
+   },
+   {
+    "id": "2.2-05",
+    "vraag": "Waarom spreken we van een landbouwREVOLUTIE?",
+    "antwoordhint": "De gevolgen waren groot en ingrijpend."
+   },
+   {
+    "id": "2.2-06",
+    "vraag": "Noem drie gevolgen van de landbouw voor de manier van leven.",
+    "antwoordhint": "Vaste dorpen en stevige boerderijen, tempels en grafmonumenten, nieuwe werktuigen (ploeg), potten van aardewerk, meer spullen."
+   },
+   {
+    "id": "2.2-07",
+    "vraag": "Waarom had een boer meer spullen dan een jager-verzamelaar?",
+    "antwoordhint": "Een boer had een vaste woning; een jager-verzamelaar moest alles kunnen meedragen."
+   },
+   {
+    "id": "2.2-08",
+    "vraag": "Was het leven als boer beter dan als jager-verzamelaar? Geef een argument en hoe archeologen dat weten.",
+    "antwoordhint": "Nee, ongezonder en zwaarder: soms te weinig eten, ziektes verspreidden zich sneller. Skeletten laten zien dat boeren kleiner waren en versleten botten hadden."
+   },
+   {
+    "id": "2.2-09",
+    "vraag": "Waarom was een zonnekalender, zoals in Tiel, zo belangrijk voor boeren?",
+    "antwoordhint": "Ze moesten weten wanneer ze konden zaaien (lente) en oogsten (herfst)."
+   },
+   {
+    "id": "2.2-10",
+    "vraag": "In de graven bij de heuvel in Tiel lag een glazen kraal uit het Midden-Oosten. Wat kun je daaruit afleiden?",
+    "antwoordhint": "Er was contact of handel over grote afstand, en de begravenen waren waarschijnlijk rijk en machtig."
+   },
+   {
+    "id": "2.2-11",
+    "vraag": "Maak een vergelijking: jager-verzamelaar versus boer. Noem minstens drie verschillen.",
+    "antwoordhint": "Rondtrekken/vast wonen, voedsel zoeken/zelf maken, weinig/veel spullen, kleine/grotere groepen, gezonder/ongezonder."
+   }
+  ]
+ },
+ {
+  "id": "2.3",
+  "titel": "Machtige steden en staten",
+  "leerdoelen": [
+   "Je kunt gevolgen van de irrigatielandbouw voor de samenlevingen in Egypte en Mesopotamië noemen.",
+   "Je kunt kenmerken van de landbouw-stedelijke samenleving in Mesopotamië noemen.",
+   "Je kunt uitleggen waarom in Mesopotamië en Egypte de eerste schriftsoorten ontstonden.",
+   "Je kunt beschrijven hoe in Egypte een staat ontstond en welke taken de farao daarin had."
+  ],
+  "vragen": [
+   {
+    "id": "2.3-01",
+    "vraag": "Waarom trokken boeren rond 5000 v.Chr. naar de grote rivieren?",
+    "antwoordhint": "Het klimaat werd warmer en droger; in de zomer regende het nauwelijks. Met kanaaltjes leidden ze rivierwater naar hun akkers: irrigatielandbouw."
+   },
+   {
+    "id": "2.3-02",
+    "vraag": "De Nijl hielp de boeren, maar de Eufraat en Tigris maakten het lastiger. Leg uit waarom.",
+    "antwoordhint": "De Nijl overstroomde in juli en liet vruchtbaar slib achter, daarna kon je zaaien. Eufraat en Tigris overstroomden in oktober, juist als er gezaaid moest worden; dus dammen en kanalen om de akkers droog te houden."
+   },
+   {
+    "id": "2.3-03",
+    "vraag": "Waarom kregen sommige mensen meer macht door irrigatielandbouw?",
+    "antwoordhint": "Boeren moesten samenwerken; de meest succesvolle werden dorpshoofden en gaven leiding aan het irrigatiesysteem."
+   },
+   {
+    "id": "2.3-04",
+    "vraag": "Maak de keten af: grote oogsten → ... → landbouw-stedelijke samenleving.",
+    "antwoordhint": "Meer eten → bevolking groeit → niet iedereen hoeft boer te zijn → ambachtslieden, handelaren, kunstenaars → dorpen groeien uit tot steden → belasting aan een elite."
+   },
+   {
+    "id": "2.3-05",
+    "vraag": "Wat kregen inwoners van de steden terug voor hun belasting?",
+    "antwoordhint": "De elite zorgde voor bestuur en veiligheid."
+   },
+   {
+    "id": "2.3-06",
+    "vraag": "Waarom ontstond er in Uruk schrift? Beschrijf hoe het ontstond.",
+    "antwoordhint": "De samenleving werd ingewikkeld (handel, belasting, eigendom, wetten). Eerst kleiklompjes als bewijs → tekens op een kleitablet → spijkerschrift (ca. 3200 v.Chr.), eerst getallen en woorden, later klanken."
+   },
+   {
+    "id": "2.3-07",
+    "vraag": "Waarom had de farao schrijvers in dienst?",
+    "antwoordhint": "Hiërogliefen waren moeilijk te leren; schrijvers hielden belastingen en afspraken bij op papyrus."
+   },
+   {
+    "id": "2.3-08",
+    "vraag": "Waarom heet het zuiden van Egypte 'Boven-Egypte'? En wat deed Narmer?",
+    "antwoordhint": "Het zuiden ligt hoger (heuvels), de Nijl stroomt van zuid naar noord. Narmer veroverde Beneden-Egypte en verenigde rond 3100 v.Chr. heel Egypte tot één staat."
+   },
+   {
+    "id": "2.3-09",
+    "vraag": "Wat is het verschil tussen een stad in Mesopotamië en de staat Egypte? Hoe ontstond het Rijk van Akkad?",
+    "antwoordhint": "In Mesopotamië had meestal elke stad een eigen koning. Koning Sargon veroverde rond 2300 v.Chr. meerdere steden en stichtte zo een groot rijk."
+   },
+   {
+    "id": "2.3-10",
+    "vraag": "Noem drie taken van de farao. Waarom werd hij vereerd?",
+    "antwoordhint": "Wetten maken, opperbevelhebber van het leger, belasting en voorraden laten regelen (via vizier en ambtenaren), mensen belonen, handel. Men geloofde dat hij een zoon van de goden was."
+   },
+   {
+    "id": "2.3-11",
+    "vraag": "Egypte had geen geld. Hoe werkte de belasting dan?",
+    "antwoordhint": "Boeren gaven een deel van de oogst af; die werd opgeslagen en gebruikt om mensen te belonen of te ruilen voor producten uit het buitenland, zoals hout."
+   },
+   {
+    "id": "2.3-12",
+    "vraag": "Wat is een dynastie?",
+    "antwoordhint": "Een periode waarin vorsten uit dezelfde familie elkaar opvolgen."
+   },
+   {
+    "id": "2.3-13",
+    "vraag": "Vergelijk de farao met de koning van Nederland. Wat is het grootste verschil? Wat is een republiek?",
+    "antwoordhint": "De farao had alle macht; onze koning is staatshoofd maar heeft weinig macht, het parlement maakt de wetten. Republiek = geen koning maar een president; zijn macht staat in de grondwet."
+   }
+  ]
+ },
+ {
+  "id": "2.4",
+  "titel": "Leven vóór én na de dood",
+  "leerdoelen": [
+   "Je kunt sociale kenmerken van de Egyptische samenleving beschrijven.",
+   "Je kunt uitleggen en verklaren hoe Egyptenaren omgingen met de doden.",
+   "Je kunt beschrijven waardoor de macht van de farao's afnam en wanneer en hoe er een einde kwam aan de staat Egypte die werd geleid door farao's."
+  ],
+  "vragen": [
+   {
+    "id": "2.4-01",
+    "vraag": "Beschrijf de hiërarchie in Egypte van boven naar beneden. Hoe kon je slaaf worden?",
+    "antwoordhint": "Farao → familie van de farao → hoge ambtenaren → boeren en ambachtslieden → slaven. Slaaf werd je als krijgsgevangene, of als je een schuld niet kon aflossen."
+   },
+   {
+    "id": "2.4-02",
+    "vraag": "Waarin waren Egyptische vrouwen zelfstandiger dan vrouwen elders in die tijd?",
+    "antwoordhint": "Ongeveer dezelfde rechten voor de wet: scheiden, erven, grote aankopen, dezelfde straf. Soms een hoge functie (uitzondering)."
+   },
+   {
+    "id": "2.4-03",
+    "vraag": "Bron 20: Herodotus vindt Egypte 'tegenovergesteld'. Waarom moet je voorzichtig zijn met wat hij schrijft?",
+    "antwoordhint": "Hij is een Griek die Egypte vergelijkt met zijn eigen land; hij beschrijft wat hem opvalt, niet per se hoe het voor iedereen was."
+   },
+   {
+    "id": "2.4-04",
+    "vraag": "Wat betekenen polytheïsme en natuurgodsdienst? Geef een voorbeeld.",
+    "antwoordhint": "Geloof in meerdere goden; krachten in de natuur worden door goden bestuurd. Hapy: overstroming van de Nijl. Ra/Amon: de zon."
+   },
+   {
+    "id": "2.4-05",
+    "vraag": "Waarom vonden Egyptenaren het zo belangrijk dat het dode lichaam bewaard bleef?",
+    "antwoordhint": "De ziel kwam terug naar het lichaam om te rusten. Zonder lichaam geen rustplaats."
+   },
+   {
+    "id": "2.4-06",
+    "vraag": "Lang dachten onderzoekers dat de oudste mummies door het woestijnzand bewaard waren. Wat ontdekten ze, en hoe?",
+    "antwoordhint": "Met piepkleine monsters in een lab vonden ze een olie die bacteriën doodt: het lichaam was al gebalsemd, zo'n 6000 jaar geleden."
+   },
+   {
+    "id": "2.4-07",
+    "vraag": "Wie mocht volgens de Egyptenaren naar het dodenrijk?",
+    "antwoordhint": "Wie een goed leven had geleid; dan woog de ziel minder dan een veer."
+   },
+   {
+    "id": "2.4-08",
+    "vraag": "Waarom weten we zoveel over gewone Egyptenaren, terwijl de bekendste graven van farao's zijn?",
+    "antwoordhint": "Opgravingen in het dorpje van de arbeiders en kunstenaars die de graven in de Vallei der Koningen maakten."
+   },
+   {
+    "id": "2.4-09",
+    "vraag": "Waarom kon een tempel rijk en machtig worden?",
+    "antwoordhint": "Veel grond, boerderijen en werkplaatsen; offers en producten om priesters te belonen en te verhandelen. Een tempel werkte als een bedrijf."
+   },
+   {
+    "id": "2.4-10",
+    "vraag": "Bron 23: arbeiders staken omdat ze geen eten krijgen. Wat zegt dat over de macht van de farao rond 1157 v.Chr.?",
+    "antwoordhint": "De staat kon zijn eigen arbeiders niet meer betalen: teken dat de macht afnam."
+   },
+   {
+    "id": "2.4-11",
+    "vraag": "Noem de oorzaken waardoor de macht van de farao's afnam.",
+    "antwoordhint": "Binnen: minder steun van de bevolking, ruzie over de opvolging, priesters namen macht over. Buiten: buurstaten werden sterker (bijv. de Assyriërs, bron 24)."
+   },
+   {
+    "id": "2.4-12",
+    "vraag": "Hoe en wanneer kwam er een einde aan Egypte als staat van farao's?",
+    "antwoordhint": "332 v.Chr. veroverd door Alexander de Grote; zijn opvolgers regeerden als farao. Laatste farao Cleopatra; na haar dood (30 v.Chr.) werd Egypte een Romeinse provincie."
+   }
+  ]
+ },
+ {
+  "id": "verbinding",
+  "titel": "Verbindingsvragen over het hele hoofdstuk",
+  "leerdoelen": [],
+  "vragen": [
+   {
+    "id": "V-01",
+    "vraag": "Klimaatverandering komt in elke paragraaf terug. Noem drie momenten waarop het klimaat veranderde en wat het gevolg was voor mensen.",
+    "antwoordhint": "Graslanden → rechtop lopen; einde ijstijd → langer op één plek; kouder en droger in het Midden-Oosten → akkerbouw; warmer en droger rond 5000 v.Chr. → naar rivieren, irrigatie."
+   },
+   {
+    "id": "V-02",
+    "vraag": "Hoe hangen voedsel en macht samen? Volg de lijn van jager-verzamelaar naar farao.",
+    "antwoordhint": "Meer voedsel → meer mensen en vaste woonplaats → samenwerken en leiders → belasting op oogst → farao met alle macht."
+   },
+   {
+    "id": "V-03",
+    "vraag": "Samenwerken komt twee keer terug als oorzaak. Waar?",
+    "antwoordhint": "Homo sapiens overleeft door samen te werken en kennis door te geven; irrigatie vraagt samenwerking en leidt tot leiders."
+   },
+   {
+    "id": "V-04",
+    "vraag": "Hoe weten we iets over een tijd zonder schrift? En wat verandert er als er wél schrift is?",
+    "antwoordhint": "Zonder schrift: archeologie (botten, graven, werktuigen, beeldjes). Met schrift: geschreven bronnen zoals bron 23, maar ook die moet je kritisch lezen."
+   },
+   {
+    "id": "V-05",
+    "vraag": "Zet op volgorde: spijkerschrift, landbouw begint, Narmer verenigt Egypte, einde ijstijd, Cleopatra sterft, Alexander verovert Egypte.",
+    "antwoordhint": "Landbouw begint (ca. 10.000 v.Chr. ≈ 12.000 jaar geleden) → einde ijstijd (ca. 11.000 jaar geleden ≈ 9000 v.Chr.) → spijkerschrift (ca. 3200 v.Chr.) → Narmer (ca. 3100 v.Chr.) → Alexander (332 v.Chr.) → Cleopatra (30 v.Chr.). Let op: landbouw en einde ijstijd liggen dicht bij elkaar. Reken ‘jaar geleden’ eerst om naar v.Chr. (min ± 2000)."
+   }
+  ]
+ }
+];
+
 /* ---------- storage ---------- */
 const KEY = "geschiedenis_h2_v1";
 const $ = s => document.querySelector(s);
@@ -440,12 +781,95 @@ function home() {
   const el = $("#s-home");
   el.innerHTML = `
     <div class="hero"><h2>Hoofdstuk 2</h2><p>§2.1 – 2.4 · oefenen voor het proefwerk</p></div>
-    <div class="modes">
-      <button class="card mode" id="m-tl"><div class="ic">📜</div><div class="ttl">Tijdlijn</div><div class="sub">Zet gebeurtenissen in de goede volgorde</div></button>
-      <button class="card mode" id="m-q"><div class="ic">💡</div><div class="ttl">Quiz</div><div class="sub">Meerkeuzevragen met uitleg</div></button>
-    </div>`;
+    <button class="card mode" id="m-tl"><div class="ic">📜</div><div><div class="ttl">Tijdlijn</div><div class="sub">Zet gebeurtenissen in de goede volgorde</div></div></button>
+    <button class="card mode" id="m-q"><div class="ic">💡</div><div><div class="ttl">Quiz</div><div class="sub">Meerkeuzevragen met uitleg</div></div></button>
+    <button class="card mode" id="m-o"><div class="ic">🧠</div><div><div class="ttl">Denkvragen</div><div class="sub">Eerst zelf antwoorden, dan de kern bekijken</div></div></button>`;
   $("#m-tl").onclick = () => pick("tl");
   $("#m-q").onclick = () => pick("quiz");
+  $("#m-o").onclick = pickOpen;
+}
+
+/* ================= DENKVRAGEN ================= */
+db.open = db.open || {};
+function pickOpen() {
+  show("s-pick", "Denkvragen", home);
+  let h = `<p class="intro">Bedenk of schrijf eerst zelf een antwoord. Bekijk daarna de kern en beoordeel eerlijk of jij die ook had. Wat je nog niet wist, komt aan het eind terug.</p>`;
+  OPEN.forEach(p => {
+    const r = db.open[p.id];
+    h += `<button class="card par" data-id="${p.id}"><div class="n">${p.id === "verbinding" ? "🔗" : p.id}</div>
+      <div class="info"><div class="ttl">${esc(p.titel)}</div><div class="badges"><span class="pill">${p.vragen.length} vragen</span>${r ? ` <span class="pill good">laatst: ${r.had}/${r.total} in één keer</span>` : ""}</div></div><div class="go">›</div></button>`;
+  });
+  $("#s-pick").innerHTML = h;
+  $("#s-pick").querySelectorAll(".par").forEach(b => b.onclick = () => openRound(b.dataset.id));
+}
+
+let oq = null;
+function openRound(pid) {
+  const p = OPEN.find(x => x.id === pid);
+  oq = { p, queue: p.vragen.slice(), total: p.vragen.length, done: 0, had: 0, later: [], seen: new Set(), first: true };
+  openQ();
+}
+function openQ() {
+  const p = oq.p;
+  if (!oq.queue.length) return openResult();
+  show("s-quiz", p.id === "verbinding" ? "Denkvragen · verbanden" : `Denkvragen §${p.id}`, pickOpen);
+  $("#meta").textContent = `${oq.done}/${oq.total}`;
+  const v = oq.queue[0], again = oq.seen.has(v.id);
+  const goals = oq.first && p.leerdoelen.length
+    ? `<div class="qlabel">Leerdoelen</div><ul class="goals">${p.leerdoelen.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : "";
+  oq.first = false;
+  $("#s-quiz").innerHTML = `
+    <div class="qprog"><span style="width:${(oq.done / oq.total) * 100}%"></span></div>
+    ${goals}
+    <div class="qlabel">Vraag ${v.id}${again ? " · nog een keer" : ""}</div>
+    <div class="qask">${esc(v.vraag)}</div>
+    <div id="o-in">
+      <textarea id="mine" placeholder="Jouw antwoord… (mag ook in je hoofd)"></textarea>
+      <div style="height:12px"></div>
+      <button class="btn" id="reveal">Laat de kern zien</button>
+    </div>
+    <div id="o-after"></div>`;
+  $("#reveal").onclick = () => {
+    const mine = $("#mine").value.trim();
+    $("#o-in").style.display = "none";
+    $("#o-after").innerHTML = `
+      ${mine ? `<div class="mine"><i>Jouw antwoord</i>${esc(mine)}</div>` : ""}
+      <div class="kern"><i>De kern</i>${esc(v.antwoordhint)}</div>
+      <p class="ask-self">Zat de kern in jouw antwoord?</p>
+      <div class="self"><button class="y">✓ Ja</button><button class="m">≈ Deels</button><button class="n">✗ Nog niet</button></div>`;
+    $("#o-after").querySelectorAll(".self button").forEach(b => b.onclick = () => rate(v, b.className, again));
+    $("#o-after").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+}
+function rate(v, how, again) {
+  oq.queue.shift();
+  if (how === "y") {
+    oq.done++;
+    if (!again) oq.had++;
+  } else {
+    if (!again) oq.later.push(v);
+    if (!again) { oq.seen.add(v.id); oq.queue.push(v); }   // één keer terug aan het eind
+    else oq.done++;
+  }
+  openQ();
+}
+function openResult() {
+  show("s-result", "Klaar!", pickOpen);
+  db.open[oq.p.id] = { had: oq.had, total: oq.total };
+  save();
+  $("#s-result").innerHTML = `
+    <div class="result">
+      <div class="big">${oq.had === oq.total ? "🏆" : "🧠"}</div>
+      <h2>${oq.had === oq.total ? "Alles in één keer!" : "Goed nagedacht!"}</h2>
+      <p>Zo vaak had je de kern meteen:</p>
+      <div class="score"><div><div class="v">${oq.had}/${oq.total}</div><div class="l">in één keer</div></div></div>
+      <button class="btn" id="again">Nog een keer</button>
+      <button class="btn ghost" id="other">Andere paragraaf</button>
+    </div>
+    ${oq.later.length ? `<div class="review"><h3 class="sec">Deze kun je nog eens bekijken</h3>${oq.later.map(v => `
+      <div class="card"><b>${esc(v.vraag)}</b>${esc(v.antwoordhint)}</div>`).join("")}</div>` : ""}`;
+  $("#again").onclick = () => openRound(oq.p.id);
+  $("#other").onclick = pickOpen;
 }
 
 function pick(mode) {
