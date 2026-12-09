@@ -357,6 +357,18 @@ function renderWeek(id) {
     el.appendChild(b);
   });
 
+  const story = storyFor(wk);
+  if (story.length) {
+    const sh = document.createElement("h2");
+    sh.className = "sec"; sh.textContent = "Het verhaal";
+    el.appendChild(sh);
+    const sb = document.createElement("button");
+    sb.className = "btn ghost"; sb.style.textAlign = "left";
+    sb.innerHTML = `📖 Wat vertelt deze zin?<div style="font-weight:600;font-size:12px;opacity:.75">${story.length} Latijnse zinnen · meerkeuze</div>`;
+    sb.onclick = () => startPractice(wk, "story");
+    el.appendChild(sb);
+  }
+
   const h2 = document.createElement("h2");
   h2.className = "sec"; h2.textContent = "Woorden";
   el.appendChild(h2);
@@ -534,14 +546,21 @@ function chooseMode(wk) { startPractice(wk, "mc"); }
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
 function startPractice(wk, mode) {
-  let pool = wk.words.slice();
-  if (mode === "forms") pool = pool.filter(w => w.form);
-  if (!pool.length) return;
-  // Least-known words first, then a light shuffle.
-  pool = shuffle(pool).sort((a, b) => scoreOf(wk.id, a.la) - scoreOf(wk.id, b.la));
-  const queue = pool.slice(0, 20);
+  let queue;
+  if (mode === "story") {
+    // Story questions keep the order of the story: it reads as a sequence.
+    queue = storyFor(wk).map(q => Object.assign({ la: q.la }, q));
+    if (!queue.length) return;
+  } else {
+    let pool = wk.words.slice();
+    if (mode === "forms") pool = pool.filter(w => w.form);
+    if (!pool.length) return;
+    // Least-known words first, then a light shuffle.
+    pool = shuffle(pool).sort((a, b) => scoreOf(wk.id, a.la) - scoreOf(wk.id, b.la));
+    queue = pool.slice(0, 20);
+  }
   ses = { wk, mode, queue, done: 0, total: queue.length, right: 0, wrong: 0, current: null, answered: false };
-  const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Overhoorkaartjes" };
+  const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Overhoorkaartjes", story: "Het verhaal" };
   show("s-practice", titles[mode] || "Oefenen",
     () => wk.id === "__all__" ? renderHome() : renderWeek(wk.id));
   nextQuestion();
@@ -563,7 +582,38 @@ function renderQuestion() {
   $("#foot").style.display = "";
   $("#foot").innerHTML = "";
 
-  if (mode === "mc") {
+  if (mode === "story") {
+    el.innerHTML += `<div class="qlabel">Wat vertelt deze zin over het verhaal?</div>
+      <div class="qword" style="font-size:23px;line-height:1.35">${esc(w.la)}</div>
+      <div style="height:14px"></div>`;
+    const opts = shuffle([w.ok].concat(w.bad));
+    const box = document.createElement("div");
+    box.className = "choices";
+    let picked = null;
+    opts.forEach(o => {
+      const b = document.createElement("button");
+      b.className = "choice"; b.textContent = o;
+      b.onclick = () => {
+        if (ses.answered) return;
+        box.querySelectorAll(".choice").forEach(c => c.classList.remove("sel"));
+        b.classList.add("sel"); picked = o; check.removeAttribute("disabled");
+      };
+      box.appendChild(b);
+    });
+    el.appendChild(box);
+    const check = mkBtn("Nakijken", true);
+    check.onclick = () => {
+      if (ses.answered) return;
+      const ok = picked === w.ok;
+      box.querySelectorAll(".choice").forEach((c, i) => {
+        c.classList.add("off");
+        if (opts[i] === w.ok) c.classList.add("good");
+        else if (opts[i] === picked) c.classList.add("bad");
+      });
+      grade(ok, w.ok, w.tr);
+    };
+
+  } else if (mode === "mc") {
     el.innerHTML += `<div class="qlabel">Wat betekent dit?</div>
       <div class="qword">${esc(w.la)}</div>
       ${w.form ? `<div class="qsub lat">${esc(w.form)}</div>` : `<div style="height:8px"></div>`}`;
@@ -668,7 +718,7 @@ function record(ok) {
   else { ses.wrong++; ses.queue.push(ses.current); } // wrong words come back
 }
 
-function grade(ok, answerText) {
+function grade(ok, answerText, translation) {
   ses.answered = true;
   record(ok);
   const el = $("#s-practice");
@@ -676,6 +726,13 @@ function grade(ok, answerText) {
   fb.className = "fb " + (ok ? "good" : "bad");
   fb.innerHTML = ok ? "Goed!" : `Niet goed<span class="ans">${esc(answerText)}</span>`;
   el.appendChild(fb);
+  if (translation) {
+    const tr = document.createElement("div");
+    tr.className = "hint";
+    tr.style.margin = "0 0 12px";
+    tr.innerHTML = `<b>Vertaling:</b> ${esc(translation)}`;
+    el.appendChild(tr);
+  }
   $("#foot").innerHTML = "";
   const cont = document.createElement("button");
   cont.className = "btn ok"; cont.textContent = "Volgende";
@@ -934,6 +991,134 @@ susurrare = fluisteren
 vale = vaarwel`
   }
 ];
+
+/* =====================================================================
+   VERHAALVRAGEN per startweek (sleutel = seed-key van de week)
+   Elke vraag: een Latijnse zin, het juiste antwoord (ok), drie foute
+   antwoorden (bad) en een letterlijke vertaling (tr).
+   Dit zijn oefenzinnen die het verhaal volgen met de woorden van die
+   week; ze zijn niet letterlijk uit het lesboek overgenomen.
+   ===================================================================== */
+const STORY_QUESTIONS = {
+  tekst1: [
+    { la: "Iupiter rex deorum est.", ok: "Jupiter is de koning van de goden.",
+      bad: ["Jupiter is een schim in de Tartarus.", "Jupiter woont altijd in zee.", "De goden hebben geen koning."],
+      tr: "Jupiter is (de) koning van de goden." },
+    { la: "Dei in Olympo habitant.", ok: "De goden wonen op de Olympus.",
+      bad: ["De goden wonen onder de aarde.", "De goden komen nooit op de Olympus.", "Op de Olympus is het altijd donker."],
+      tr: "(De) goden wonen op (de) Olympus." },
+    { la: "Frater Iovis sub terra vivit.", ok: "Een broer van Jupiter leeft onder de aarde.",
+      bad: ["Jupiter zelf leeft onder de aarde.", "De broer van Jupiter woont op de Olympus.", "Jupiter heeft geen broers."],
+      tr: "(Een) broer van Jupiter leeft onder (de) aarde." },
+    { la: "Tartarus locus obscurus est.", ok: "De Tartarus is een donkere plaats.",
+      bad: ["De Tartarus ligt op de Olympus.", "De Tartarus is een lichte, mooie plaats.", "In de Tartarus woont Jupiter."],
+      tr: "(De) Tartarus is (een) donkere plaats." },
+    { la: "Umbrae saepe huc veniunt.", ok: "Er komen dikwijls schimmen hierheen.",
+      bad: ["De schimmen komen nooit hierheen.", "De goden komen dikwijls hierheen.", "De schimmen gaan weg naar de Olympus."],
+      tr: "(De) schimmen komen dikwijls hierheen." }
+  ],
+  tekst2: [
+    { la: "Proserpina filia deae est.", ok: "Proserpina is de dochter van een godin.",
+      bad: ["Proserpina is de moeder van Jupiter.", "Proserpina is een koningin in de zee.", "Proserpina is de zus van Juno."],
+      tr: "Proserpina is (de) dochter van (de) godin." },
+    { la: "Iuno uxor Iovis est.", ok: "Juno is de vrouw van Jupiter.",
+      bad: ["Juno is de dochter van Jupiter.", "Juno is de moeder van Proserpina.", "Juno woont onder de aarde."],
+      tr: "Juno is (de) vrouw van Jupiter." },
+    { la: "In insula lacus est.", ok: "Op het eiland ligt een meer.",
+      bad: ["Op het eiland is geen water.", "Het eiland ligt midden in een bos.", "Op het eiland woont een koning."],
+      tr: "Op (het) eiland is (een) meer." },
+    { la: "Ibi albi cygni natant.", ok: "Daar zwemmen witte zwanen.",
+      bad: ["Daar spelen witte paarden.", "Daar bloeien witte bloemen.", "Daar zwemt het meisje."],
+      tr: "Daar zwemmen witte zwanen." },
+    { la: "Multi flores in silva florent.", ok: "In het bos bloeien veel bloemen.",
+      bad: ["In het bos zijn geen bloemen.", "Het meisje plukt bloemen op het eiland.", "Veel bomen bloeien in de zee."],
+      tr: "Veel bloemen bloeien in (het) bos." },
+    { la: "Puella in silva ludit.", ok: "Het meisje speelt in het bos.",
+      bad: ["Het meisje slaapt in het huis.", "Het meisje zwemt in het meer.", "De godin speelt met de zwanen."],
+      tr: "(Het) meisje speelt in (het) bos." }
+  ],
+  tekst3: [
+    { la: "Pluto curru per insulam errat.", ok: "Pluto zwerft in zijn wagen over het eiland.",
+      bad: ["Pluto zwemt naar het eiland.", "Pluto slaapt in zijn wagen.", "Pluto blijft onder de aarde."],
+      tr: "Pluto zwerft in zijn wagen over (het) eiland." },
+    { la: "Quattuor equi currum trahunt.", ok: "Vier paarden trekken de wagen.",
+      bad: ["Vier meisjes trekken de wagen.", "Eén paard trekt vier wagens.", "De paarden vluchten weg van de wagen."],
+      tr: "Vier paarden trekken (de) wagen." },
+    { la: "Proserpina et amicae flores legunt.", ok: "Proserpina en haar vriendinnen verzamelen bloemen.",
+      bad: ["Proserpina en haar vriendinnen zwemmen in het meer.", "Proserpina zoekt haar moeder.", "De vriendinnen geven Pluto bloemen."],
+      tr: "Proserpina en (haar) vriendinnen verzamelen bloemen." },
+    { la: "Pluto puellam videt et statim amat.", ok: "Pluto ziet het meisje en houdt meteen van haar.",
+      bad: ["Pluto ziet het meisje niet.", "Het meisje ziet Pluto en lacht.", "Pluto vlucht meteen weg."],
+      tr: "Pluto ziet (het) meisje en houdt meteen (van haar)." },
+    { la: "Puella fugere temptat, sed Pluto eam rapit.", ok: "Het meisje probeert te vluchten, maar Pluto rooft haar.",
+      bad: ["Het meisje vlucht weg en Pluto rijdt alleen verder.", "Pluto probeert te vluchten.", "Het meisje redt Pluto."],
+      tr: "(Het) meisje probeert te vluchten, maar Pluto rooft haar." },
+    { la: "Deinde Pluto hasta terram aperit; sub terram abeunt.", ok: "Pluto opent de aarde met zijn lans en ze verdwijnen onder de aarde.",
+      bad: ["Pluto gooit zijn lans in het meer.", "Pluto opent de deur van een huis.", "Ze vliegen samen naar de Olympus."],
+      tr: "Vervolgens opent Pluto met zijn lans (de) aarde; (zij) gaan weg onder (de) aarde." }
+  ],
+  tekst4: [
+    { la: "Pluto nostram filiam rapuit.", ok: "Pluto heeft onze dochter geroofd (zegt de moeder).",
+      bad: ["Pluto heeft onze dochter gered.", "Onze dochter heeft Pluto geroofd.", "Pluto geeft onze dochter terug."],
+      tr: "Pluto heeft onze dochter geroofd." },
+    { la: "Nunc Proserpina regina est et iuxta Plutonem in solio sedet.", ok: "Proserpina is nu koningin en zit naast Pluto op een troon.",
+      bad: ["Proserpina zit alleen op een troon in de zee.", "Pluto zit op de troon en Proserpina staat ervoor.", "Proserpina is nu weer thuis bij haar moeder."],
+      tr: "Nu is Proserpina koningin en zit naast Pluto op (een) troon." },
+    { la: "Mater dolet, nam filiam cupit.", ok: "De moeder is verdrietig, want ze wil haar dochter (terug).",
+      bad: ["De moeder is blij, want haar dochter is terug.", "De moeder wil Pluto helpen.", "De dochter is verdrietig om haar moeder."],
+      tr: "(De) moeder is verdrietig, want (zij) wil (haar) dochter." },
+    { la: "Iupiter consilium capit.", ok: "Jupiter neemt een besluit.",
+      bad: ["Jupiter neemt de dochter mee.", "Jupiter denkt helemaal niet na.", "Jupiter vraagt Pluto om raad."],
+      tr: "Jupiter neemt (een) besluit." },
+    { la: "Annum ex aequo dividit.", ok: "Hij verdeelt het jaar in gelijke delen.",
+      bad: ["Hij geeft het hele jaar aan Pluto.", "Hij verdeelt het koren onder de goden.", "Hij zegt dat een jaar zes maanden duurt."],
+      tr: "(Hij) verdeelt (het) jaar in gelijke delen." },
+    { la: "Sex menses Proserpina in terra est; tum mater gaudet et frumentum curat.", ok: "Zes maanden is Proserpina op aarde; dan is haar moeder blij en zorgt ze voor het koren.",
+      bad: ["Zes maanden is Proserpina onder de aarde en dan groeit er niets.", "De moeder is het hele jaar verdrietig.", "Proserpina zorgt zes maanden voor Pluto."],
+      tr: "Zes maanden is Proserpina op aarde; dan verheugt (de) moeder zich en zorgt voor (het) koren." }
+  ],
+  tekst5: [
+    { la: "Mille domos adeunt et hospitium petunt.", ok: "Ze gaan naar duizend huizen en vragen om onderdak.",
+      bad: ["Ze bouwen duizend huizen.", "Ze geven duizend mensen onderdak.", "Ze slapen in duizend huizen."],
+      tr: "(Zij) gaan naar duizend huizen en vragen onderdak." },
+    { la: "Sed nulla domus eos recipit.", ok: "Maar geen enkel huis neemt hen op.",
+      bad: ["Alle huizen nemen hen graag op.", "Zij willen zelf geen enkel huis in.", "Eén huis is dicht, de rest is open."],
+      tr: "Maar geen enkel huis neemt hen op." },
+    { la: "Tandem ad casam parvam veniunt et ianuam pulsant.", ok: "Eindelijk komen ze bij een klein hutje en kloppen op de deur.",
+      bad: ["Eindelijk vinden ze een groot paleis.", "Ze lopen het hutje voorbij.", "Ze breken de deur van het hutje open."],
+      tr: "Eindelijk komen (zij) bij (een) klein hutje en kloppen op (de) deur." },
+    { la: "Senex ianuam aperit et dicit: 'Salvete, advenae!'", ok: "Een oude man doet de deur open en begroet de vreemdelingen.",
+      bad: ["Een oude man doet de deur dicht en zegt niets.", "De vreemdelingen groeten de oude man en gaan weg.", "Een meisje doet de deur open."],
+      tr: "(Een) oude man opent (de) deur en zegt: 'Gegroet, vreemdelingen!'" },
+    { la: "Viatores fatigati sunt.", ok: "De reizigers zijn moe.",
+      bad: ["De reizigers zijn blij.", "De oude man is moe.", "De reizigers zijn nergens geweest."],
+      tr: "(De) reizigers zijn vermoeid." }
+  ],
+  tekst6: [
+    { la: "Dei praemium dare cupiunt.", ok: "De goden willen een beloning geven.",
+      bad: ["De goden willen een beloning krijgen.", "De goden willen meteen weggaan.", "De oude man wil de goden belonen."],
+      tr: "(De) goden willen (een) beloning geven." },
+    { la: "Senex et uxor sacerdotes in templo novo esse optant.", ok: "De oude man en zijn vrouw wensen priesters te zijn in de nieuwe tempel.",
+      bad: ["Ze wensen heel veel rijkdom.", "Ze wensen een nieuw huis bij het meer.", "Ze willen nooit priester worden."],
+      tr: "(De) oude man en (zijn) vrouw wensen priesters te zijn in (de) nieuwe tempel." },
+    { la: "Simul quoque vitam finire optant.", ok: "Ook wensen ze tegelijk te sterven.",
+      bad: ["Ze wensen lang en ieder apart te leven.", "Ze wensen dat de goden sterven.", "Ze wensen samen een tempel te bouwen."],
+      tr: "Ook wensen (zij) tegelijk (hun) leven te beëindigen." },
+    { la: "Optatum evenit.", ok: "De wens komt uit.",
+      bad: ["De wens komt niet uit.", "Ze vergeten hun wens.", "De goden veranderen de wens."],
+      tr: "(De) wens komt uit." },
+    { la: "Quodam die, dum ante templum stant, corpora eorum subito frondescunt.", ok: "Op een dag krijgen hun lichamen plotseling bladeren, terwijl ze voor de tempel staan.",
+      bad: ["Op een dag gaan ze de tempel binnen en slapen.", "Op een dag stort de tempel in.", "Hun kinderen krijgen plotseling bladeren."],
+      tr: "Op zekere dag, terwijl (zij) voor (de) tempel staan, krijgen hun lichamen plotseling bladeren." },
+    { la: "Cum ventus ramos movet, folia et nunc susurrant.", ok: "Als de wind door de takken waait, fluisteren de bladeren ook nu nog.",
+      bad: ["De wind breekt de takken af.", "De bladeren vallen af als het waait.", "De bomen zwijgen voor altijd."],
+      tr: "Wanneer (de) wind (de) takken beweegt, fluisteren (de) bladeren ook nu nog." }
+  ]
+};
+
+function storyFor(wk) {
+  return (wk && wk.seed && STORY_QUESTIONS[wk.seed]) || [];
+}
 
 function applySeeds() {
   db.seeded = db.seeded || [];
