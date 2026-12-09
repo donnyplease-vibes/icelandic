@@ -348,7 +348,8 @@ function renderWeek(id) {
     ["mc", "Latijn → Nederlands", "meerkeuze", true],
     ["type", "Nederlands → Latijn", "zelf typen", true],
     ["forms", "Stamtijden & vormen", withForms + " woorden met vormen", withForms > 0],
-    ["flash", "Overhoorkaartjes", "zelf nakijken", true]
+    ["flash", "Overhoorkaartjes Latijn → Nederlands", "zelf nakijken", true],
+    ["flash2", "Overhoorkaartjes Nederlands → Latijn", "zelf nakijken", true]
   ];
   modes.forEach(([mode, ttl, sub, enabled]) => {
     const b = document.createElement("button");
@@ -587,7 +588,7 @@ function startPractice(wk, mode) {
     review.forEach(r => queue.splice(Math.floor(Math.random() * (queue.length + 1)), 0, r));
   }
   ses = { wk, mode, queue, done: 0, total: queue.length, right: 0, wrong: 0, current: null, answered: false };
-  const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Overhoorkaartjes", story: "Het verhaal" };
+  const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Kaartjes Latijn → NL", flash2: "Kaartjes NL → Latijn", story: "Het verhaal" };
   show("s-practice", titles[mode] || "Oefenen",
     () => wk.id === "__all__" ? renderHome() : renderWeek(wk.id));
   nextQuestion();
@@ -704,7 +705,18 @@ function renderQuestion() {
       selfAssess();
     };
 
-  } else { // flash
+  } else if (mode === "flash2") { // card: Dutch on the front, Latin on the back
+    el.innerHTML += `<div class="qlabel">Overhoorkaartje — hoe zeg je dit in het Latijn?</div>
+      <div class="qask">${esc(w.nl)}</div>
+      <div class="reveal" id="rv"><span class="pill">tik op “Draai om”</span></div>`;
+    const check = mkBtn("Draai om");
+    check.onclick = () => {
+      $("#rv").innerHTML = `<div class="big">${esc(w.la)}</div>` +
+        (w.form ? `<div class="small lat">${esc(w.form)}</div>` : "");
+      selfAssess();
+    };
+
+  } else { // flash: Latin on the front, Dutch on the back
     el.innerHTML += `<div class="qlabel">Overhoorkaartje</div>
       <div class="qword">${esc(w.la)}</div>
       ${w.form ? `<div class="qsub lat">${esc(w.form)}</div>` : `<div style="height:8px"></div>`}
