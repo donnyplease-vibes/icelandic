@@ -146,6 +146,12 @@
   .tok.blue.sel { border-color: #2f6fb3; background: rgba(47,111,179,.12); }
   .tok.good { border-color: var(--ok); background: rgba(47,125,79,.14); color: var(--ok); }
   .tok.bad { border-color: var(--bad); background: rgba(194,64,47,.1); color: var(--bad); }
+  .buildans { min-height: 58px; border: 2px dashed var(--line); border-radius: 13px; padding: 6px; margin: 6px 0 10px; }
+  .buildans:empty::before { content: "tik de woorden in de goede volgorde"; color: var(--muted); font-size: 14px; padding: 10px 6px; display: block; }
+  .tok.used { visibility: hidden; }
+  .zinq { font-size: 21px; line-height: 1.45; margin: 4px 0 4px; }
+  .zinq b { background: rgba(31,78,95,.12); padding: 1px 4px; border-radius: 6px; }
+  .zinq .gap { display: inline-block; min-width: 70px; border-bottom: 3px solid var(--accent); }
 
   .result { text-align: center; padding: 30px 10px; }
   .result .big { font-size: 52px; }
@@ -1058,6 +1064,131 @@ const BEGRIPPEN = [
   ["voorzetsel", "woord als op, door, in, tussen; in het Latijn staat het woord erachter dan in de accusativus"]
 ];
 
+/* ---------- zinnen voor 'zinnen maken en invullen' ----------
+   la: Latijnse zin in kleine letters (namen met hoofdletter)
+   who: wie doet het (voor de uitleg bij het werkwoord)
+   parts: t = woordnummer in la; n + ci = zelfstandig naamwoord (CASES-nummer);
+          v + pi = werkwoord (persoon); imp + pl = gebiedende wijs (0 ev, 1 mv);
+          x = foute vormen om uit te kiezen (namen, voornaamwoorden, genitivus);
+          r = rol (ond, nwd, lv, vz, van), nl = het Nederlandse stuk dat vet wordt
+   pairs: woorden die vlak na elkaar moeten staan (voorzetsel + woord) */
+const ZIN_T = [
+  { nl: "Jupiter is de koning van de goden.", la: "Iupiter rex deorum est", who: "Jupiter",
+    parts: [{ t: 0, x: ["Iovem", "Iovis"], r: "ond", nl: "Jupiter" }, { t: 1, n: "rex", ci: 0, r: "nwd", nl: "de koning" },
+            { t: 2, x: ["deos", "dei", "deus"], r: "van", nl: "van de goden", lem: "deus (god)" }, { t: 3, v: "esse", pi: 2 }] },
+  { nl: "De goden wonen op de Olympus.", la: "dei in Olympo habitant", who: "de goden", pairs: [[1, 2]],
+    parts: [{ t: 0, n: "deus", ci: 2, r: "ond", nl: "De goden" }, { t: 3, v: "habitare", pi: 5 }] },
+  { nl: "Proserpina ziet de god.", la: "Proserpina deum videt", who: "Proserpina",
+    parts: [{ t: 0, x: ["Proserpinam", "Proserpinae"], r: "ond", nl: "Proserpina" }, { t: 1, n: "deus", ci: 1, r: "lv", nl: "de god" }, { t: 2, v: "vidēre", pi: 2 }] },
+  { nl: "De meisjes vrezen de god.", la: "puellae deum timent", who: "de meisjes",
+    parts: [{ t: 0, n: "puella", ci: 2, r: "ond", nl: "De meisjes" }, { t: 1, n: "deus", ci: 1, r: "lv", nl: "de god" }, { t: 2, v: "timēre", pi: 5 }] },
+  { nl: "Pluto zwerft over het eiland.", la: "Pluto per insulam errat", who: "Pluto", pairs: [[1, 2]],
+    parts: [{ t: 2, n: "insula", ci: 1, r: "vz", nl: "het eiland" }, { t: 3, v: "errare", pi: 2 }] },
+  { nl: "Vier paarden trekken de wagen.", la: "quattuor equi currum trahunt", who: "de paarden",
+    parts: [{ t: 1, n: "equus", ci: 2, r: "ond", nl: "paarden" }, { t: 2, x: [], r: "lv", nl: "de wagen" }, { t: 3, v: "trahere", pi: 5 }] },
+  { nl: "De vriendinnen horen het meisje.", la: "amicae puellam audiunt", who: "de vriendinnen",
+    parts: [{ t: 0, n: "amica", ci: 2, r: "ond", nl: "De vriendinnen" }, { t: 1, n: "puella", ci: 1, r: "lv", nl: "het meisje" }, { t: 2, v: "audire", pi: 5 }] },
+  { nl: "Ceres is de zus van Jupiter.", la: "Ceres soror Iovis est", who: "Ceres",
+    parts: [{ t: 1, n: "soror", ci: 0, r: "nwd", nl: "de zus" }, { t: 2, x: ["Iovem", "Iupiter"], r: "van", nl: "van Jupiter", lem: "Iupiter" }, { t: 3, v: "esse", pi: 2 }] },
+  { nl: "Ceres is de moeder van Proserpina.", la: "Ceres mater Proserpinae est", who: "Ceres",
+    parts: [{ t: 1, n: "mater", ci: 0, r: "nwd", nl: "de moeder" }, { t: 2, x: ["Proserpinam", "Proserpina"], r: "van", nl: "van Proserpina", lem: "Proserpina" }, { t: 3, v: "esse", pi: 2 }] },
+  { nl: "Jullie zijn de dochters van de koning.", la: "vos filiae regis estis", who: "jullie",
+    parts: [{ t: 1, n: "filia", ci: 2, r: "nwd", nl: "de dochters" }, { t: 2, x: ["regem", "rex", "reges"], r: "van", nl: "van de koning", lem: "rex (koning)" }, { t: 3, v: "esse", pi: 4 }] },
+  { nl: "De oude man opent de deur.", la: "senex ianuam aperit", who: "de oude man",
+    parts: [{ t: 0, n: "senex", ci: 0, r: "ond", nl: "De oude man" }, { t: 1, n: "ianua", ci: 1, r: "lv", nl: "de deur" }, { t: 2, v: "aperire", pi: 2 }] },
+  { nl: "De reizigers vragen om onderdak.", la: "viatores hospitium petunt", who: "de reizigers",
+    parts: [{ t: 0, n: "viator", ci: 2, r: "ond", nl: "De reizigers" }, { t: 1, n: "hospitium", ci: 1, r: "lv", nl: "onderdak" }, { t: 2, v: "petere", pi: 5 }] },
+  { nl: "Wij zijn vermoeid.", la: "fatigati sumus", who: "wij",
+    parts: [{ t: 1, v: "esse", pi: 3 }] },
+  { nl: "Jullie kunnen niet slapen.", la: "dormire non potestis", who: "jullie",
+    parts: [{ t: 2, v: "posse", pi: 4 }] },
+  { nl: "Ik zie bomen.", la: "arbores video", who: "ik",
+    parts: [{ t: 0, n: "arbor", ci: 3, r: "lv", nl: "bomen" }, { t: 1, v: "vidēre", pi: 0 }] },
+  { nl: "De wind beweegt de bladeren.", la: "ventus folia movet", who: "de wind",
+    parts: [{ t: 0, n: "ventus", ci: 0, r: "ond", nl: "De wind" }, { t: 1, n: "folium", ci: 3, r: "lv", nl: "de bladeren" }, { t: 2, v: "movēre", pi: 2 }] },
+  { nl: "De koning roept de slaven.", la: "rex servos vocat", who: "de koning",
+    parts: [{ t: 0, n: "rex", ci: 0, r: "ond", nl: "De koning" }, { t: 1, n: "servus", ci: 3, r: "lv", nl: "de slaven" }, { t: 2, v: "vocare", pi: 2 }] },
+  { nl: "Vriendinnen, red mij!", la: "amicae servate me", who: "jullie (de vriendinnen)", bang: true,
+    parts: [{ t: 1, imp: "servare", pl: 1 }, { t: 2, x: ["ego", "nos"], r: "lv", nl: "mij" }] },
+  { nl: "De priesters vereren de goden.", la: "sacerdotes deos colunt", who: "de priesters",
+    parts: [{ t: 0, n: "sacerdos", ci: 2, r: "ond", nl: "De priesters" }, { t: 1, n: "deus", ci: 3, r: "lv", nl: "de goden" }, { t: 2, v: "colere", pi: 5 }] },
+  { nl: "Het meisje verzamelt bloemen in het bos.", la: "puella flores in silva legit", who: "het meisje", pairs: [[2, 3]],
+    parts: [{ t: 0, n: "puella", ci: 0, r: "ond", nl: "Het meisje" }, { t: 1, n: "flos", ci: 3, r: "lv", nl: "bloemen" }, { t: 4, v: "legere", pi: 2 }] },
+  { nl: "De god trekt haar in de wagen.", la: "deus eam in currum trahit", who: "de god", pairs: [[2, 3]],
+    parts: [{ t: 0, n: "deus", ci: 0, r: "ond", nl: "De god" }, { t: 1, x: ["eas", "eum", "is"], r: "lv", nl: "haar" }, { t: 4, v: "trahere", pi: 2 }] }
+];
+const ROLE_CASE = { ond: "nominativus", nwd: "nominativus", lv: "accusativus", vz: "accusativus", van: "genitivus" };
+const ROLE_WHY = {
+  ond: "is het onderwerp (wie doet het?). Het onderwerp staat in de nominativus.",
+  nwd: "is het naamwoordelijk deel (wat er via 'zijn' over het onderwerp gezegd wordt). Dat staat ook in de nominativus.",
+  lv: "is het lijdend voorwerp (wie of wat ondergaat het?). Dat staat in de accusativus.",
+  vz: "staat na een voorzetsel als per of in (+ beweging). Dan gebruik je de accusativus.",
+  van: "is een 'van'-stuk. Daar heeft het Latijn een eigen naamval voor: de genitivus. Het is maar één woord, zonder voorzetsel. Je kent hem al van de vetgedrukte woorden in de woordenlijst (deorum = van de goden, Iovis = van Jupiter). De hele tabel leer je later."
+};
+const capFirst = w => w.charAt(0).toUpperCase() + w.slice(1);
+const lcDet = w => /^(De|Het) /.test(w) ? w.charAt(0).toLowerCase() + w.slice(1) : w;
+function zinLa(z, toks) {
+  const s = (toks || z.la.split(" ")).map((w, i) => i === 0 ? capFirst(w) : w).join(" ");
+  return s.replace(/^(Amicae) /, "$1, ") + (z.bang ? "!" : ".");
+}
+function zinPart(z, p) {
+  const tok = z.la.split(" ")[p.t];
+  let wrong = [], why = "";
+  if (p.n) {
+    const n = NOUN_LEX.find(x => x[0] === p.n), f = nounForms(n);
+    wrong = [...new Set(f.concat(p.n === "deus" ? ["deorum"] : []))].filter(w => w !== tok);
+    why = (tok === n[0] ? tok + " (" + n[2] + ") is de " : tok + " is " + n[0] + " (" + n[2] + ") in de ") + CASES[p.ci].replace("nom.", "nominativus").replace("acc.", "accusativus")
+      .replace(" ev", " enkelvoud").replace(" mv", " meervoud") + ": '" + lcDet(p.nl) + "' " + ROLE_WHY[p.r];
+  } else if (p.v) {
+    const sp = SPECIAL[plain(p.v)], f = sp ? sp.forms : verbForms(VERB_LEX.find(x => x[0] === p.v)).forms;
+    const other = p.pi < 3 ? p.pi + 3 : p.pi - 3;
+    wrong = [f[other]].concat(shuffle(f.filter((w, i) => i !== p.pi && i !== other)));
+    wrong = [...new Set(wrong)].filter(w => w !== tok);
+    why = "Wie doet het? " + capFirst(z.who) + ": de " + PERSONS[p.pi] + ". " + verbWhyPerson(tok, p.pi) + " Dus " + tok + " (van " + plain(p.v) + ").";
+  } else if (p.imp) {
+    const f = verbForms(VERB_LEX.find(x => x[0] === p.imp));
+    wrong = [f.imp[1 - p.pl], f.forms[2], f.forms[5]];
+    why = "Een bevel aan meer mensen (vriendinnen!): gebiedende wijs meervoud, " + tok + ". " + f.imp[0] + " is het bevel aan één persoon.";
+  } else {
+    wrong = p.x.slice();
+    why = p.r === "van" ? tok + " = '" + p.nl + "'. Het " + ROLE_WHY.van
+      : tok + " = '" + lcDet(p.nl) + "': dit " + ROLE_WHY[p.r];
+  }
+  return { tok, wrong, why };
+}
+function zinItems() {
+  const out = [];
+  ZIN_T.forEach((z, zi) => {
+    const toks = z.la.split(" ");
+    z.parts.forEach((p, pj) => {
+      const info = zinPart(z, p);
+      if (p.r) {
+        const bold = esc(z.nl).replace(esc(p.nl), "<b>" + esc(p.nl) + "</b>");
+        const caseWhy = "'" + lcDet(p.nl) + "' " + ROLE_WHY[p.r] + " In het Latijn: " + info.tok + " (" + zinLa(z) + ")";
+        out.push(mcQ("g:zin:" + zi + ":c" + pj, "Welke naamval gebruikt het Latijn voor het vetgedrukte stuk?", z.nl, ROLE_CASE[p.r], [],
+          caseWhy, { allOpts: ["nominativus", "accusativus", "genitivus"], sentHtml: `<div class="zinq">${bold}</div>` }));
+      }
+      if (info.wrong.length >= 2) {
+        const gap = toks.map((w, i) => i === p.t ? "@@" : w);
+        const laHtml = esc(zinLa(z, gap)).replace("@@", '<span class="gap"></span>');
+        out.push(mcQ("g:zin:" + zi + ":f" + pj, "Kies de juiste vorm", z.nl, info.tok, pick(info.wrong, 3), info.why,
+          { sentHtml: `<div class="zinq lat">${laHtml}</div><div class="qsub">${esc(z.nl)}</div>` }));
+      }
+    });
+    const traps = [];
+    z.parts.forEach(p => {
+      const w = zinPart(z, p).wrong.filter(x => !toks.includes(x));
+      if (w.length && traps.length < 3) traps.push(pick(w, 1)[0]);
+    });
+    out.push({ kind: "build", la: "g:zin:" + zi + ":b", label: "Maak de zin in het Latijn", prompt: z.nl, z, toks, traps,
+      ok: zinLa(z),
+      why: "Het werkwoord staat meestal achteraan, maar in het Latijn mag de volgorde vrij: de uitgangen vertellen wie wat doet." +
+        (z.pairs ? " Een voorzetsel staat wel altijd vlak vóór zijn woord." : "") +
+        (traps.length ? " Valkuilen waren: " + traps.join(", ") + "." : "") });
+  });
+  return out;
+}
+
 /* ---------- vraagjes maken ---------- */
 const mcQ = (id, label, prompt, ok, bad, why, extra) => Object.assign({ kind: "mc", la: id, label, prompt, ok, bad, why }, extra || {});
 const typeQ = (id, label, prompt, sub, accept, why) => ({ kind: "type", la: id, label, prompt, sub, accept, ok: accept[0], why });
@@ -1367,6 +1498,21 @@ const GRAM_TOPICS = [
     }
   },
   {
+    id: "zinnen", page: "blz. 53–92 · herhaling", title: "Zinnen maken en invullen",
+    html: `<p>Hier oefen je met hele zinnen, net als in Duolingo. Er zijn drie soorten vragen:</p>
+      <ul><li><b>Welke naamval?</b> Een Nederlandse zin met een vetgedrukt stuk. Welke naamval gebruikt het Latijn daarvoor?</li>
+        <li><b>Kies de juiste vorm.</b> In de Latijnse zin ontbreekt een woord. Welke vorm past?</li>
+        <li><b>Maak de zin.</b> Zet de woordblokjes in de goede volgorde. Er zitten foute vormen tussen als valkuil.</li></ul>
+      <table><tr><th>Rol in de zin</th><th>Naamval</th><th>Voorbeeld</th></tr>
+        <tr><td>onderwerp</td><td>nominativus</td><td><i>Puellae</i> deum timent.</td></tr>
+        <tr><td>naamwoordelijk deel</td><td>nominativus</td><td>Iupiter <i>rex</i> est.</td></tr>
+        <tr><td>lijdend voorwerp</td><td>accusativus</td><td>Senex <i>ianuam</i> aperit.</td></tr>
+        <tr><td>na per, in (+ beweging), inter …</td><td>accusativus</td><td>per <i>insulam</i></td></tr>
+        <tr><td>'van …'</td><td>genitivus</td><td>rex <i>deorum</i> = koning van de goden</td></tr></table>
+      <div class="gtip"><b>Vooruitblik: de genitivus.</b> 'Van de goden' is in het Latijn één woord: <i>deorum</i>. Je kent zulke woorden al uit de woordenlijst: <i>deorum</i> (van de goden), <i>Iovis</i> (van Jupiter). De hele tabel komt later; hier hoef je hem alleen te herkennen.</div>`,
+    items: zinItems
+  },
+  {
     id: "taal3", page: "blz. 85–92 · O", title: "Taaloefeningen: alles samen",
     html: `<p>De taaloefeningen achterin gooien alles door elkaar: naamvallen, groepen, personen, gebiedende wijs, <i>esse</i> en <i>posse</i>. Hier oefen je vooral het <b>herkennen</b>:</p>
       <ul><li>Is het een <b>naamwoord of een werkwoord</b>? Enkelvoud of meervoud?</li>
@@ -1474,7 +1620,7 @@ function leavePractice() {
 /* ---------- één grammaticavraag ---------- */
 function renderGramQ(el, q) {
   const explain = ok => grade(ok, q.okText || q.ok, q.why, "Uitleg");
-  const promptHtml = () => `<div class="${q.lat ? "qword" : "qask"}" style="${q.prompt.length > 26 ? "font-size:21px;line-height:1.35" : ""}">${q.longE ? longE(q.prompt) : esc(q.prompt)}</div>
+  const promptHtml = () => q.sentHtml ? q.sentHtml + `<div style="height:10px"></div>` : `<div class="${q.lat ? "qword" : "qask"}" style="${q.prompt.length > 26 ? "font-size:21px;line-height:1.35" : ""}">${q.longE ? longE(q.prompt) : esc(q.prompt)}</div>
       ${q.sub ? `<div class="qsub">${esc(q.sub)}</div>` : `<div style="height:10px"></div>`}`;
 
   if (q.kind === "mc" || q.kind === "multi") {
@@ -1564,6 +1710,45 @@ function renderGramQ(el, q) {
         else if (sel.has(i)) b.classList.add("bad");
       });
       explain(sel.size === q.want.length && q.want.every(k => sel.has(k)));
+    };
+
+  } else if (q.kind === "build") {
+    el.innerHTML += `<div class="qlabel">${esc(q.label)}</div><div class="zinq">${esc(q.prompt)}</div>`;
+    const ans = document.createElement("div");
+    ans.className = "toks buildans";
+    const bank = document.createElement("div");
+    bank.className = "toks";
+    const tiles = shuffle(q.toks.concat(q.traps));
+    const chosen = [];                                    // indexen in tiles
+    const redraw = () => {
+      ans.innerHTML = "";
+      chosen.forEach((k, pos) => {
+        const b = document.createElement("button");
+        b.className = "tok lat sel"; b.textContent = tiles[k];
+        b.onclick = () => { if (ses.answered) return; chosen.splice(pos, 1); redraw(); };
+        ans.appendChild(b);
+      });
+      bank.querySelectorAll(".tok").forEach((b, k) => b.classList.toggle("used", chosen.includes(k)));
+      check.toggleAttribute("disabled", chosen.length === 0);
+    };
+    tiles.forEach((w, k) => {
+      const b = document.createElement("button");
+      b.className = "tok lat"; b.textContent = w;
+      b.onclick = () => { if (ses.answered || chosen.includes(k)) return; chosen.push(k); redraw(); };
+      bank.appendChild(b);
+    });
+    el.appendChild(ans); el.appendChild(bank);
+    q.okText = q.ok;
+    const check = mkBtn("Nakijken", true);
+    check.onclick = () => {
+      if (ses.answered) return;
+      const got = chosen.map(k => tiles[k].toLowerCase());
+      const want = q.toks.map(w => w.toLowerCase());
+      let ok = got.length === want.length && got.slice().sort().join(" ") === want.slice().sort().join(" ");
+      (q.z.pairs || []).forEach(([a, b]) => { const i = got.indexOf(want[a]); if (i < 0 || got[i + 1] !== want[b]) ok = false; });
+      ans.querySelectorAll(".tok").forEach((b, i) => { b.classList.add("off"); b.classList.add(ok ? "good" : want.includes(got[i]) ? "sel" : "bad"); });
+      bank.querySelectorAll(".tok").forEach(b => b.classList.add("off"));
+      explain(ok);
     };
 
   } else if (q.kind === "type") {
