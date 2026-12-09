@@ -578,7 +578,9 @@ function startPractice(wk, mode) {
     if (!pool.length) return;
     // Least-known words first, then a light shuffle.
     pool = shuffle(pool).sort((a, b) => scoreOf(wk.id, a.la) - scoreOf(wk.id, b.la));
-    queue = pool.slice(0, 20);
+    // A week's round covers every word of that week; only the
+    // all-weeks mix is capped so a round stays a sensible length.
+    queue = wk.id === "__all__" ? pool.slice(0, 30) : pool;
     // Mix in a few words from earlier weeks, least-known first, and keep
     // a note of where each one comes from.
     const review = earlierWords(wk, mode).slice(0, REVIEW_COUNT);
