@@ -339,7 +339,10 @@ function renderWeek(id) {
       <div style="font-size:13px;color:var(--muted)">${wk.words.length} woorden · ${m}% gekend</div>
       <div class="bar" style="margin-top:9px"><span style="width:${m}%"></span></div>
     </div>
-    <h2 class="sec">Oefenen</h2>`;
+    <h2 class="sec">Oefenen</h2>
+    ${db.weeks.findIndex(w => w.id === wk.id) > 0
+      ? `<div class="hint" style="margin-top:-4px">Elke ronde bevat ook een paar woorden uit eerdere teksten (gemarkeerd met ↺).</div>`
+      : ""}`;
 
   const modes = [
     ["mc", "Latijn → Nederlands", "meerkeuze", true],
@@ -545,6 +548,24 @@ function chooseMode(wk) { startPractice(wk, "mc"); }
 
 function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+/* Words from the weeks that come before `wk` in the list, tagged with
+   their own week (_wk, _from) and sorted least-known first. */
+const REVIEW_COUNT = 6;
+function earlierWords(wk, mode) {
+  const idx = db.weeks.findIndex(w => w.id === wk.id);
+  if (idx <= 0) return [];
+  const here = new Set(wk.words.map(w => w.la));
+  let out = [];
+  db.weeks.slice(0, idx).forEach(prev => {
+    prev.words.forEach(w => {
+      if (here.has(w.la)) return;                 // same word is already in this week
+      if (mode === "forms" && !w.form) return;
+      out.push(Object.assign({ _wk: prev.id, _from: prev.name }, w));
+    });
+  });
+  return shuffle(out).sort((a, b) => scoreOf(a._wk, a.la) - scoreOf(b._wk, b.la));
+}
+
 function startPractice(wk, mode) {
   let queue;
   if (mode === "story") {
@@ -558,6 +579,10 @@ function startPractice(wk, mode) {
     // Least-known words first, then a light shuffle.
     pool = shuffle(pool).sort((a, b) => scoreOf(wk.id, a.la) - scoreOf(wk.id, b.la));
     queue = pool.slice(0, 20);
+    // Mix in a few words from earlier weeks, least-known first, and keep
+    // a note of where each one comes from.
+    const review = earlierWords(wk, mode).slice(0, REVIEW_COUNT);
+    review.forEach(r => queue.splice(Math.floor(Math.random() * (queue.length + 1)), 0, r));
   }
   ses = { wk, mode, queue, done: 0, total: queue.length, right: 0, wrong: 0, current: null, answered: false };
   const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Overhoorkaartjes", story: "Het verhaal" };
@@ -578,6 +603,9 @@ function renderQuestion() {
   const w = ses.current, mode = ses.mode, wk = ses.wk;
   const pct = ses.total ? Math.round(ses.done / (ses.done + ses.queue.length + 1) * 100) : 0;
   el.innerHTML = `<div class="qprog"><span style="width:${pct}%"></span></div>`;
+  if (w._from && mode !== "story") {
+    el.innerHTML += `<div style="margin:-6px 0 12px"><span class="pill">↺ herhaling uit ${esc(w._from)}</span></div>`;
+  }
 
   $("#foot").style.display = "";
   $("#foot").innerHTML = "";
@@ -617,7 +645,7 @@ function renderQuestion() {
     el.innerHTML += `<div class="qlabel">Wat betekent dit?</div>
       <div class="qword">${esc(w.la)}</div>
       ${w.form ? `<div class="qsub lat">${esc(w.form)}</div>` : `<div style="height:8px"></div>`}`;
-    const others = shuffle(wk.words.filter(x => x.la !== w.la)).slice(0, 3);
+    const others = shuffle(wk.words.filter(x => x.la !== w.la && x.nl !== w.nl)).slice(0, 3);
     const opts = shuffle([w, ...others]);
     const box = document.createElement("div");
     box.className = "choices";
