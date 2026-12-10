@@ -167,3 +167,10 @@ invuloefening van.
 > dat uit de vertaling volgt; gebruik correcte IJslandse spelling en verbuiging
 > (þ ð æ ö á é í ó ú ý); bij naamwoorden een correcte naamval. Geef het volledige
 > bijgewerkte JavaScript-bestand terug, beginnend met `window.ICELANDIC_DATA =`.
+
+## Latijn-app (GitHub Pages)
+
+De Latijn-trainer staat in de map `latijn/` (`index.html` + manifest, service worker en iconen).
+Online via GitHub Pages: **https://donnyplease-vibes.github.io/icelandic/latijn/**.
+Elke push naar de branch `claude/icelandic-learning-app-cup0a3` zet automatisch de nieuwste versie online.
+De app is als app te installeren (Android/Chrome: "Installeer als app"; iPhone: Deel → Zet op beginscherm) en werkt daarna ook offline.

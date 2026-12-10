@@ -2,7 +2,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
 <meta name="theme-color" content="#1f4e5f" />
 <title>Latijn — woordjes oefenen</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Latijn" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" href="icon-192.png" />
 <style>
   :root {
     --bg: #f5f7f8; --card: #ffffff; --ink: #17202a; --muted: #64727f;
@@ -293,6 +299,22 @@ function totalWords() { return db.weeks.reduce((a, w) => a + w.words.length, 0);
 /* =====================================================================
    HOME
    ===================================================================== */
+let installEvt = null;
+const isStandalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+function installCard(el) {
+  if (isStandalone() || !location.protocol.startsWith("http")) return;
+  if (installEvt) {
+    const b = document.createElement("button");
+    b.className = "btn ghost"; b.style.marginTop = "0";
+    b.textContent = "📲 Installeer als app";
+    b.onclick = async () => { installEvt.prompt(); await installEvt.userChoice.catch(() => {}); installEvt = null; renderHome(); };
+    el.appendChild(b);
+  } else if (isIOS()) {
+    el.insertAdjacentHTML("beforeend", `<div class="hint" style="margin:0 0 12px">📲 <b>Als app installeren:</b> tik in Safari op Deel (het vierkantje met pijl omhoog) en kies <b>Zet op beginscherm</b>.</div>`);
+  }
+}
+
 function renderHome() {
   const el = $("#s-home");
   $("#meta").textContent = db.weeks.length ? totalWords() + " woorden" : "";
@@ -312,6 +334,7 @@ function renderHome() {
     return;
   }
 
+  installCard(el);
   if (soWeek().words.length) {
     const so = document.createElement("button");
     so.className = "btn"; so.style.marginTop = "0";
@@ -2681,4 +2704,17 @@ function applySeeds() {
 
 applySeeds();
 renderHome();
+
+/* ---------- als app installeren (alleen als de site online staat) ---------- */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); installEvt = e;
+  if ($("#s-home").classList.contains("active")) renderHome();
+});
+window.addEventListener("appinstalled", () => {
+  installEvt = null;
+  if ($("#s-home").classList.contains("active")) renderHome();
+});
 </script>

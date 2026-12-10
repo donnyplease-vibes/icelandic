@@ -1,17 +1,13 @@
 name: Azure Static Web Apps CI/CD
 
+# Uitgezet: het Azure-account werkt niet meer. De site staat nu op GitHub Pages.
+# Alleen nog met de hand te starten (Actions → Run workflow) als Azure ooit terugkomt.
 on:
-  push:
-    branches:
-      - claude/icelandic-learning-app-cup0a3
-  pull_request:
-    types: [opened, synchronize, reopened, closed]
-    branches:
-      - claude/icelandic-learning-app-cup0a3
+  workflow_dispatch:
 
 jobs:
   build_and_deploy_job:
-    if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     name: Build and Deploy Job
     steps:
