@@ -306,6 +306,14 @@ function renderHome() {
     return;
   }
 
+  if (soWeek().words.length) {
+    const so = document.createElement("button");
+    so.className = "btn"; so.style.marginTop = "0";
+    so.textContent = "📝 SO: woordjes tekst 1–3 + grammatica";
+    so.onclick = renderSO;
+    el.appendChild(so);
+  }
+
   const h = document.createElement("h2");
   h.className = "sec"; h.textContent = "Weken";
   el.appendChild(h);
@@ -617,6 +625,7 @@ function startPractice(wk, mode) {
     // A week's round covers every word of that week; only the
     // all-weeks mix is capped so a round stays a sensible length.
     queue = wk.id === "__all__" ? pool.slice(0, 30) : pool;
+    if (wk.id === "__so__") queue = pool;
     // Mix in a few words from earlier weeks, least-known first, and keep
     // a note of where each one comes from.
     const review = earlierWords(wk, mode).slice(0, REVIEW_COUNT);
@@ -624,8 +633,7 @@ function startPractice(wk, mode) {
   }
   ses = { wk, mode, queue, done: 0, total: queue.length, right: 0, wrong: 0, current: null, answered: false };
   const titles = { mc: "Latijn → Nederlands", type: "Nederlands → Latijn", forms: "Stamtijden & vormen", flash: "Kaartjes Latijn → NL", flash2: "Kaartjes NL → Latijn", story: "Het verhaal" };
-  show("s-practice", titles[mode] || "Oefenen",
-    () => wk.id === "__all__" ? renderHome() : renderWeek(wk.id));
+  show("s-practice", titles[mode] || "Oefenen", leavePractice);
   nextQuestion();
 }
 
@@ -1063,6 +1071,26 @@ const NAAMVAL_ZINNEN = [
     "equos is accusativus meervoud (-os): de paarden worden geroepen. vocat is enkelvoud: één koning."],
   ["Viator templa videt.", "De reiziger ziet de tempels.", ["De tempels zien de reiziger.", "De reiziger ziet de tempel.", "De reizigers zien de tempels."],
     "templa is accusativus meervoud (groep 2b). videt is enkelvoud: één reiziger."],
+  ["Puella deum videt.", "Het meisje ziet de god.", ["De god ziet het meisje.", "Het meisje ziet de goden.", "De meisjes zien de god."],
+    "puella is nominativus (onderwerp), deum accusativus enkelvoud (lijdend voorwerp). videt is enkelvoud: één meisje."],
+  ["Deum puella videt.", "Het meisje ziet de god.", ["De god ziet het meisje.", "Het meisje ziet de goden.", "De meisjes zien de god."],
+    "Zelfde zin als 'Puella deum videt': de volgorde maakt in het Latijn niet uit. deum (-um) is accusativus, dus de god wordt gezien."],
+  ["Fratres sororem audiunt.", "De broers horen de zus.", ["De zus hoort de broers.", "De broer hoort de zussen.", "De broers horen de zussen."],
+    "fratres is nominativus meervoud (audiunt is meervoud), sororem accusativus enkelvoud (-em)."],
+  ["Filias mater vocat.", "De moeder roept de dochters.", ["De dochters roepen de moeder.", "De moeder roept de dochter.", "De moeders roepen de dochters."],
+    "filias (-as) is accusativus meervoud, ook al staat het vooraan. vocat is enkelvoud: één moeder roept."],
+  ["Amicae flores legunt.", "De vriendinnen verzamelen bloemen.", ["De bloemen verzamelen de vriendinnen.", "De vriendin verzamelt bloemen.", "De vriendinnen verzamelen een bloem."],
+    "amicae is nominativus meervoud, flores accusativus meervoud. legunt (-nt) is meervoud."],
+  ["Reges deas timent.", "De koningen vrezen de godinnen.", ["De godinnen vrezen de koningen.", "De koning vreest de godinnen.", "De koningen vrezen de godin."],
+    "deas (-as) is accusativus meervoud: de godinnen worden gevreesd. reges is dus het onderwerp."],
+  ["Dea reges videt.", "De godin ziet de koningen.", ["De koningen zien de godin.", "De godinnen zien de koning.", "De godin ziet de koning."],
+    "videt is enkelvoud, dus het onderwerp is dea (enkelvoud). reges is hier accusativus meervoud."],
+  ["Deus terram explorat.", "De god inspecteert de aarde.", ["De aarde inspecteert de god.", "De goden inspecteren de aarde.", "De god inspecteert de aardes."],
+    "deus is nominativus (onderwerp), terram accusativus enkelvoud (-am)."],
+  ["Equum puellae vident.", "De meisjes zien het paard.", ["Het paard ziet de meisjes.", "Het meisje ziet de paarden.", "De meisjes zien de paarden."],
+    "equum (-um) is accusativus enkelvoud. vident (-nt) is meervoud: puellae is het onderwerp."],
+  ["Pater per insulam errat.", "De vader zwerft over het eiland.", ["De vaders zwerven over het eiland.", "De vader zwerft over de eilanden.", "Het eiland zwerft rond de vader."],
+    "per + accusativus: per insulam = over het eiland. errat (-t) is enkelvoud."],
   ["Per silvam errant.", "Zij zwerven door het bos.", ["Hij zwerft door het bos.", "Zij zwerven door de bossen.", "Het bos zwerft rond."],
     "per + accusativus: per silvam = door het bos. errant (-nt) is meervoud: zij."]
 ];
@@ -1135,6 +1163,28 @@ const ZIN_T = [
   { nl: "De god trekt haar in de wagen.", la: "deus eam in currum trahit", who: "de god", pairs: [[2, 3]],
     parts: [{ t: 0, n: "deus", ci: 0, r: "ond", nl: "De god" }, { t: 1, x: ["eas", "eum", "is"], r: "lv", nl: "haar" }, { t: 4, v: "trahere", pi: 2 }] }
 ];
+const Z = (nl, la, who, parts, pairs) => ({ nl, la, who, parts, pairs });
+const N = (t, n, ci, r, nl) => ({ t, n, ci, r, nl }), V = (t, v, pi) => ({ t, v, pi });
+ZIN_T.push(
+  Z("Het meisje houdt van de rozen.", "puella rosas amat", "het meisje", [N(0, "puella", 0, "ond", "Het meisje"), N(1, "rosa", 3, "lv", "de rozen"), V(2, "amare", 2)]),
+  Z("De godin ziet de dochter.", "dea filiam videt", "de godin", [N(0, "dea", 0, "ond", "De godin"), N(1, "filia", 1, "lv", "de dochter"), V(2, "vidēre", 2)]),
+  Z("De broers horen de zus.", "fratres sororem audiunt", "de broers", [N(0, "frater", 2, "ond", "De broers"), N(1, "soror", 1, "lv", "de zus"), V(2, "audire", 5)]),
+  Z("De vader roept de dochters.", "pater filias vocat", "de vader", [N(0, "pater", 0, "ond", "De vader"), N(1, "filia", 3, "lv", "de dochters"), V(2, "vocare", 2)]),
+  Z("De vriendinnen verzamelen bloemen.", "amicae flores legunt", "de vriendinnen", [N(0, "amica", 2, "ond", "De vriendinnen"), N(1, "flos", 3, "lv", "bloemen"), V(2, "legere", 5)]),
+  Z("De paarden zwerven door het bos.", "equi per silvam errant", "de paarden", [N(0, "equus", 2, "ond", "De paarden"), N(2, "silva", 1, "vz", "het bos"), V(3, "errare", 5)], [[1, 2]]),
+  Z("De god inspecteert de aarde.", "deus terram explorat", "de god", [N(0, "deus", 0, "ond", "De god"), N(1, "terra", 1, "lv", "de aarde"), V(2, "explorare", 2)]),
+  Z("De moeder redt de dochter.", "mater filiam servat", "de moeder", [N(0, "mater", 0, "ond", "De moeder"), N(1, "filia", 1, "lv", "de dochter"), V(2, "servare", 2)]),
+  Z("De koningen gaan het bos binnen.", "reges silvam intrant", "de koningen", [N(0, "rex", 2, "ond", "De koningen"), N(1, "silva", 1, "lv", "het bos"), V(2, "intrare", 5)]),
+  Z("De goden zien de schimmen.", "dei umbras vident", "de goden", [N(0, "deus", 2, "ond", "De goden"), N(1, "umbra", 3, "lv", "de schimmen"), V(2, "vidēre", 5)]),
+  Z("Het paard komt het bos in.", "equus in silvam venit", "het paard", [N(0, "equus", 0, "ond", "Het paard"), N(2, "silva", 1, "vz", "het bos"), V(3, "venire", 2)], [[1, 2]]),
+  Z("De zus houdt van de broer.", "soror fratrem amat", "de zus", [N(0, "soror", 0, "ond", "De zus"), N(1, "frater", 1, "lv", "de broer"), V(2, "amare", 2)]),
+  Z("De godinnen zien de koningen.", "deae reges vident", "de godinnen", [N(0, "dea", 2, "ond", "De godinnen"), N(1, "rex", 3, "lv", "de koningen"), V(2, "vidēre", 5)]),
+  Z("De koning hoort de godinnen.", "rex deas audit", "de koning", [N(0, "rex", 0, "ond", "De koning"), N(1, "dea", 3, "lv", "de godinnen"), V(2, "audire", 2)]),
+  Z("De meester vreest de nacht.", "dominus noctem timet", "de meester", [N(0, "dominus", 0, "ond", "De meester"), N(1, "nox", 1, "lv", "de nacht"), V(2, "timēre", 2)]),
+  Z("De vrouwen verzamelen rozen.", "uxores rosas legunt", "de vrouwen", [N(0, "uxor", 2, "ond", "De vrouwen"), N(1, "rosa", 3, "lv", "rozen"), V(2, "legere", 5)]),
+  Z("De meisjes lachen.", "puellae rident", "de meisjes", [N(0, "puella", 2, "ond", "De meisjes"), V(1, "ridēre", 5)]),
+  Z("De vader leidt de paarden.", "pater equos ducit", "de vader", [N(0, "pater", 0, "ond", "De vader"), N(1, "equus", 3, "lv", "de paarden"), V(2, "ducere", 2)])
+);
 const ROLE_CASE = { ond: "nominativus", nwd: "nominativus", lv: "accusativus", vz: "accusativus", van: "genitivus" };
 const ROLE_WHY = {
   ond: "is het onderwerp (wie doet het?). Het onderwerp staat in de nominativus.",
@@ -1160,7 +1210,8 @@ function zinPart(z, p) {
   } else if (p.v) {
     const sp = SPECIAL[plain(p.v)], f = sp ? sp.forms : verbForms(VERB_LEX.find(x => x[0] === p.v)).forms;
     const other = p.pi < 3 ? p.pi + 3 : p.pi - 3;
-    wrong = [f[other]].concat(shuffle(f.filter((w, i) => i !== p.pi && i !== other)));
+    wrong = p.pi === 2 || p.pi === 5 ? [f[other], plain(p.v)]
+      : [f[other]].concat(shuffle(f.filter((w, i) => i !== p.pi && i !== other)));
     wrong = [...new Set(wrong)].filter(w => w !== tok);
     why = "Wie doet het? " + capFirst(z.who) + ": de " + PERSONS[p.pi] + ". " + verbWhyPerson(tok, p.pi) + " Dus " + tok + " (van " + plain(p.v) + ").";
   } else if (p.imp) {
@@ -1178,19 +1229,20 @@ function zinItems() {
   const out = [];
   ZIN_T.forEach((z, zi) => {
     const toks = z.la.split(" ");
+    const soPart = p => p.r !== "van" && !p.imp && !(p.v && p.pi !== 2 && p.pi !== 5);
     z.parts.forEach((p, pj) => {
-      const info = zinPart(z, p);
+      const info = zinPart(z, p), so = { so: soPart(p), soCat: p.v ? "v" : "n" };
       if (p.r) {
         const bold = esc(z.nl).replace(esc(p.nl), "<b>" + esc(p.nl) + "</b>");
         const caseWhy = "'" + lcDet(p.nl) + "' " + ROLE_WHY[p.r] + " In het Latijn: " + info.tok + " (" + zinLa(z) + ")";
         out.push(mcQ("g:zin:" + zi + ":c" + pj, "Welke naamval gebruikt het Latijn voor het vetgedrukte stuk?", z.nl, ROLE_CASE[p.r], [],
-          caseWhy, { allOpts: ["nominativus", "accusativus", "genitivus"], sentHtml: `<div class="zinq">${bold}</div>` }));
+          caseWhy, Object.assign({ allOpts: ["nominativus", "accusativus", "genitivus"], sentHtml: `<div class="zinq">${bold}</div>` }, so)));
       }
       if (info.wrong.length >= 2) {
         const gap = toks.map((w, i) => i === p.t ? "@@" : w);
         const laHtml = esc(zinLa(z, gap)).replace("@@", '<span class="gap"></span>');
         out.push(mcQ("g:zin:" + zi + ":f" + pj, "Kies de juiste vorm", z.nl, info.tok, pick(info.wrong, 3), info.why,
-          { latOpts: true, sentHtml: `<div class="zinq lat">${laHtml}</div><div class="qsub">${esc(z.nl)}</div>` }));
+          Object.assign({ latOpts: true, sentHtml: `<div class="zinq lat">${laHtml}</div><div class="qsub">${esc(z.nl)}</div>` }, so)));
       }
     });
     const traps = [];
@@ -1199,6 +1251,7 @@ function zinItems() {
       if (w.length && traps.length < 3) traps.push(pick(w, 1)[0]);
     });
     out.push({ kind: "build", la: "g:zin:" + zi + ":b", label: "Maak de zin in het Latijn", prompt: z.nl, z, toks, traps,
+      so: z.parts.every(soPart), soCat: "b",
       ok: zinLa(z),
       why: "Het werkwoord staat meestal achteraan, maar in het Latijn mag de volgorde vrij: de uitgangen vertellen wie wat doet." +
         (z.pairs ? " Een voorzetsel staat wel altijd vlak vóór zijn woord." : "") +
@@ -1365,7 +1418,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "accusativus", page: "blz. 72–73 · H", title: "De accusativus",
+    id: "accusativus", lvl: 3, page: "blz. 72–73 · H", title: "De accusativus",
     html: `<p>Een zelfstandig naamwoord kan in verschillende <b>naamvallen</b> staan. Je kent de <b>nominativus</b> (onderwerp). Nu komt de <b>accusativus</b>: de vorm voor het <b>lijdend voorwerp</b>, wie of wat de handeling 'ondergaat'.</p>
       <p>Voorbeeld met andere woorden: <i>Puella rosas patri dat</i> = het meisje geeft rozen aan de vader. <i>Puella</i> is onderwerp (wie geeft?), <i>rosas</i> is accusativus: wát wordt er gegeven?</p>
       <p>Het schema heeft nu vijf groepen: <b>1</b> (rosa), <b>2a</b> (dominus), <b>2b</b> (bellum, oorlog), <b>3a</b> (rex) en <b>3b</b> (nomen, naam). Groep 2 en 3 hebben twee soorten woorden die veel op elkaar lijken.</p>
@@ -1401,7 +1454,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "voorzetsels", page: "blz. 73 · K", title: "Voorzetsels",
+    id: "voorzetsels", lvl: 3, page: "blz. 73 · K", title: "Voorzetsels",
     html: `<p>De accusativus komt ook voor na <b>voorzetsels</b>: woorden als <i>op, door, in, tussen</i>. Het zelfstandig naamwoord dat erachter komt, staat dan in de accusativus.</p>
       <p>Je vertaalt gewoon de betekenis: de accusativus doet hier verder niets. <i>per silvam</i> = door het bos.</p>
       <p>Voorzetsels met de accusativus uit je woordenlijsten: <i>per</i> (over, door ... heen), <i>in</i> (in, naar binnen), <i>sub</i> (onder), <i>inter</i> (tussen), <i>iuxta</i> (naast), <i>ante</i> (voor).</p>`,
@@ -1409,7 +1462,7 @@ const GRAM_TOPICS = [
       label: "Tik op het voorzetsel én het woord in de accusativus", why: v[2] + "." }))
   },
   {
-    id: "taal2", page: "blz. 74–76 · L", title: "Taaloefeningen: naamvallen",
+    id: "taal2", lvl: 3, page: "blz. 74–76 · L", title: "Taaloefeningen: naamvallen",
     html: `<p>Hier oefen je alles van de accusativus door elkaar:</p>
       <ul><li>de <b>accusativus maken</b> (enkelvoud en meervoud),</li>
         <li>een vorm omzetten naar het <b>meervoud in dezelfde naamval</b>,</li>
@@ -1567,7 +1620,7 @@ function gramTopic(id) { return GRAM_TOPICS.find(t => t.id === id); }
    Een vraag met een Latijns woord dat daarna pas komt, valt weg. */
 const MODEL_WORDS = ["rosa", "dominus", "bellum", "rex", "nomen", "vocare", "terrere", "audire", "ducere"];
 const NAMES_BY_LVL = { 1: ["iupiter", "neptunus", "pluto", "mercurius", "iuno", "ceres", "olympus", "olympo", "tartarus"],
-  2: ["proserpina", "proserpinam"], 4: ["currum", "curru"], 5: ["philemon", "baucis"] };
+  2: ["proserpina", "proserpinam"], 3: ["currum", "curru"], 5: ["philemon", "baucis"] };
 const _known = {};
 function knownForms(lvl) {
   if (_known[lvl]) return _known[lvl];
@@ -1600,10 +1653,10 @@ function latWords(q) {
   if (q.latOpts) [q.ok].concat(q.bad).forEach(add);
   return out;
 }
-function gramItems(t) {
+function gramItems(t, lvl) {
   if (!t.items) return [];
-  const k = new Set(knownForms(t.lvl || SEED_WEEKS.length));
-  GRAM_TOPICS.slice(0, GRAM_TOPICS.indexOf(t) + 1).forEach(x => x.teach && x.teach().forEach(w => k.add(w)));
+  const k = new Set(knownForms(lvl || t.lvl || SEED_WEEKS.length));
+  if (!lvl) GRAM_TOPICS.slice(0, GRAM_TOPICS.indexOf(t) + 1).forEach(x => x.teach && x.teach().forEach(w => k.add(w)));
   return t.items().filter(q => latWords(q).every(w => k.has(w) || /^[(\-]/.test(w)));
 }
 function gramMastery(t) {
@@ -1662,19 +1715,81 @@ function renderGramTopic(id) {
 }
 
 function startGram(topicId) {
-  const all = topicId === "__mix__" ? GRAM_TOPICS.flatMap(gramItems) : gramItems(gramTopic(topicId));
+  const so = SO_SETS[topicId];
+  const all = so ? so.items() : topicId === "__mix__" ? GRAM_TOPICS.flatMap(t => gramItems(t)) : gramItems(gramTopic(topicId));
   const pool = shuffle(all).sort((a, b) => scoreOf(GRAM_ID, a.la) - scoreOf(GRAM_ID, b.la));
-  const queue = pool.slice(0, topicId === "__mix__" ? 15 : ROUND);
-  const title = topicId === "__mix__" ? "Grammatica door elkaar" : gramTopic(topicId).title;
+  const queue = pool.slice(0, so ? so.n : topicId === "__mix__" ? 15 : ROUND);
+  const title = so ? so.title : topicId === "__mix__" ? "Grammatica door elkaar" : gramTopic(topicId).title;
   ses = { wk: { id: GRAM_ID, name: title }, mode: "gram", topic: topicId, queue,
           done: 0, total: queue.length, right: 0, wrong: 0, current: null, answered: false };
   show("s-practice", title, leavePractice);
   nextQuestion();
 }
 
+/* ---------- SO: woordjes tekst 1-3 + grammatica ---------- */
+const SO_KEYS = ["tekst1", "tekst2", "tekst3"];
+function soWeek() {
+  return { id: "__so__", name: "Woordjes tekst 1–3",
+    words: db.weeks.filter(w => SO_KEYS.includes(w.seed)).flatMap(w => w.words.map(x => Object.assign({ _wk: w.id }, x))) };
+}
+const soT = id => gramItems(gramTopic(id), 3);
+const soNV = () => [].concat(soT("onderwerp"), soT("schema1"), soT("accusativus"), soT("voorzetsels"),
+  soT("taal2").filter(q => !/^g:t2:z\d/.test(q.la)), soT("taal1").filter(q => /^g:t1:[me]:/.test(q.la)),
+  soT("zinnen").filter(q => q.so && q.soCat === "n"));
+const soWW = () => [].concat(soT("werkwoorden").filter(q => /^g:ww:(3|s|v)/.test(q.la)),
+  soT("taal1").filter(q => /^g:t1:(w|evm)/.test(q.la)), soT("zinnen").filter(q => q.so && q.soCat === "v"));
+const soZin = () => [].concat(soT("taal2").filter(q => /^g:t2:z\d/.test(q.la)), soT("vertalen"),
+  soT("zinnen").filter(q => q.so && q.soCat === "b"));
+const SO_SETS = {
+  __so_nv__: { title: "Nominativus en accusativus", n: 15, items: soNV },
+  __so_ww__: { title: "Werkwoorden: -t en -nt", n: 12, items: soWW },
+  __so_zin__: { title: "Zinnen vertalen", n: 12, items: soZin },
+  __so__: { title: "Proef-SO grammatica", n: 20, items: () => soNV().concat(soWW(), soZin()) }
+};
+function renderSO() {
+  const el = $("#s-gram");
+  const wk = soWeek();
+  el.innerHTML = `<div class="card gtext"><p><b>Wat moet je kunnen?</b></p>
+      <ul><li>De <b>woordjes</b> van tekst 1, 2 en 3 (${wk.words.length} woorden).</li>
+        <li><b>Nominativus en accusativus</b> van groep 1, 2 en 3, enkelvoud en meervoud.</li>
+        <li>Werkwoorden: de uitgang van de <b>3e persoon enkelvoud (-t)</b> en <b>meervoud (-nt)</b>.</li>
+        <li><b>Zinnen vertalen</b>: zien wie het onderwerp is (nominativus) en wie het lijdend voorwerp (accusativus).</li></ul>
+      <div class="gtip"><b>Stappenplan bij een zin.</b> 1. Zoek het werkwoord: -t = één, -nt = meer. 2. Zoek het onderwerp: nominativus en hetzelfde getal als het werkwoord. 3. Zoek het lijdend voorwerp: een woord op -am, -um, -em, -as of -os is accusativus. Let op: -es (reges) en -a (bella) kunnen nominativus én accusativus zijn; dan beslist het werkwoord. 4. Dan pas vertalen, in goed Nederlands.</div></div>`;
+  const sec = t => { const h = document.createElement("h2"); h.className = "sec"; h.textContent = t; el.appendChild(h); };
+  const btn = (txt, fn, ghost) => { const b = document.createElement("button"); b.className = "btn" + (ghost ? " ghost" : ""); b.textContent = txt; b.onclick = fn; el.appendChild(b); };
+  sec("Woordjes tekst 1–3");
+  btn("Latijn → Nederlands (meerkeuze)", () => startPractice(soWeek(), "mc"));
+  btn("Nederlands → Latijn (typen)", () => startPractice(soWeek(), "type"), true);
+  btn("Kaartjes Latijn → NL", () => startPractice(soWeek(), "flash"), true);
+  btn("Kaartjes NL → Latijn", () => startPractice(soWeek(), "flash2"), true);
+  sec("Grammatica");
+  btn("Nominativus en accusativus", () => startGram("__so_nv__"), true);
+  btn("Werkwoorden: -t en -nt", () => startGram("__so_ww__"), true);
+  btn("Zinnen vertalen", () => startGram("__so_zin__"), true);
+  btn("📝 Proef-SO: alles door elkaar (20 vragen)", () => startGram("__so__"));
+  const box = document.createElement("div");
+  box.className = "card gtext reveal-box"; box.style.marginTop = "16px";
+  box.innerHTML = `<div class="hint" style="margin:0 0 10px">Probeer eerst zelf het schema op te schrijven. Kijk daarna of het klopt.</div>`;
+  const rb = document.createElement("button");
+  rb.className = "btn ghost"; rb.textContent = "👀 Overzicht voor de SO";
+  rb.onclick = () => { rb.remove(); const d = document.createElement("div"); d.innerHTML = `
+    <table><tr><th></th><th>groep 1</th><th>groep 2</th><th>groep 3</th></tr>
+      <tr><td>nom. ev</td><td>ros-a</td><td>domin-us</td><td>rex</td></tr>
+      <tr><td>acc. ev</td><td>ros-am</td><td>domin-um</td><td>reg-em</td></tr>
+      <tr><td>nom. mv</td><td>ros-ae</td><td>domin-i</td><td>reg-es</td></tr>
+      <tr><td>acc. mv</td><td>ros-as</td><td>domin-os</td><td>reg-es</td></tr></table>
+    <p style="margin-top:10px">Groep 2 heeft ook woorden als <i>bellum</i> (bellum, bellum, bella, bella) en groep 3 als <i>nomen</i> (nomen, nomen, nomina, nomina): daar zijn nominativus en accusativus gelijk.</p>
+    <table><tr><th></th><th>a-stam</th><th>e-stam</th><th>i-stam</th><th>mk-stam</th></tr>
+      <tr><td>3e ev (-t)</td><td>voca-t</td><td>terre-t</td><td>audi-t</td><td>duc-i-t</td></tr>
+      <tr><td>3e mv (-nt)</td><td>voca-nt</td><td>terre-nt</td><td>audi-u-nt</td><td>duc-u-nt</td></tr></table>`; box.appendChild(d); };
+  box.appendChild(rb); el.appendChild(box);
+  show("s-gram", "SO tekst 1–3", renderHome);
+}
+
 /* Waar "terug" naartoe gaat vanuit een oefenronde. */
 function leavePractice() {
-  if (ses && ses.mode === "gram") return ses.topic === "__mix__" ? renderGrammar() : renderGramTopic(ses.topic);
+  if (ses && ses.mode === "gram") return SO_SETS[ses.topic] ? renderSO() : ses.topic === "__mix__" ? renderGrammar() : renderGramTopic(ses.topic);
+  if (ses.wk.id === "__so__") return renderSO();
   return ses.wk.id === "__all__" ? renderHome() : renderWeek(ses.wk.id);
 }
 
