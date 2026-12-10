@@ -98,8 +98,14 @@
   /* ---- practice ---- */
   .qprog { height: 8px; background: var(--line); border-radius: 99px; overflow: hidden; margin-bottom: 18px; }
   .qprog > span { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
-  .qlabel { font-size: 11.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
-    font-weight: 800; margin-bottom: 10px; }
+  .qlabel { font-size: 16.5px; line-height: 1.35; color: var(--ink); font-weight: 750; margin-bottom: 12px;
+    background: rgba(31,78,95,.09); border-left: 5px solid var(--accent); border-radius: 10px; padding: 9px 12px; }
+  .uitleg { background: var(--card); border: 2px solid var(--accent); border-radius: 14px; padding: 12px 14px;
+    margin: 0 0 12px; font-size: 16px; line-height: 1.5; color: var(--ink); }
+  .uitleg .uh { display: block; font-weight: 800; color: var(--accent); margin-bottom: 4px; font-size: 15px; }
+  .uitleg.bad { border-color: var(--bad); box-shadow: 0 0 0 4px rgba(194,64,47,.1); }
+  .uitleg.bad .uh { color: var(--bad); }
+  #s-practice .gtip { font-size: 15.5px; line-height: 1.5; padding: 11px 13px; border-left-width: 5px; }
   .qword { font-family: var(--serif); font-size: 30px; font-weight: 600; line-height: 1.2; margin-bottom: 4px; }
   .qsub { font-size: 14px; color: var(--muted); margin-bottom: 18px; }
   .qask { font-size: 22px; font-weight: 700; margin-bottom: 18px; }
@@ -638,6 +644,7 @@ function startPractice(wk, mode) {
 }
 
 function nextQuestion() {
+  if (ses.lockUntil && Date.now() < ses.lockUntil) return;
   if (!ses.queue.length) return finishPractice();
   ses.current = ses.queue.shift();
   ses.answered = false;
@@ -812,6 +819,7 @@ function record(ok) {
   }
 }
 
+let READ_DELAY = 2500;
 function grade(ok, answerText, translation, label) {
   ses.answered = true;
   record(ok);
@@ -822,17 +830,22 @@ function grade(ok, answerText, translation, label) {
   el.appendChild(fb);
   if (translation) {
     const tr = document.createElement("div");
-    tr.className = "hint";
-    tr.style.margin = "0 0 12px";
-    tr.innerHTML = `<b>${label || "Vertaling"}:</b> ${esc(translation)}`;
+    tr.className = "uitleg" + (ok ? "" : " bad");
+    tr.innerHTML = `<span class="uh">${label === "Uitleg" ? "📖 " : ""}${esc(label || "Vertaling")}</span>${esc(translation)}`;
     el.appendChild(tr);
+    if (!ok) setTimeout(() => tr.scrollIntoView({ behavior: "smooth", block: "center" }), 50);
   }
   $("#foot").innerHTML = "";
   const cont = document.createElement("button");
   cont.className = "btn ok"; cont.textContent = "Volgende";
   cont.onclick = nextQuestion;
   $("#foot").appendChild(cont);
-  cont.focus();
+  // Bij een fout met uitleg: eerst even lezen voordat je verder kunt.
+  if (!ok && translation && ses.mode === "gram") {
+    ses.lockUntil = Date.now() + READ_DELAY;
+    cont.setAttribute("disabled", ""); cont.textContent = "Lees eerst de uitleg…";
+    setTimeout(() => { cont.removeAttribute("disabled"); cont.textContent = "Volgende"; cont.focus(); }, READ_DELAY);
+  } else cont.focus();
 }
 
 function finishPractice() {
@@ -1924,7 +1937,12 @@ const ROLE_TIP = {
 function diagnose(q, given) {
   const id = q.la || "", first = Array.isArray(given) ? given[0] : given;
   const opts = q.allOpts || [];
-  if (opts.includes("genitivus")) return { cat: q.role === "vz" ? "vz" : "nv", tip: ROLE_TIP[q.role] };
+  if (opts.includes("genitivus")) {
+    const use = { nominativus: "De nominativus is alleen voor het onderwerp (wie doet het?) en voor het naamwoordelijk deel (na est/sunt).",
+      accusativus: "De accusativus is voor het lijdend voorwerp (wie of wat ondergaat het?) en na per, sub en in (+ beweging).",
+      genitivus: "De genitivus is alleen voor een 'van ...'-stuk, zoals deorum (van de goden)." };
+    return { cat: q.role === "vz" ? "vz" : "nv", tip: "Je koos de " + first + ". " + (use[first] || "") + " Past dat bij '" + lcDet(((q.sentHtml || "").match(/<b>(.*?)<\/b>/) || ["", "dit stuk"])[1]) + "'? Nee, dus: " + q.ok + "." };
+  }
   if (q.kind === "multi") {
     const g = given || [];
     if (q.want.length > 1 && g.length && g.every(x => q.want.includes(x)))
