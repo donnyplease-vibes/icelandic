@@ -868,7 +868,7 @@ const NOUN_LEX = [
   ["umbra", "1", "schim"], ["regina", "1", "koningin"], ["casa", "1", "hutje"], ["ianua", "1", "deur"],
   ["hasta", "1", "lans"], ["vita", "1", "leven"], ["sera", "1", "grendel"], ["advena", "1", "vreemdeling"],
   ["dominus", "2a", "meester"], ["deus", "2a", "god"], ["equus", "2a", "paard"], ["annus", "2a", "jaar"],
-  ["ventus", "2a", "wind"], ["ramus", "2a", "tak"], ["servus", "2a", "slaaf"], ["locus", "2a", "plaats"],
+  ["ventus", "2a", "wind"], ["ramus", "2a", "tak"], ["locus", "2a", "plaats"],
   ["bellum", "2b", "oorlog"], ["templum", "2b", "tempel"], ["consilium", "2b", "besluit, plan"],
   ["frumentum", "2b", "koren"], ["praemium", "2b", "beloning"], ["folium", "2b", "blad"],
   ["optatum", "2b", "wens"], ["hospitium", "2b", "onderdak"],
@@ -949,6 +949,14 @@ const PRON = [
 
 /* ---------- vaste oefenstof ---------- */
 const VERTAAL = [
+  ["Dei in Olympo habitant.", "De goden wonen op de Olympus.", ["Goden op Olympus wonen.", "De god woont op de Olympus.", "De goden op de Olympus wonen."],
+    "dei en habitant zijn allebei meervoud: de goden wonen. Het werkwoord haal je naar de tweede plek."],
+  ["Neptunus et Pluto fratres sunt.", "Neptunus en Pluto zijn broers.", ["Neptunus en Pluto broers zijn.", "Neptunus en Pluto is een broer.", "Broers zijn Neptunus en Pluto zijn."],
+    "sunt (zij zijn) staat achteraan; in het Nederlands komt 'zijn' op de tweede plek."],
+  ["Ibi semper nox est.", "Daar is het altijd nacht.", ["Daar altijd nacht is.", "Hier is het nooit nacht.", "Daar zijn altijd nachten."],
+    "ibi = daar, semper = altijd, nox = nacht. In het Nederlands zeg je 'het is nacht'."],
+  ["Pluto sub terra vivit.", "Pluto leeft onder de aarde.", ["Pluto onder de aarde leeft.", "Pluto woont op de aarde.", "Onder Pluto leeft de aarde."],
+    "vivit = hij leeft (enkelvoud, -t). sub terra = onder de aarde."],
   ["Mercurius nuntius est.", "Mercurius is een bode.", ["Mercurius bode is.", "Mercurius is de bode is.", "Een Mercurius is bode."],
     "Het Latijn heeft geen lidwoorden: je kiest zelf 'een'. Het werkwoord (est) staat achteraan; in het Nederlands zet je het op de tweede plek."],
   ["Neptunus saepe in mari est.", "Neptunus is dikwijls in de zee.", ["Neptunus dikwijls in zee is.", "Neptunus dikwijls is in zee is.", "De Neptunus is in een zee dikwijls."],
@@ -975,6 +983,8 @@ const WS_ITEMS = [
   ["obscurus", "donker", 2], ["multi", "veel", 2], ["parva (casa parva)", "klein (klein hutje)", 2], ["fatigati", "vermoeid", 2],
   ["in", "in, op", 3], ["sub", "onder", 3], ["per", "over, door ... heen", 3], ["inter", "tussen", 3], ["iuxta", "naast", 3], ["ante", "voor", 3],
   ["semper", "altijd", 4], ["saepe", "dikwijls", 4], ["ibi", "daar", 4], ["huc", "hierheen", 4], ["statim", "meteen", 4], ["nusquam", "nergens", 4], ["tandem", "eindelijk", 4],
+  ["est", "(hij/zij/het) is", 0], ["habitat", "(hij/zij) woont", 0], ["venire", "komen", 0], ["rex", "koning", 1], ["umbra", "schim", 1], ["locus", "plaats", 1],
+  ["hic", "hier", 4], ["non", "niet", 4],
   ["et", "en", 5], ["sed", "maar", 5], ["nam", "want", 5], ["enim", "want", 5], ["dum", "terwijl", 5], ["cum", "wanneer", 5]
 ];
 const STAM_ITEMS = [
@@ -983,7 +993,9 @@ const STAM_ITEMS = [
   ["fratres", 5, "meervoud (frater, fratres)"], ["noctes", 4, "meervoud. In nox zie je de stam noct- niet"],
   ["flores", 4, "meervoud (flos, flores)"], ["puellae", 5, "meervoud (puella → puellae)"], ["equi", 3, "meervoud (equus → equi)"],
   ["vocat", 4, "3e persoon enkelvoud: hij/zij roept"], ["vocant", 4, "3e persoon meervoud: zij roepen"],
-  ["habitat", 6, "3e persoon enkelvoud: hij/zij woont"], ["videt", 4, "3e persoon enkelvoud: hij/zij ziet"],
+  ["habitat", 6, "3e persoon enkelvoud: hij/zij woont"], ["habitant", 6, "3e persoon meervoud: zij wonen"],
+  ["umbrae", 4, "meervoud (umbra → umbrae)"], ["dei", 2, "meervoud (deus → dei)"], ["vivit", 3, "3e persoon enkelvoud: hij/zij leeft"],
+  ["veniunt", 4, "3e persoon meervoud: zij komen (stam veni-)"], ["terrae", 4, "meervoud (terra → terrae)"], ["videt", 4, "3e persoon enkelvoud: hij/zij ziet"],
   ["florent", 5, "3e persoon meervoud: zij bloeien"], ["audit", 4, "3e persoon enkelvoud: hij/zij hoort"]
 ];
 // zinnen: [Latijnse woorden, vraag voor onderwerp, onderwerp, naamwoordelijk deel, lijdend voorwerp]
@@ -993,6 +1005,12 @@ const ZINNEN = [
   ["Neptunus et Pluto dei sunt", "wie zijn goden?", [0, 1, 2], [3], null],
   ["Tartarus locus obscurus est", "wat is een donkere plaats?", [0], [1, 2], null],
   ["Umbrae huc veniunt", "wie komen hierheen?", [0], null, null],
+  ["Iupiter rex deorum est", "wie is de koning van de goden?", [0], [1, 2], null],
+  ["Neptunus et Pluto fratres Iovis sunt", "wie zijn broers van Jupiter?", [0, 1, 2], [3, 4], null],
+  ["Dei in Olympo habitant", "wie wonen op de Olympus?", [0], null, null],
+  ["Neptunus semper in mari vivit", "wie leeft altijd in zee?", [0], null, null],
+  ["Tartarus sub terra est", "wat is onder de aarde?", [0], null, null],
+  ["Iupiter et fratres dei sunt", "wie zijn goden?", [0, 1, 2], [3], null],
   ["Quattuor equi currum trahunt", "wie trekken de wagen?", [0, 1], null, [2]],
   ["Proserpina deum videt", "wie ziet de god?", [0], null, [1]],
   ["Amicae eam audiunt", "wie horen haar?", [0], null, [1]],
@@ -1041,8 +1059,8 @@ const NAAMVAL_ZINNEN = [
     "deae is nominativus meervoud (servant is meervoud), puellam accusativus enkelvoud."],
   ["Pater filias vocat.", "De vader roept de dochters.", ["De dochters roepen de vader.", "De vader roept de dochter.", "De vaders roepen de dochters."],
     "filias is accusativus meervoud (-as). vocat is enkelvoud: één vader."],
-  ["Dominus servos vocat.", "De meester roept de slaven.", ["De slaven roepen de meester.", "De meester roept de slaaf.", "De meesters roepen de slaaf."],
-    "servos is accusativus meervoud (-os): de slaven worden geroepen."],
+  ["Rex equos vocat.", "De koning roept de paarden.", ["De paarden roepen de koning.", "De koning roept het paard.", "De koningen roepen het paard."],
+    "equos is accusativus meervoud (-os): de paarden worden geroepen. vocat is enkelvoud: één koning."],
   ["Viator templa videt.", "De reiziger ziet de tempels.", ["De tempels zien de reiziger.", "De reiziger ziet de tempel.", "De reizigers zien de tempels."],
     "templa is accusativus meervoud (groep 2b). videt is enkelvoud: één reiziger."],
   ["Per silvam errant.", "Zij zwerven door het bos.", ["Hij zwerft door het bos.", "Zij zwerven door de bossen.", "Het bos zwerft rond."],
@@ -1092,8 +1110,8 @@ const ZIN_T = [
     parts: [{ t: 1, n: "soror", ci: 0, r: "nwd", nl: "de zus" }, { t: 2, x: ["Iovem", "Iupiter"], r: "van", nl: "van Jupiter", lem: "Iupiter" }, { t: 3, v: "esse", pi: 2 }] },
   { nl: "Ceres is de moeder van Proserpina.", la: "Ceres mater Proserpinae est", who: "Ceres",
     parts: [{ t: 1, n: "mater", ci: 0, r: "nwd", nl: "de moeder" }, { t: 2, x: ["Proserpinam", "Proserpina"], r: "van", nl: "van Proserpina", lem: "Proserpina" }, { t: 3, v: "esse", pi: 2 }] },
-  { nl: "Jullie zijn de dochters van de koning.", la: "vos filiae regis estis", who: "jullie",
-    parts: [{ t: 1, n: "filia", ci: 2, r: "nwd", nl: "de dochters" }, { t: 2, x: ["regem", "rex", "reges"], r: "van", nl: "van de koning", lem: "rex (koning)" }, { t: 3, v: "esse", pi: 4 }] },
+  { nl: "Jullie zijn de dochters van Jupiter.", la: "vos filiae Iovis estis", who: "jullie",
+    parts: [{ t: 1, n: "filia", ci: 2, r: "nwd", nl: "de dochters" }, { t: 2, x: ["Iovem", "Iupiter"], r: "van", nl: "van Jupiter", lem: "Iupiter" }, { t: 3, v: "esse", pi: 4 }] },
   { nl: "De oude man opent de deur.", la: "senex ianuam aperit", who: "de oude man",
     parts: [{ t: 0, n: "senex", ci: 0, r: "ond", nl: "De oude man" }, { t: 1, n: "ianua", ci: 1, r: "lv", nl: "de deur" }, { t: 2, v: "aperire", pi: 2 }] },
   { nl: "De reizigers vragen om onderdak.", la: "viatores hospitium petunt", who: "de reizigers",
@@ -1106,8 +1124,8 @@ const ZIN_T = [
     parts: [{ t: 0, n: "arbor", ci: 3, r: "lv", nl: "bomen" }, { t: 1, v: "vidēre", pi: 0 }] },
   { nl: "De wind beweegt de bladeren.", la: "ventus folia movet", who: "de wind",
     parts: [{ t: 0, n: "ventus", ci: 0, r: "ond", nl: "De wind" }, { t: 1, n: "folium", ci: 3, r: "lv", nl: "de bladeren" }, { t: 2, v: "movēre", pi: 2 }] },
-  { nl: "De koning roept de slaven.", la: "rex servos vocat", who: "de koning",
-    parts: [{ t: 0, n: "rex", ci: 0, r: "ond", nl: "De koning" }, { t: 1, n: "servus", ci: 3, r: "lv", nl: "de slaven" }, { t: 2, v: "vocare", pi: 2 }] },
+  { nl: "De koning roept de paarden.", la: "rex equos vocat", who: "de koning",
+    parts: [{ t: 0, n: "rex", ci: 0, r: "ond", nl: "De koning" }, { t: 1, n: "equus", ci: 3, r: "lv", nl: "de paarden" }, { t: 2, v: "vocare", pi: 2 }] },
   { nl: "Vriendinnen, red mij!", la: "amicae servate me", who: "jullie (de vriendinnen)", bang: true,
     parts: [{ t: 1, imp: "servare", pl: 1 }, { t: 2, x: ["ego", "nos"], r: "lv", nl: "mij" }] },
   { nl: "De priesters vereren de goden.", la: "sacerdotes deos colunt", who: "de priesters",
@@ -1172,7 +1190,7 @@ function zinItems() {
         const gap = toks.map((w, i) => i === p.t ? "@@" : w);
         const laHtml = esc(zinLa(z, gap)).replace("@@", '<span class="gap"></span>');
         out.push(mcQ("g:zin:" + zi + ":f" + pj, "Kies de juiste vorm", z.nl, info.tok, pick(info.wrong, 3), info.why,
-          { sentHtml: `<div class="zinq lat">${laHtml}</div><div class="qsub">${esc(z.nl)}</div>` }));
+          { latOpts: true, sentHtml: `<div class="zinq lat">${laHtml}</div><div class="qsub">${esc(z.nl)}</div>` }));
       }
     });
     const traps = [];
@@ -1204,7 +1222,7 @@ function groupWhy13(n) {
 
 const GRAM_TOPICS = [
   {
-    id: "vertalen", page: "blz. 53", title: "Een Latijnse zin vertalen",
+    id: "vertalen", lvl: 1, page: "blz. 53", title: "Een Latijnse zin vertalen",
     html: `<p>Een paar dingen werken in het Latijn anders dan in het Nederlands:</p>
       <ul><li><b>Geen lidwoorden.</b> Er is geen <i>de</i>, <i>het</i> of <i>een</i>. Die kies je zelf.</li>
         <li><b>Het werkwoord staat vaak achteraan.</b> Eerst de hele zin lezen, dan pas vertalen.</li>
@@ -1214,7 +1232,7 @@ const GRAM_TOPICS = [
     items: () => VERTAAL.map((v, i) => mcQ("g:vert:" + i, "Welke vertaling is goed Nederlands?", v[0], v[1], v[2], v[3], { lat: true }))
   },
   {
-    id: "woordsoorten", page: "blz. 54 · C", title: "Woordsoorten",
+    id: "woordsoorten", lvl: 1, page: "blz. 54 · C", title: "Woordsoorten",
     html: `<table><tr><th>Woordsoort</th><th>Wat doet het?</th><th>Voorbeeld</th></tr>
         <tr><td>werkwoord</td><td>zegt wat iemand doet of wat er gebeurt</td><td>lopen, woont, is</td></tr>
         <tr><td>zelfstandig naamwoord</td><td>persoon, dier, ding, plek of idee</td><td>koning, zee, nacht</td></tr>
@@ -1227,7 +1245,7 @@ const GRAM_TOPICS = [
       { sub: w[1], allOpts: WS, lat: true }))
   },
   {
-    id: "stam", page: "blz. 54–55 · D", title: "Stam en uitgang",
+    id: "stam", lvl: 1, page: "blz. 54–55 · D", title: "Stam en uitgang",
     html: `<p>In het Latijn zegt vooral <b>het einde van het woord</b> wie wat doet. Daarom kijk je naar twee stukken:</p>
       <ul><li>De <b>stam</b> blijft hetzelfde. Daar zit de betekenis in.</li>
         <li>De <b>uitgang</b> verandert en vertelt extra dingen, bijvoorbeeld één of meer.</li></ul>
@@ -1238,7 +1256,7 @@ const GRAM_TOPICS = [
     items: () => STAM_ITEMS.map((s, i) => ({ kind: "tapL", la: "g:stam:" + i, word: s[0], cut: s[1], note: s[2] }))
   },
   {
-    id: "onderwerp", page: "blz. 55 · D", title: "Onderwerp, nominativus en naamwoordelijk deel",
+    id: "onderwerp", lvl: 1, page: "blz. 55 · D", title: "Onderwerp, nominativus en naamwoordelijk deel",
     html: `<p>Het <b>onderwerp</b> is wie of wat iets doet. Vraag: <b>wie of wat + het werkwoord?</b> 'De hond blaft': wie blaft? De hond.</p>
       <p>De <b>nominativus</b> is de vorm voor het onderwerp. Het is ook de vorm uit de woordenlijst.</p>
       <div class="gtip"><b>Tip.</b> Meervoudig onderwerp, meervoudig werkwoord: 'de honden blaffen'.</div>
@@ -1256,7 +1274,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "schema1", page: "blz. 55 · D", title: "Het schema: groep 1, 2 en 3",
+    id: "schema1", lvl: 1, page: "blz. 55 · D", title: "Het schema: groep 1, 2 en 3",
     html: `<p>Er zijn drie groepen zelfstandige naamwoorden, elk met een vast voorbeeldwoord: <b>rosa</b> (roos), <b>dominus</b> (meester) en <b>rex</b> (koning). <b>Onthoud ook de betekenis van de voorbeeldwoorden.</b></p>
       <ul><li>Eén vorm in de lijst, eindigt op <b>-a</b> → groep 1</li>
         <li>Eén vorm, eindigt op <b>-us</b> → groep 2</li>
@@ -1274,7 +1292,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "werkwoorden", page: "blz. 56–57 · E", title: "Werkwoorden: personen en de vier stammen",
+    id: "werkwoorden", lvl: 1, page: "blz. 56–57 · E", title: "Werkwoorden: personen en de vier stammen",
     html: `<p>Werkwoorden hebben een stam en een uitgang. De <b>infinitivus</b> is het hele werkwoord (<i>wonen</i>, <i>habitare</i>). In de woordenlijst staat hij onder de vervoegde vorm.</p>
       <p>Regelmatige werkwoorden volgen vaste regels. Sommige doen hun eigen ding, zoals <i>est</i> en <i>esse</i> (net als Nederlands 'is' en 'zijn').</p>
       <p>De <b>persoon</b>: 1e = wie praat, 2e = tegen wie je praat, 3e = over wie je praat. Elk met enkelvoud en meervoud.</p>
@@ -1306,7 +1324,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "tekst2", page: "blz. 58–59", title: "Tips bij tekst 2",
+    id: "tekst2", lvl: 2, page: "blz. 58–59", title: "Tips bij tekst 2",
     html: `<ul><li>Woorden als <i>Iovis</i>, <i>Iunonis</i> en <i>Proserpinae</i> betekenen 'van ...' (vetgedrukt in de woordenlijst).</li>
         <li>In zin 6 ontbreekt in het tweede deel <i>est</i>. Denk het erbij, zoals in 'Ik drink thee, mijn zus koffie'.</li>
         <li><i>ubi</i> betekent 'waar' en begint een nieuw stukje zin.</li>
@@ -1316,7 +1334,7 @@ const GRAM_TOPICS = [
       <p class="hint">De zinnen van tekst 2 oefen je bij <b>Tekst 2 → Het verhaal</b>.</p>`
   },
   {
-    id: "taal1", page: "blz. 59–60 · F", title: "Taaloefeningen: meervoud en enkelvoud",
+    id: "taal1", lvl: 2, page: "blz. 59–60 · F", title: "Taaloefeningen: meervoud en enkelvoud",
     html: `<p><b>Stappenplan</b> voor het meervoud van een zelfstandig naamwoord:</p>
       <ol><li>Zoek het woord op in de woordenlijst.</li>
         <li>Twee vormen? Dan groep 3 en het meervoud staat er al. Eén vorm? Kijk naar het einde.</li>
@@ -1448,7 +1466,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "esse", page: "blz. 79", title: "Esse en posse",
+    id: "esse", teach: () => SPECIAL.posse.forms.concat(["posse"]), page: "blz. 79", title: "Esse en posse",
     html: `<p><b>Zijn</b> is onregelmatig in het Nederlands, en <i>esse</i> in het Latijn ook. Ook <i>posse</i> (kunnen) is onregelmatig. Die rijtjes moet je <b>uit je hoofd leren</b>.</p>
       <div class="gtip"><b>Tip.</b> Kijk goed: in <i>posse</i> zit <i>esse</i> verstopt. Waar het rijtje van <i>esse</i> met een s begint, staat bij <i>posse</i> pos-; bij een e staat pot-.</div>`,
     reveal: { label: "Controleer je rijtjes", note: "Vul eerst de rijtjes op blz. 79 zelf in.",
@@ -1467,7 +1485,7 @@ const GRAM_TOPICS = [
     }
   },
   {
-    id: "voornaamwoorden", page: "blz. 80 · N", title: "Persoonlijke voornaamwoorden",
+    id: "voornaamwoorden", teach: () => PRON.map(p => p[0]), page: "blz. 80 · N", title: "Persoonlijke voornaamwoorden",
     html: `<p>Persoonlijke voornaamwoorden zoals <i>ik, jij, zij</i> hoef je in het Latijn niet te gebruiken als onderwerp: de uitgang van het werkwoord zegt al wie het doet.</p>
       <p>Ze bestaan wel, ook in de nominativus. Als <b>lijdend voorwerp</b> staan ze in de <b>accusativus</b>. Voorbeeld: <i>(ego) eam video</i> = ik zie haar.</p>
       <div class="gtip"><b>Tip.</b> Bij hij/zij/het zie je weer de uitgangen van rosa en dominus: <i>eum</i> lijkt op dominum, <i>eam</i> op rosam, <i>eos</i> op dominos, <i>eas</i> op rosas.</div>`,
@@ -1544,7 +1562,50 @@ const GRAM_TOPICS = [
 ];
 
 function gramTopic(id) { return GRAM_TOPICS.find(t => t.id === id); }
-function gramItems(t) { return t.items ? t.items() : []; }
+/* ---------- alleen woorden die al geleerd zijn ----------
+   Elk onderdeel heeft lvl = t/m welke tekst de woorden bekend zijn.
+   Een vraag met een Latijns woord dat daarna pas komt, valt weg. */
+const MODEL_WORDS = ["rosa", "dominus", "bellum", "rex", "nomen", "vocare", "terrere", "audire", "ducere"];
+const NAMES_BY_LVL = { 1: ["iupiter", "neptunus", "pluto", "mercurius", "iuno", "ceres", "olympus", "olympo", "tartarus"],
+  2: ["proserpina", "proserpinam"], 4: ["currum", "curru"], 5: ["philemon", "baucis"] };
+const _known = {};
+function knownForms(lvl) {
+  if (_known[lvl]) return _known[lvl];
+  const k = new Set(MODEL_WORDS);
+  SEED_WEEKS.slice(0, lvl).forEach(w => w.list.split("\n").forEach(line => {
+    const left = line.split("=")[0];
+    left.toLowerCase().split(/[\s,;\/()!?.]+/).forEach(x => x && k.add(plain(x)));
+  }));
+  Object.keys(NAMES_BY_LVL).forEach(l => { if (+l <= lvl) NAMES_BY_LVL[l].forEach(x => k.add(x)); });
+  NOUN_LEX.forEach(n => { const f = nounForms(n); if (f.some(x => k.has(x))) f.forEach(x => k.add(x)); });
+  VERB_LEX.forEach(v => {
+    const f = verbForms(v), all = f.forms.concat(f.imp, [plain(v[0])]);
+    if (all.some(x => k.has(x))) all.forEach(x => k.add(x));
+  });
+  Object.entries(SPECIAL).forEach(([inf, sp]) => {
+    const all = sp.forms.concat(sp.imp || [], [inf]);
+    if (all.some(x => k.has(x))) all.forEach(x => k.add(x));
+  });
+  return (_known[lvl] = k);
+}
+function latWords(q) {
+  const out = [];
+  const add = str => str && String(str).toLowerCase().split(/[\s,;!?.]+/).forEach(x => x && out.push(plain(x)));
+  if (q.lat || q.kind === "type") add(q.prompt);
+  if (q.toks) q.toks.forEach(add);
+  if (q.traps) q.traps.forEach(add);
+  if (q.word) add(q.word);
+  if (q.ctx) add(q.ctx);
+  if (q.kind === "type") q.accept.forEach(add);
+  if (q.latOpts) [q.ok].concat(q.bad).forEach(add);
+  return out;
+}
+function gramItems(t) {
+  if (!t.items) return [];
+  const k = new Set(knownForms(t.lvl || SEED_WEEKS.length));
+  GRAM_TOPICS.slice(0, GRAM_TOPICS.indexOf(t) + 1).forEach(x => x.teach && x.teach().forEach(w => k.add(w)));
+  return t.items().filter(q => latWords(q).every(w => k.has(w) || /^[(\-]/.test(w)));
+}
 function gramMastery(t) {
   const items = gramItems(t);
   if (!items.length) return null;
@@ -1579,7 +1640,7 @@ function renderGrammar() {
 function renderGramTopic(id) {
   const t = gramTopic(id);
   const el = $("#s-gram");
-  el.innerHTML = `<div style="margin-bottom:10px"><span class="pill">${esc(t.page)}</span></div><div class="card gtext">${t.html}</div>`;
+  el.innerHTML = `<div style="margin-bottom:10px"><span class="pill">${esc(t.page)}</span>${t.lvl ? ` <span class="pill">woorden t/m tekst ${t.lvl}</span>` : ""}</div><div class="card gtext">${t.html}</div>`;
   if (t.reveal) {
     const box = document.createElement("div");
     box.className = "card gtext reveal-box";
