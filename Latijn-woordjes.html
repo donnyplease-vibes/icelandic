@@ -803,7 +803,13 @@ function record(ok) {
   const wkId = ses.current._wk || ses.wk.id;
   bump(wkId, ses.current.la, ok);
   if (ok) { ses.right++; ses.done++; }
-  else { ses.wrong++; ses.queue.push(ses.current); } // wrong words come back
+  else {
+    ses.wrong++; ses.queue.push(ses.current);                // wrong words come back
+    if (ses.mode !== "gram" && ses.mode !== "story") {
+      ses.wrongWords = ses.wrongWords || new Map();
+      ses.wrongWords.set(wkId + "|" + ses.current.la, Object.assign({ _wk: wkId }, ses.current));
+    }
+  }
 }
 
 function grade(ok, answerText, translation, label) {
@@ -844,6 +850,7 @@ function finishPractice() {
         <div><div class="v">${pct}%</div><div class="l">score</div></div>
       </div>
     </div>`;
+  adviceBox(el);
   const again = document.createElement("button");
   again.className = "btn"; again.textContent = "Nog een ronde";
   again.onclick = () => ses.mode === "gram" ? startGram(ses.topic) : startPractice(ses.wk, ses.mode);
@@ -888,6 +895,7 @@ const NOUN_LEX = [
 ];
 const CASES = ["nom. ev", "acc. ev", "nom. mv", "acc. mv"];
 const GROUP_NAME = { "1": "groep 1 (rosa)", "2a": "groep 2a (dominus)", "2b": "groep 2b (bellum)", "3a": "groep 3a (rex)", "3b": "groep 3b (nomen)" };
+const GROUP_SHORT = { "1": "groep 1", "2a": "groep 2a", "2b": "groep 2b", "3a": "groep 3a", "3b": "groep 3b" };
 const GROUP_EX = { "1": "rosa, rosam, rosae, rosas", "2a": "dominus, dominum, domini, dominos",
   "2b": "bellum, bellum, bella, bella", "3a": "rex, regem, reges, reges", "3b": "nomen, nomen, nomina, nomina" };
 
@@ -1231,7 +1239,7 @@ function zinItems() {
     const toks = z.la.split(" ");
     const soPart = p => p.r !== "van" && !p.imp && !(p.v && p.pi !== 2 && p.pi !== 5);
     z.parts.forEach((p, pj) => {
-      const info = zinPart(z, p), so = { so: soPart(p), soCat: p.v ? "v" : "n" };
+      const info = zinPart(z, p), so = { so: soPart(p), soCat: p.v ? "v" : "n", role: p.r };
       if (p.r) {
         const bold = esc(z.nl).replace(esc(p.nl), "<b>" + esc(p.nl) + "</b>");
         const caseWhy = "'" + lcDet(p.nl) + "' " + ROLE_WHY[p.r] + " In het Latijn: " + info.tok + " (" + zinLa(z) + ")";
@@ -1338,7 +1346,7 @@ const GRAM_TOPICS = [
         <tr><td>nom. ev</td><td>ros-a</td><td>domin-us</td><td>rex</td></tr><tr><td>nom. mv</td><td>ros-ae</td><td>domin-i</td><td>reg-es</td></tr>
         <tr><td>betekenis</td><td>roos</td><td>meester</td><td>koning</td></tr></table>` },
     items: () => {
-      const opts = ["groep 1 (rosa)", "groep 2 (dominus)", "groep 3 (rex)"];
+      const opts = ["groep 1", "groep 2", "groep 3"];
       const gi = { "1": 0, "2a": 1, "3a": 2 };
       return NOUN_LEX.filter(n => n[1] in gi).map(n => mcQ("g:sch1:" + n[0], "In welke groep hoort dit woord?",
         n[1] === "3a" ? n[0] + ", " + nounForms(n)[2] : n[0], opts[gi[n[1]]], [], groupWhy13(n), { sub: n[2], allOpts: opts, lat: true }));
@@ -1442,8 +1450,8 @@ const GRAM_TOPICS = [
             why: form + " is " + cs.join(" én ") + " van " + n[0] + " (" + GROUP_NAME[n[1]] + ": " + GROUP_EX[n[1]] + ")." });
         });
         out.push(mcQ("g:acc:g:" + n[0], "Uit welke groep komt deze vorm?", pick([f[1], f[3]], 1)[0],
-          GROUP_NAME[n[1]], [], n[0] + " hoort bij " + GROUP_NAME[n[1]] + " (" + GROUP_EX[n[1]] + ").",
-          { sub: n[2], allOpts: Object.values(GROUP_NAME), lat: true }));
+          GROUP_SHORT[n[1]], [], n[0] + " hoort bij " + GROUP_NAME[n[1]] + " (" + GROUP_EX[n[1]] + ").",
+          { sub: n[2], allOpts: Object.values(GROUP_SHORT), lat: true }));
       });
       ZINNEN.filter(z => z[4]).forEach((z, i) => {
         const t = z[0].split(" ");
@@ -1657,7 +1665,7 @@ function gramItems(t, lvl) {
   if (!t.items) return [];
   const k = new Set(knownForms(lvl || t.lvl || SEED_WEEKS.length));
   if (!lvl) GRAM_TOPICS.slice(0, GRAM_TOPICS.indexOf(t) + 1).forEach(x => x.teach && x.teach().forEach(w => k.add(w)));
-  return t.items().filter(q => latWords(q).every(w => k.has(w) || /^[(\-]/.test(w)));
+  return t.items().filter(q => latWords(q).every(w => k.has(w) || /^[(\-]/.test(w))).map(q => Object.assign(q, { _topic: t.id }));
 }
 function gramMastery(t) {
   const items = gramItems(t);
@@ -1789,13 +1797,231 @@ function renderSO() {
 /* Waar "terug" naartoe gaat vanuit een oefenronde. */
 function leavePractice() {
   if (ses && ses.mode === "gram") return SO_SETS[ses.topic] ? renderSO() : ses.topic === "__mix__" ? renderGrammar() : renderGramTopic(ses.topic);
+  if (ses.wk.back) return ses.wk.back();
   if (ses.wk.id === "__so__") return renderSO();
   return ses.wk.id === "__all__" ? renderHome() : renderWeek(ses.wk.id);
 }
 
+/* =====================================================================
+   FOUTEN HERKENNEN EN TIPS GEVEN
+   Bij een fout kijkt diagnose() wát er misging (naamval, getal, groep,
+   stam, rol in de zin ...). Dat komt als tip onder de uitleg, en het
+   wordt per ronde geteld zodat het resultaatscherm kan zeggen waar je
+   nog het beste op kunt oefenen.
+   ===================================================================== */
+const CAT = {
+  nv:        { name: "Nominativus of accusativus kiezen", so: "__so_nv__", topic: "accusativus" },
+  getal:     { name: "Enkelvoud en meervoud van zelfstandige naamwoorden", so: "__so_nv__", topic: "taal1" },
+  getalww:   { name: "Werkwoord: -t (één) of -nt (meer)", so: "__so_ww__", topic: "werkwoorden" },
+  wwstam:    { name: "Werkwoordstammen en tussenletters (audiunt, ducit)", so: "__so_ww__", topic: "werkwoorden" },
+  personen:  { name: "De zes personen (-o, -s, -t, -mus, -tis, -nt)", so: "__so_ww__", topic: "personen" },
+  groep:     { name: "Welke groep, en de uitgangen van die groep", so: "__so_nv__", topic: "schema1" },
+  groepstam: { name: "De stam van groep 3 (rex, reges → reg-)", so: "__so_nv__", topic: "taal1" },
+  rol:       { name: "Onderwerp en lijdend voorwerp in een zin", so: "__so_zin__", topic: "taal2" },
+  vz:        { name: "Voorzetsel + accusativus", so: "__so_nv__", topic: "voorzetsels" },
+  vertalen:  { name: "Goed Nederlands maken bij het vertalen", so: "__so_zin__", topic: "vertalen" },
+  stam:      { name: "Stam en uitgang", so: "__so_nv__", topic: "stam" }
+};
+const caseName = ci => (ci % 2 ? "accusativus" : "nominativus") + (ci < 2 ? " enkelvoud" : " meervoud");
+
+/* Alle manieren waarop een Latijnse vorm te verklaren is. */
+function formInfo(w) {
+  w = plain(String(w).toLowerCase().trim());
+  const out = [];
+  NOUN_LEX.forEach(n => nounForms(n).forEach((f, ci) => { if (f === w) out.push({ t: "n", lem: n[0], n, ci }); }));
+  if (w === "deorum") out.push({ t: "g", lem: "deus" });
+  VERB_LEX.forEach(v => {
+    const f = verbForms(v), lem = plain(v[0]);
+    f.forms.forEach((x, pi) => { if (x === w) out.push({ t: "v", lem, v, pi }); });
+    if (lem === w) out.push({ t: "inf", lem, v });
+  });
+  Object.entries(SPECIAL).forEach(([inf, sp]) => {
+    sp.forms.forEach((x, pi) => { if (x === w) out.push({ t: "v", lem: inf, pi }); });
+    if (inf === w) out.push({ t: "inf", lem: inf });
+  });
+  return out;
+}
+function lemmaOf(w) {
+  w = plain(String(w).toLowerCase().trim());
+  const f = formInfo(w);
+  if (f.length) return f[0];
+  // onbekende (verkeerd gespelde) vorm: zoek het woord waar het het meest op lijkt
+  let best = null, bs = 0;
+  NOUN_LEX.forEach(n => { const st = nounForms(n)[2].slice(0, -2); if (w.startsWith(st) || w.startsWith(n[0].slice(0, -2))) { const sc = st.length; if (sc > bs) { bs = sc; best = { t: "n?", lem: n[0], n }; } } });
+  VERB_LEX.forEach(v => { const st = plain(v[0]).slice(0, -3); if (w.startsWith(st) && st.length > bs) { bs = st.length; best = { t: "v?", lem: plain(v[0]), v }; } });
+  return best;
+}
+function editDist(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+
+/* Vergelijk een gegeven Latijnse vorm met de goede vorm. */
+function diagForm(given, correct) {
+  const g = plain(String(given || "").toLowerCase().trim()), c = plain(String(correct).toLowerCase().trim());
+  if (!g || g === c) return null;
+  const cs = formInfo(c), gs = formInfo(g);
+  for (const ci of cs) for (const gi of gs) {
+    if (ci.lem !== gi.lem) continue;
+    if (ci.t === "n" && gi.t === "n") {
+      const sameNum = (ci.ci < 2) === (gi.ci < 2), sameCase = ci.ci % 2 === gi.ci % 2;
+      if (!sameCase && sameNum) return { cat: "nv", tip: ci.ci % 2
+        ? `Je koos de nominativus (${g}), maar hier hoort de accusativus (${c}). De accusativus gebruik je voor het lijdend voorwerp (wie of wat ondergaat het?) en na per, sub en in (+ beweging).`
+        : `Je koos de accusativus (${g}), maar hier hoort de nominativus (${c}). Het onderwerp (wie doet het?) en het naamwoordelijk deel (na est/sunt) staan in de nominativus.` };
+      if (sameCase && !sameNum) return { cat: "getal", tip: `Goede naamval, maar verkeerd getal: ${c} is ${ci.ci < 2 ? "enkelvoud" : "meervoud"}. Kijk goed: gaat het om één of om meer? ${ci.n ? "(" + GROUP_NAME[ci.n[1]] + ": " + GROUP_EX[ci.n[1]] + ")" : ""}` };
+      if (!sameCase && !sameNum) return { cat: "nv", tip: `Zowel de naamval als het getal klopt niet. Nodig is de ${caseName(ci.ci)}: ${c}. Vraag eerst: onderwerp of lijdend voorwerp? Dan: één of meer?` };
+    }
+    if (ci.t === "v" && gi.t === "v") {
+      if (ci.pi % 3 === gi.pi % 3) return { cat: "getalww", tip: `Wie doet het? ${ci.pi === 2 ? "Eén persoon of ding: dan eindigt het werkwoord op -t" : ci.pi === 5 ? "Meer personen of dingen: dan eindigt het werkwoord op -nt" : "Let op enkelvoud of meervoud"}. Goed is ${c}.` };
+      return { cat: "personen", tip: `Kijk naar de uitgang: -o (ik), -s (jij), -t (hij/zij), -mus (wij), -tis (jullie), -nt (zij). Hier hoort de ${PERSONS[ci.pi]}: ${c}.` };
+    }
+    if (ci.t === "v" && gi.t === "inf") return { cat: "getalww", tip: `${g} is de infinitivus (het hele werkwoord, 'te ...'). In een zin met een onderwerp heb je een vervoegde vorm nodig: -t voor één, -nt voor meer. Goed is ${c}.` };
+  }
+  if (cs.length && cs[0].t === "g") return { cat: "nv", tip: `'van de goden' is in het Latijn één woord: deorum (genitivus). Geen voorzetsel, geen nominativus of accusativus.` };
+  const c0 = cs[0] || lemmaOf(c);
+  if (c0 && (c0.t === "n" || c0.t === "n?") && c0.n) {
+    const n = c0.n;
+    if (n[1][0] === "3" && n[3] !== n[0] && g.startsWith(n[0]) && !g.startsWith(n[3]))
+      return { cat: "groepstam", tip: `Bij groep 3 zie je de stam niet in de eerste vorm. Haal hem uit de tweede vorm: ${n[0]}, ${nounForms(n)[2]} → stam ${n[3]}-. Dus ${c}.` };
+    if (!gs.length && editDist(g, c) === 1) return { cat: "groep", tip: `Bijna goed! Let op de letters van de uitgang: ${c}. ${n[0]} hoort bij ${GROUP_NAME[n[1]]}: ${GROUP_EX[n[1]]}.` };
+    return { cat: "groep", tip: `${n[0]} hoort bij ${GROUP_NAME[n[1]]}. Gebruik de uitgangen van het voorbeeldwoord: ${GROUP_EX[n[1]]}.` };
+  }
+  if (c0 && (c0.t === "v" || c0.t === "v?" || c0.t === "inf") && c0.v) {
+    const st = c0.v[1];
+    if (st === "i" && /int$/.test(g) && !/iunt$/.test(g)) return { cat: "wwstam", tip: `Bij de i-stam komt er in de 3e persoon meervoud een u bij: audi-u-nt. Dus ${c}.` };
+    if (st === "mk") return { cat: "wwstam", tip: `${plain(c0.v[0])} heeft een mk-stam (korte e in de infinitivus). Dan komt er een tussenletter: duc-i-t, duc-u-nt. Dus ${c}.` };
+    if (/nt$/.test(g) !== /nt$/.test(c)) return { cat: "getalww", tip: `-t is enkelvoud (één), -nt is meervoud (meer). Goed is ${c}.` };
+    return { cat: "wwstam", tip: `Kijk naar de stam (de letter vlak voor -re in ${plain(c0.v[0])}): ${STAM_NAME[st]}. Goed is ${c}.` };
+  }
+  if (editDist(g, c) <= 1) return { cat: null, tip: `Bijna goed! Let op de spelling: ${c}.` };
+  return null;
+}
+
+/* Nederlandse vertaling: rollen omgedraaid, of het getal fout? */
+function diagVert(given, ok) {
+  const nouns = s => [...s.toLowerCase().matchAll(/\b(?:de|het|een)\s+([a-zë]+)/g)].map(m => m[1]);
+  const g = nouns(given), o = nouns(ok);
+  if (g.length === 2 && o.length === 2 && g[0] === o[1] && g[1] === o[0])
+    return { cat: "rol", tip: "Je hebt onderwerp en lijdend voorwerp omgedraaid. In het Latijn zegt de volgorde niets: kijk naar de uitgangen. Een woord op -am, -um, -em, -as of -os is het lijdend voorwerp. Het onderwerp past bij het werkwoord (-t één, -nt meer)." };
+  if (g.length && o.length && g[0] !== o[0] && g.length === o.length)
+    return { cat: "rol", tip: "Het onderwerp klopt niet (één of meer?). Kijk naar het werkwoord: -t betekent één, -nt betekent meer. Het onderwerp heeft hetzelfde getal." };
+  if (g.length && o.length && g[g.length - 1] !== o[o.length - 1])
+    return { cat: "getal", tip: "Het lijdend voorwerp klopt niet (één of meer?). -am, -um, -em = enkelvoud; -as, -os, -es = meervoud." };
+  return { cat: "vertalen", tip: "Lees je vertaling hardop. Zet het werkwoord op de tweede plek en kies zelf de lidwoorden (de, het, een)." };
+}
+
+const ROLE_TIP = {
+  ond: "Stel de vraag: wie of wat doet het? Dat is het onderwerp, en dat staat in de nominativus.",
+  nwd: "Na 'zijn' (est, sunt) komt geen lijdend voorwerp: wat er over het onderwerp gezegd wordt, staat ook in de nominativus.",
+  lv: "Vraag: wie of wat ondergaat de handeling (wat wordt er gezien, gehoord, geroepen?). Dat is het lijdend voorwerp: accusativus.",
+  vz: "Na voorzetsels als per, sub en in (+ beweging) staat het woord in de accusativus.",
+  van: "Een 'van ...'-stuk is in het Latijn één woord in de genitivus (deorum, Iovis)."
+};
+
+function diagnose(q, given) {
+  const id = q.la || "", first = Array.isArray(given) ? given[0] : given;
+  const opts = q.allOpts || [];
+  if (opts.includes("genitivus")) return { cat: q.role === "vz" ? "vz" : "nv", tip: ROLE_TIP[q.role] };
+  if (q.kind === "multi") {
+    const g = given || [];
+    if (q.want.length > 1 && g.length && g.every(x => q.want.includes(x)))
+      return { cat: "nv", tip: `Deze vorm kan meer dan één ding zijn: ${q.want.join(" én ")}. Bij groep 2b en 3b, en bij groep 3 in het meervoud (reges), zijn nominativus en accusativus gelijk. Kies dan alles wat kan.` };
+    const num = x => x.endsWith("mv"), cas = x => x.slice(0, 4);
+    if (g.length && g.every(x => q.want.some(w => cas(w) === cas(x))))
+      return { cat: "getal", tip: "De naamval klopt, maar let op het getal: enkelvoud of meervoud? Vergelijk met het rijtje van de groep: " + (q.why.match(/\(groep[^)]*\)[^)]*\)/) || [""])[0] };
+    return { cat: "nv", tip: "Zet het rijtje van de groep naast de vorm (nom. ev, acc. ev, nom. mv, acc. mv) en kijk waar hij precies past." };
+  }
+  if (opts[0] === "groep 1") return { cat: "groep", tip: "Kijk hoe het woord in de woordenlijst staat. Eén vorm op -a: groep 1. Eén vorm op -us (of -um): groep 2. Twee vormen (zoals rex, reges): groep 3. Het gaat om de letters, niet om de betekenis." };
+  if (opts === STAM_OPTS || opts[0] === "a-stam") return { cat: "wwstam", tip: "Kijk naar de letter vlak vóór -re. a → a-stam, lange e (streepje) → e-stam, i → i-stam, korte e (geen streepje) → mk-stam." };
+  if (opts.includes("3e persoon meervoud") || opts.includes("infinitivus")) return { cat: "getalww", tip: "-t = één (enkelvoud), -nt = meer (meervoud), -re = het hele werkwoord (infinitivus)." };
+  if (opts === PERSONS || opts[0] === PERSONS[0]) return { cat: "personen", tip: "1e = wie praat (ik, wij), 2e = tegen wie je praat (jij, jullie), 3e = over wie je praat (hij, zij). Eén of meer?" };
+  if (q.kind === "tapT") {
+    const tip = /onderwerp/.test(q.label) ? ROLE_TIP.ond + " Het past bij het werkwoord: -t één, -nt meer."
+      : /naamwoordelijk/.test(q.label) ? "Het naamwoordelijk deel is wat er via est/sunt over het onderwerp gezegd wordt. Het staat in de nominativus, net als het onderwerp."
+      : /voorzetsel/.test(q.label) ? "Tik het voorzetsel én het woord vlak erachter aan: dat woord staat in de accusativus."
+      : ROLE_TIP.lv + " Het eindigt vaak op -am, -um, -em, -as of -os.";
+    return { cat: /voorzetsel/.test(q.label) ? "vz" : "rol", tip };
+  }
+  if (q.kind === "tapL") return { cat: "stam", tip: "De uitgang is het stukje dat verandert. Zet het woord naast een andere vorm (enkelvoud en meervoud): wat blijft gelijk? Dat is de stam." };
+  if (q.kind === "build") {
+    const want = q.toks.map(w => w.toLowerCase()), got = (given || []).slice();
+    const extra = got.filter(w => !want.includes(w));
+    for (const w of extra) for (const c of want) { const d = diagForm(w, c); if (d && d.cat) return d; }
+    if (got.length < want.length) return { cat: "rol", tip: "Je bent een woord vergeten. Elk woord uit de Nederlandse zin heeft een Latijns blokje (lidwoorden niet: die bestaan niet in het Latijn)." };
+    if (!extra.length && q.z.pairs) return { cat: "vz", tip: "De woorden kloppen, maar een voorzetsel staat altijd vlak vóór zijn woord: per silvam, in currum." };
+    return null;
+  }
+  if (q.kind === "type") return diagForm(first, q.accept[0]);
+  if (q.kind === "mc") {
+    if (q.latOpts || formInfo(q.ok).length) { const d = diagForm(first, q.ok); if (d) return d; }
+    if (!q.lat || !first) return null;
+    if (/^g:(t2:z|vert|vnw:zin)/.test(id) || /[A-Z].* .*\./.test(first)) return diagVert(first, q.ok);
+  }
+  return null;
+}
+
+function showTip(q, given) {
+  const d = diagnose(q, given);
+  const cat = (d && d.cat) || q._topic || "overig";
+  ses.mist = ses.mist || {};
+  ses.mist[cat] = (ses.mist[cat] || 0) + 1;
+  if (!d || !d.tip) return;
+  const tip = document.createElement("div");
+  tip.className = "gtip"; tip.style.margin = "0 0 12px";
+  tip.innerHTML = `<b>💡 Tip:</b> ${esc(d.tip)}`;
+  $("#s-practice").appendChild(tip);
+}
+
+/* Op het resultaatscherm: waar moet je nog op letten? */
+function adviceBox(el) {
+  const inSO = ses.wk.id === "__so__" || !!SO_SETS[ses.topic];
+  const box = document.createElement("div");
+  box.className = "card gtext";
+  const mist = Object.entries(ses.mist || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const words = ses.wrongWords ? [...ses.wrongWords.values()] : [];
+  if (!mist.length && !words.length) {
+    if (ses.wrong === 0) { box.innerHTML = `<p style="margin:0"><b>Alles goed!</b> Nog een ronde met andere vragen, of door naar het volgende onderdeel.</p>`; el.appendChild(box); }
+    return;
+  }
+  box.innerHTML = `<p style="margin:0 0 8px"><b>Hier kun je nog het beste op oefenen:</b></p>`;
+  mist.forEach(([cat, n]) => {
+    const c = CAT[cat], t = gramTopic(cat);
+    const name = c ? c.name : t ? t.title : "Overige vragen";
+    const target = c ? (inSO && c.so ? c.so : c.topic) : t ? cat : null;
+    const row = document.createElement("div");
+    row.style.margin = "0 0 10px";
+    row.innerHTML = `<div>• ${esc(name)} <span class="hint">(${n}× fout)</span></div>`;
+    if (target) {
+      const b = document.createElement("button");
+      b.className = "btn ghost"; b.style.margin = "6px 0 0";
+      b.textContent = "Oefen dit";
+      b.onclick = () => startGram(target);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+  });
+  if (words.length) {
+    const show = words.slice(0, 12).map(w => `<b class="lat">${esc(w.la)}</b> = ${esc(w.nl)}`).join("<br>");
+    box.insertAdjacentHTML("beforeend", `<div style="margin:0 0 8px">Deze woorden gingen nog fout:</div><div style="line-height:1.7;margin-bottom:8px">${show}${words.length > 12 ? "<br>…" : ""}</div>`);
+    const b = document.createElement("button");
+    b.className = "btn ghost"; b.style.margin = "0";
+    b.textContent = "Oefen alleen deze " + words.length + " woorden";
+    const from = ses.wk;
+    b.onclick = () => startPractice({ id: "__fout__", name: "Foute woorden", words, back: () => from.id === "__so__" ? renderSO() : from.id === "__all__" || from.id === "__fout__" ? renderHome() : renderWeek(from.id) }, ses.mode);
+    box.appendChild(b);
+  }
+  el.appendChild(box);
+}
+
 /* ---------- één grammaticavraag ---------- */
 function renderGramQ(el, q) {
-  const explain = ok => grade(ok, q.okText || q.ok, q.why, "Uitleg");
+  const explain = (ok, given) => {
+    grade(ok, q.okText || q.ok, q.why, "Uitleg");
+    if (!ok) showTip(q, given);
+  };
   const promptHtml = () => q.sentHtml ? q.sentHtml + `<div style="height:10px"></div>` : `<div class="${q.lat ? "qword" : "qask"}" style="${q.prompt.length > 26 ? "font-size:21px;line-height:1.35" : ""}">${q.longE ? longE(q.prompt) : esc(q.prompt)}</div>
       ${q.sub ? `<div class="qsub">${esc(q.sub)}</div>` : `<div style="height:10px"></div>`}`;
 
@@ -1829,7 +2055,7 @@ function renderGramQ(el, q) {
         if (want.includes(opts[i])) c.classList.add("good");
         else if (picked.has(opts[i])) c.classList.add("bad");
       });
-      explain(picked.size === want.length && want.every(w => picked.has(w)));
+      explain(picked.size === want.length && want.every(w => picked.has(w)), [...picked]);
     };
 
   } else if (q.kind === "tapL") {
@@ -1856,7 +2082,7 @@ function renderGramQ(el, q) {
     check.onclick = () => {
       if (ses.answered) return;
       row.querySelectorAll(".letter").forEach((x, k) => { x.classList.add("off"); x.classList.toggle("end", k >= q.cut); });
-      explain(cut === q.cut);
+      explain(cut === q.cut, cut);
     };
 
   } else if (q.kind === "tapT") {
@@ -1885,7 +2111,7 @@ function renderGramQ(el, q) {
         if (q.want.includes(i)) b.classList.add("good");
         else if (sel.has(i)) b.classList.add("bad");
       });
-      explain(sel.size === q.want.length && q.want.every(k => sel.has(k)));
+      explain(sel.size === q.want.length && q.want.every(k => sel.has(k)), [...sel]);
     };
 
   } else if (q.kind === "build") {
@@ -1924,7 +2150,7 @@ function renderGramQ(el, q) {
       (q.z.pairs || []).forEach(([a, b]) => { const i = got.indexOf(want[a]); if (i < 0 || got[i + 1] !== want[b]) ok = false; });
       ans.querySelectorAll(".tok").forEach((b, i) => { b.classList.add("off"); b.classList.add(ok ? "good" : want.includes(got[i]) ? "sel" : "bad"); });
       bank.querySelectorAll(".tok").forEach(b => b.classList.add("off"));
-      explain(ok);
+      explain(ok, got);
     };
 
   } else if (q.kind === "type") {
@@ -1937,7 +2163,7 @@ function renderGramQ(el, q) {
     const check = mkBtn("Nakijken");
     const submit = () => {
       if (ses.answered) return;
-      explain(q.accept.some(a => norm(a) === norm(inp.value)));
+      explain(q.accept.some(a => norm(a) === norm(inp.value)), inp.value);
       inp.blur();
     };
     inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); ses.answered ? nextQuestion() : submit(); } });
