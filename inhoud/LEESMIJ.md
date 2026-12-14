@@ -17,6 +17,13 @@ inhoud/frans/libre-service-1havo/unite-1.js   één bestand per unité
    - `,` scheidt synoniemen. Zet `s: 1` bij een lijst met zinnen; dan geldt dat niet.
    - `(e)` geeft beide vormen: `français(e)`
    - Andere `(…)` is toelichting en telt niet mee: `l'ami (m)`
+   - `soort: 'lire'` (of thema, grammaire, ecouter, parler, ecrire, lexique)
+     geeft de kleur van de vaardigheid.
+   - `richting: 'fn'` als het boek bij die Apprendre-lijst alleen "FN" zet.
+     Zonder richting is het "FN - NF" (beide kanten op).
+   - `s: 1` bij zinnen: dan worden ze bij meerkeuze "zin bouwen".
+   - Bij grammatica: `uitleg:` een korte uitleg in eigen woorden (html).
+     Neem geen tekst letterlijk uit het boek over.
 2. Geef elke lijst een vaste `id` (bijvoorbeeld `u3a1`). Verander id's en
    woorden van bestaande lijsten liever niet: de voortgang hangt eraan.
 3. Zet in `frans/index.html` één regel `<script src="…/unite-3.js"></script>`

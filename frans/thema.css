@@ -98,3 +98,17 @@ summary{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:
 .per .meter i{background:var(--sk)}
 .bl li{border-left:6px solid var(--sk)}
 .bl b{color:inherit}
+
+/* nieuwe onderdelen in werkboek-stijl */
+.rt{border-color:var(--sk);color:inherit}
+.ul .mini{border-left:5px solid var(--sk);border-radius:8px}
+.tb #proef{border-color:var(--s-regarder);color:var(--s-regarder);background:var(--bg)}
+.uh{background:var(--sk,var(--navy))}
+.uh h2{font:italic 800 22px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em}
+dialog.uitleg[data-soort=grammaire] .uh{color:#fff}
+.ub .tip{background:var(--lila);position:relative;padding-top:26px}
+.ub .tip::before{content:"TIP";position:absolute;left:12px;top:6px;font:italic 800 13px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--lila2)}
+.play button{border-radius:999px}
+.blk{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:20px}
+.advies{background:var(--lila)}
+.advies .next{background:var(--navy);border-color:var(--navy);border-radius:999px}

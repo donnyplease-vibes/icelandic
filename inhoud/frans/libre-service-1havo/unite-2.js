@@ -9,11 +9,30 @@ const G = Overhoor.G, { vow, vervoeg } = Overhoor.hulp.frans;
 /* 2.3 avoir */
 const AVOIR = [["j'", 'ai', 'ik heb'], ['tu', 'as', 'jij hebt'], ['il', 'a', 'hij heeft'], ['elle', 'a', 'zij heeft (één persoon)'], ['on', 'a', ''], ['nous', 'avons', 'wij hebben'], ['vous', 'avez', 'jullie hebben / u heeft'], ['ils', 'ont', 'zij hebben (jongens of gemengd)'], ['elles', 'ont', 'zij hebben (alleen meisjes)']];
 const AS = [["J'___ treize ans.", 'ai'], ['Tu ___ quel âge ?', 'as'], ['Quentin ___ un chien.', 'a'], ['Nous ___ un grand jardin.', 'avons'], ['Vous ___ des frères ?', 'avez'], ['Mes parents ___ une maison.', 'ont'], ['Elle ___ deux sœurs.', 'a'], ['Les jumeaux ___ neuf ans.', 'ont']];
-const gAvoir = () => vervoeg('avoir', 'avoir', AVOIR, AS, ['ai', 'as', 'a', 'avons', 'avez', 'ont']);
+const gAvoir = () => vervoeg('avoir', 'avoir', AVOIR, AS, ['ai', 'as', 'a', 'avons', 'avez', 'ont']).concat([
+  G('avoirt', 'Hoe oud ben je?', 'Tu as quel âge ?||Quel âge as-tu ?', null, 'Vertaal naar het Frans', 'Naar je leeftijd vraag je met avoir: hoeveel jaar héb je?'),
+  G('avoirt', 'Ik ben dertien jaar.', "J'ai treize ans.", null, 'Vertaal naar het Frans', "Leeftijd zeg je met avoir: ik héb dertien jaar. Vergeet ans niet."),
+  G('avoirt', 'Mijn zus is elf jaar.', 'Ma sœur a onze ans.', null, 'Vertaal naar het Frans', 'Leeftijd met avoir: elle a onze ans.'),
+  G('avoirt', 'Wij zijn twaalf jaar.', 'Nous avons douze ans.||On a douze ans.', null, 'Vertaal naar het Frans', 'Leeftijd met avoir: nous avons (of on a) douze ans.')
+]);
+const U_AVOIR = `<p><b>Avoir</b> betekent <i>hebben</i>. Ook onregelmatig: leer het rijtje uit je hoofd.</p>
+<table><tr><td>j'ai</td><td>ik heb</td></tr><tr><td>tu as</td><td>jij hebt</td></tr><tr><td>il / elle / on a</td><td>hij / zij / men heeft</td></tr><tr><td>nous avons</td><td>wij hebben</td></tr><tr><td>vous avez</td><td>jullie hebben, u heeft</td></tr><tr><td>ils / <span class="f">elles</span> ont</td><td>zij hebben</td></tr></table>
+<ul><li><b>Je</b> wordt <b>j'</b> voor een klinker of stomme h: <i>j'ai, j'habite</i>.</li>
+<li><b>Leeftijd</b> zeg je met avoir: <i>J'ai treize ans</i> (ik héb dertien jaar). Vragen: <i>Tu as quel âge ?</i></li>
+<li>Bij <i>nous avons, vous avez, ils ont, elles ont</i> plak je de woorden aan elkaar en klinkt de s als een z (<i>liaison</i>).</li></ul>
+<p class="tip">Luister goed: <i>ils ont</i> (met z-klank) = zij hebben, <i>ils sont</i> (met s-klank) = zij zijn.</p>`;
 
 /* 2.5 bezittelijk voornaamwoord: [woord, m/f/p(meervoud), nederlands] */
 const PS = [['mijn', ['mon', 'ma', 'mes']], ['jouw', ['ton', 'ta', 'tes']], ['zijn', ['son', 'sa', 'ses']], ['haar', ['son', 'sa', 'ses']]];
 const N2 = [['père', 'm', 'vader'], ['mère', 'f', 'moeder'], ['frère', 'm', 'broer'], ['sœur', 'f', 'zus'], ['parents', 'p', 'ouders'], ['oncle', 'm', 'oom'], ['tante', 'f', 'tante'], ['cousins', 'p', 'neven'], ['cousine', 'f', 'nicht'], ['chien', 'm', 'hond'], ['école', 'f', 'school'], ['amie', 'f', 'vriendin'], ['adresse', 'f', 'adres'], ['fête', 'f', 'feest'], ['maison', 'f', 'huis'], ['grands-parents', 'p', 'grootouders'], ['anniversaire', 'm', 'verjaardag'], ['chambre', 'f', 'slaapkamer'], ['invitation', 'f', 'uitnodiging'], ['chat', 'm', 'kat']];
+const U_BEZ = `<p>Een <b>bezittelijk voornaamwoord</b> zegt van wie iets is. De vorm hangt af van het woord <b>erachter</b>: mannelijk, <span class="f">vrouwelijk</span> of meervoud.</p>
+<table><tr><th></th><th>mannelijk</th><th class="f">vrouwelijk</th><th>meervoud</th></tr>
+<tr><td>mijn</td><td>mon père</td><td class="f">ma mère</td><td>mes parents</td></tr>
+<tr><td>jouw</td><td>ton père</td><td class="f">ta mère</td><td>tes parents</td></tr>
+<tr><td>zijn / haar</td><td>son père</td><td class="f">sa mère</td><td>ses parents</td></tr></table>
+<ul><li><b>Son, sa, ses</b> betekent <i>zijn</i> én <i>haar</i>. Of het zijn of haar is, haal je uit de rest van de zin.</li>
+<li>Begint een <span class="f">vrouwelijk</span> woord met een klinker of stomme h, dan neem je toch <b>mon, ton, son</b>: <i>mon école, ton amie</i>. Dat klinkt beter.</li></ul>
+<p class="tip">Kijk niet naar de bezitter, maar naar het woord erachter: <i>Lisa et son frère</i> = Lisa en haar broer.</p>`;
 function gBez() {
   const r = [];
   N2.forEach(([w, g, nl], i) => {
@@ -47,7 +66,7 @@ de neef = le cousin
 de nicht = la cousine
 getrouwd (trouwen) = marié (se marier)
 gescheiden (scheiden) = divorcé (divorcer)` },
-  { id: 'u2a2', n: '2.2', t: 'Lire', soort: 'lire', woorden: `beste = meilleur
+  { id: 'u2a2', n: '2.2', t: 'Lire', soort: 'lire', richting: 'fn', woorden: `beste = meilleur
 morgen = demain
 de verjaardag = l'anniversaire (m)
 het feest = la fête
@@ -65,8 +84,8 @@ de broer = le frère
 de zus = la sœur
 de tweeling = les jumeaux (m pl)
 de hond = le chien` },
-  { id: 'u2g1', n: '2.3', t: 'Avoir', soort: 'grammaire', g: gAvoir },
-  { id: 'u2a4', n: '2.4', t: 'Écouter', soort: 'ecouter', woorden: `gescheiden (scheiden) = divorcé (divorcer)
+  { id: 'u2g1', n: '2.3', t: 'Avoir', soort: 'grammaire', g: gAvoir, uitleg: U_AVOIR },
+  { id: 'u2a4', n: '2.4', t: 'Écouter', soort: 'ecouter', richting: 'fn', woorden: `gescheiden (scheiden) = divorcé (divorcer)
 getrouwd (trouwen) = marié (se marier)
 de halfbroer = le demi-frère
 het enig kind = le fils unique||la fille unique
@@ -84,7 +103,7 @@ wacht! (wachten op) = attends ! (attendre)
 de boodschap = le message
 luisteren (naar) = écouter
 de slaapkamer = la chambre` },
-  { id: 'u2g2', n: '2.5', t: 'Bezittelijk vnw.', soort: 'grammaire', g: gBez },
+  { id: 'u2g2', n: '2.5', t: 'Bezittelijk vnw.', soort: 'grammaire', g: gBez, uitleg: U_BEZ },
   { id: 'u2a6', n: '2.6', t: 'Parler', soort: 'parler', woorden: `organiseren = organiser
 welke = quel
 oud = vieux
