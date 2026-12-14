@@ -5,6 +5,7 @@ Overhoor.taal({
   naam: 'Frans',
   bijv: 'Franse',
   tts: 'fr-FR',                                  // uitspraak via de stem van het apparaat
+  test: "Bonjour ! Je m'appelle Clémence. J'ai treize ans.",
   accenten: true,                                // é ≠ e: accenten tellen mee
   lidwoorden: ['le', 'la', 'les', "l'", 'un', 'une', 'des'],
   toetsen: ['é', 'è', 'ê', 'à', 'â', 'ç', 'ù', 'û', 'î', 'ï', 'ô', 'ë', 'œ', "'"]

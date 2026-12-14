@@ -133,3 +133,7 @@ dialog.uitleg::backdrop{background:rgba(10,15,40,.55)}
 .ub td,.ub th{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .ub .f{color:light-dark(#c2006b,#ff7ac0)}
 .ub .tip{background:var(--soft);border-radius:12px;padding:8px 12px}
+/* stem */
+#stemSel{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:inherit;font:inherit;margin:10px 0}
+#stemTest{margin-bottom:4px}
+.vmsg{background:var(--badbg);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 10px}

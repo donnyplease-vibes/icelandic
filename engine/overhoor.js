@@ -265,19 +265,76 @@ O.start = function (cfg) {
   /* ---------- uitspraak en luisteren (stem van het apparaat, gratis) ---------- */
   const canSpeak = !!(T.tts && 'speechSynthesis' in window && window.SpeechSynthesisUtterance);
   const tl = T.tts ? T.tts.slice(0, 2).toLowerCase() : '';
-  const voice = () => canSpeak ? speechSynthesis.getVoices().find(v => (v.lang || '').replace('_', '-').toLowerCase().startsWith(tl)) : null;
+  const lng = v => (v.lang || '').replace('_', '-');
+  const isTL = v => lng(v).toLowerCase().startsWith(tl);
+  /* Stemmen laden vaak pas even later (vooral in Chrome): bewaar ze zodra ze er zijn. */
+  let VO = [];
+  function loadVoices() { try { VO = speechSynthesis.getVoices() || []; } catch (e) { VO = []; } }
+  const vScore = v => (lng(v) === T.tts ? 4 : 0) + (/natural|google|premium|enhanced|online|amélie|audrey|thomas|denise|henri|hortense|julie/i.test(v.name) ? 2 : 0);
+  const tlVoices = () => VO.filter(isTL).sort((x, y) => vScore(y) - vScore(x));
+  /* De gekozen stem (per apparaat bewaard), anders de beste stem in de doeltaal. */
+  function voice() { const vs = tlVoices(), want = st.get('stem', ''); return vs.find(v => v.name === want) || vs[0] || null; }
   function voiceNote() {
     if (!canSpeak) return ' Deze browser kan geen tekst voorlezen; kies een andere richting.';
-    return voice() ? '' : ' Let op: op dit apparaat is (nog) geen ' + (T.bijv || T.naam).toLowerCase() + ' stem gevonden. Het voorlezen kan dan vreemd klinken.';
+    return !VO.length || voice() ? '' : ' Let op: op dit apparaat is geen ' + (T.bijv || T.naam) + ' stem gevonden. Kijk bij "Uitspraak" hieronder hoe je er een toevoegt.';
   }
-  if (canSpeak && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => { if (!$('#setup').hidden && P.dir === 'luister') rSetup(); });
+  function onVoices() { loadVoices(); rStem(); if (!$('#setup').hidden) $('#dirHint').textContent = DIRHINT[P.dir] + (P.dir === 'luister' ? voiceNote() : ''); }
+  if (canSpeak) {
+    loadVoices();
+    if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', onVoices); else speechSynthesis.onvoiceschanged = onVoices;
+  }
   function say(t, rate) {
     if (!canSpeak) return;
+    if (!VO.length) loadVoices();
+    const v = voice();
+    /* Zijn de stemmen bekend maar zit er geen in de doeltaal bij, dan niet
+       voorlezen: anders hoor je een Engelse stem die Frans probeert. */
+    if (!v && VO.length) { noVoice(); return; }
     t = first(t).replace(/\([^)]*\)/g, '').replace(/_+/g, '…').trim();
-    const u = new SpeechSynthesisUtterance(t); u.lang = T.tts; u.rate = rate || .9;
-    const v = voice(); if (v) u.voice = v;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = v ? lng(v) : T.tts; u.rate = rate || .9;
+    if (v) u.voice = v;
+    if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+    speechSynthesis.speak(u);
   }
+  function noVoice() {
+    const m = $('#vmsg'); if (!m) return;
+    m.hidden = false;
+    m.textContent = 'Op dit apparaat is geen ' + (T.bijv || T.naam) + ' stem gevonden, dus de app leest niet voor. Bij "Uitspraak" op het beginscherm staat hoe je er een toevoegt.';
+  }
+
+  /* ---------- instelling: welke stem ---------- */
+  const HOW = (() => {
+    const ua = navigator.userAgent;
+    if (/iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) return 'iPhone/iPad: Instellingen → Toegankelijkheid → Gesproken materiaal → Stemmen → ' + T.naam + '. Kies een stem en download hem (de "verbeterde" klinkt het best).';
+    if (/android/i.test(ua)) return 'Android: open Instellingen en zoek op "tekst-naar-spraak". Kies als engine "Spraakservices van Google", tik op het tandwiel → Spraakgegevens installeren → ' + T.naam + '. Sluit daarna de browser helemaal af en open de app opnieuw. Werkt het in deze browser niet, probeer dan Chrome.';
+    if (/windows/i.test(ua)) return 'Windows: Instellingen → Tijd en taal → Spraak → Stemmen toevoegen → ' + T.naam + '. Of open de app in Microsoft Edge of Chrome: die hebben zelf al goede stemmen.';
+    if (/macintosh/i.test(ua)) return 'Mac: Systeeminstellingen → Toegankelijkheid → Gesproken materiaal → Systeemstem → Beheer stemmen → ' + T.naam + '.';
+    return 'Voeg in de instellingen van je apparaat een ' + (T.bijv || T.naam) + ' stem toe (tekst-naar-spraak), of probeer een andere browser.';
+  })();
+  function rStem() {
+    if (!$('#stemSel')) return;
+    if (!canSpeak) { $('#stemInfo').textContent = 'Deze browser kan geen tekst voorlezen.'; $('#stemSel').hidden = $('#stemTest').hidden = true; return; }
+    const vs = tlVoices(), cv = voice();
+    $('#stemSel').hidden = !vs.length;
+    $('#stemSel').innerHTML = vs.map(v => `<option value="${esc(v.name)}"${cv && v.name === cv.name ? ' selected' : ''}>${esc(v.name)} (${esc(lng(v))})${v.localService === false ? ' · online' : ''}</option>`).join('');
+    $('#stemInfo').textContent = vs.length
+      ? (vs.length > 1 ? 'Kies de stem die het best klinkt. ' : '') + 'Stemmen met "online" werken alleen met internet.'
+      : VO.length ? 'Geen ' + (T.bijv || T.naam) + ' stem gevonden op dit apparaat. ' + HOW
+        : 'De stemmen worden nog geladen, of deze browser toont ze niet. Tik op "Test de stem". Hoor je een Engelse uitspraak? ' + HOW;
+  }
+  if (canSpeak) {
+    $('#stemSel').addEventListener('change', e => { st.set('stem', e.target.value); });
+    $('#stemTest').addEventListener('click', () => {
+      loadVoices(); rStem();
+      const v = voice();
+      if (!v && VO.length) { $('#stemInfo').textContent = 'Geen ' + (T.bijv || T.naam) + ' stem gevonden. ' + HOW; return; }
+      say(T.test || 'Bonjour');
+      $('#stemNow').textContent = v ? 'Je hoort: ' + v.name + ' (' + lng(v) + ').' : 'De browser kiest zelf een stem voor ' + T.tts + '. Klinkt het Engels? ' + HOW;
+    });
+  }
+  $('#stemD').addEventListener('toggle', () => { if ($('#stemD').open) { loadVoices(); rStem(); } });
+  rStem();
   /* Welke tekst in de doeltaal hoort bij deze vraag? */
   function sayText(it) {
     if (it.say) return it.say;
@@ -305,6 +362,7 @@ O.start = function (cfg) {
     POOL = {}; allItems(dir).forEach(i => (POOL[i.grp] || (POOL[i.grp] = [])).push(i.a));
     S = { total: items.length, items, queue: o.test ? items.slice() : shuffle(items), bad: new Map(), firstOk: 0, known: 0, tried: new Set(), test: !!o.test };
     $('#quiz').classList.toggle('test', S.test);
+    $('#vmsg').hidden = true;
     view('quiz'); next();
   }
   $('#go').addEventListener('click', () => { let it = shuffle(selItems()); if (P.n !== 'all') it = it.slice(0, +P.n); start(it); });
@@ -501,6 +559,14 @@ function markup(cfg) {
     <textarea id="ownT" placeholder="${esc(cfg.voorbeeld || '')}" spellcheck="false"></textarea>
     <button id="ownSave">Bewaar mijn lijst</button> <span id="ownMsg" class="hint"></span>
   </details>
+  <details id="stemD">
+    <summary>Uitspraak (stem)</summary>
+    <p class="hint">De app leest voor met een stem van je eigen apparaat. Dat is gratis en werkt zonder account.</p>
+    <select id="stemSel" aria-label="Stem"></select>
+    <button id="stemTest" type="button">Test de stem</button>
+    <p class="hint" id="stemNow"></p>
+    <p class="hint" id="stemInfo"></p>
+  </details>
   <details id="sync">
     <summary>Voortgang overzetten naar een ander apparaat</summary>
     <p class="hint">Je voortgang staat alleen in deze browser. Kopieer deze code en plak hem op het andere apparaat hieronder. De voortgang wordt samengevoegd: wat je op een van beide kende, blijft gekend.</p>
@@ -521,6 +587,7 @@ function markup(cfg) {
   <div class="qtop"><div class="bar"><i id="bar"></i></div><span id="prog"></span><button id="quit" class="ghost">Stoppen</button></div>
   <div class="card">
     <div class="ctop"><span class="tag" id="src"></span><span class="cbtn"><button id="uit" class="say" type="button" hidden>Uitleg</button><button id="say" class="say" type="button" aria-label="Spreek uit" title="Spreek uit" hidden>🔊</button></span></div>
+    <p class="vmsg" id="vmsg" hidden></p>
     <p class="sub" id="sub"></p>
     <p class="q" id="q"></p>
     <div id="body"></div>

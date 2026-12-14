@@ -3,7 +3,7 @@
    (zo komen verbeteringen meteen door); lukt dat niet, dan de opgeslagen kopie.
    Alles wat de app ophaalt wordt bewaard, dus een nieuwe unité hoeft hier
    niet per se bij; in FILES staat wat er meteen offline moet zijn. */
-const CACHE = "frans-v3";
+const CACHE = "frans-v4";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-180.png", "thema.css",
   "../engine/overhoor.js", "../engine/overhoor.css", "../inhoud/frans/taal.js",
   "../inhoud/frans/libre-service-1havo/unite-1.js", "../inhoud/frans/libre-service-1havo/unite-2.js"];
