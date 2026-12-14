@@ -6,6 +6,8 @@
    Woordenlijst: één regel per item, "nederlands = frans".
      ||  gelijkwaardige antwoorden    ,  synoniemen (niet bij zinnen: s: 1)
      (e) beide vormen                 (…) toelichting, telt niet mee
+   soort: de vaardigheid uit het boek (thema, lire, grammaire, ecouter,
+   parler, ecrire, lexique); bepaalt alleen de kleur.
    De grammatica hieronder is zelf gemaakt (geen oefeningen uit het boek). */
 (function () {
 const G = Overhoor.G, { vow, cap, vervoeg } = Overhoor.hulp.frans;
@@ -42,7 +44,7 @@ function gIl() {
 }
 
 Overhoor.unit({ u: 1, titel: 'Unité 1 · Bonjour !', lijsten: [
-  { id: 'u1a1', n: '1.1', t: 'Thema-woorden', woorden: `dag = bonjour
+  { id: 'u1a1', n: '1.1', t: 'Thema-woorden', soort: 'thema', woorden: `dag = bonjour
 hoi = salut
 tot ziens = au revoir
 hoe gaat het? = ça va ?
@@ -62,7 +64,7 @@ het is, dat is = c'est
 Frans = français(e)
 Nederlands = néerlandais(e)
 waar? = où ?` },
-  { id: 'u1a2', n: '1.2', t: 'Lire', woorden: `ik heet = je m'appelle
+  { id: 'u1a2', n: '1.2', t: 'Lire', soort: 'lire', woorden: `ik heet = je m'appelle
 de vriend = l'ami (m)
 ik woon (wonen) = j'habite (habiter)
 de wijk = le quartier
@@ -80,8 +82,8 @@ groot = grand
 mooi, leuk = joli
 er is, er zijn = il y a
 ook = aussi` },
-  { id: 'u1g1', n: '1.3', t: 'Être', g: gEtre },
-  { id: 'u1a4', n: '1.4', t: 'Écouter', woorden: `ja = oui
+  { id: 'u1g1', n: '1.3', t: 'Être', soort: 'grammaire', g: gEtre },
+  { id: 'u1a4', n: '1.4', t: 'Écouter', soort: 'ecouter', woorden: `ja = oui
 nee = non
 de jongen = le garçon
 het meisje = la fille
@@ -99,9 +101,9 @@ wie? = qui ?
 nieuw = nouveau, nouvelle
 daar, daarginds = là-bas
 kijk! (kijken naar) = regarde ! (regarder)` },
-  { id: 'u1g2', n: '1.5', t: 'Lidwoorden', g: gLid },
-  { id: 'u1g3', n: '1.5', t: 'Il, elle, ils, elles', g: gIl },
-  { id: 'u1a6', n: '1.6', t: 'Parler', woorden: `in de brugklas = en sixième
+  { id: 'u1g2', n: '1.5', t: 'Lidwoorden', soort: 'grammaire', g: gLid },
+  { id: 'u1g3', n: '1.5', t: 'Il, elle, ils, elles', soort: 'grammaire', g: gIl },
+  { id: 'u1a6', n: '1.6', t: 'Parler', soort: 'parler', woorden: `in de brugklas = en sixième
 in = dans
 aardig = sympa
 ik stel je voor = je te présente
@@ -119,13 +121,13 @@ het zwembad = la piscine
 en = et
 maar = mais
 met = avec` },
-  { id: 'u1a7', n: '1.7', t: 'Zinnen parler', s: 1, woorden: `Hoe heet je? = Comment tu t'appelles ?
+  { id: 'u1a7', n: '1.7', t: 'Zinnen parler', soort: 'parler', s: 1, woorden: `Hoe heet je? = Comment tu t'appelles ?
 Ik heet Thomas. = Je m'appelle Thomas.
 In welke klas zit je? = Tu es en quelle classe ?
 Ik zit in de brugklas. = Je suis en sixième.
 Waar woon je? = Tu habites où ?
 Ik woon in Parijs. = J'habite à Paris.` },
-  { id: 'u1a8', n: '1.8', t: 'Écrire', woorden: `Frans = français(e)
+  { id: 'u1a8', n: '1.8', t: 'Écrire', soort: 'ecrire', woorden: `Frans = français(e)
 de zee = la mer
 geweldig = super
 klein = petit
@@ -143,14 +145,14 @@ de hobby = le hobby
 dicht bij = près de
 tennis = le tennis
 dan, dus = alors` },
-  { id: 'u1a9', n: '1.9', t: 'Zinnen écrire', s: 1, woorden: `Ben je Nederlands? = Tu es néerlandais(e) ?
+  { id: 'u1a9', n: '1.9', t: 'Zinnen écrire', soort: 'ecrire', s: 1, woorden: `Ben je Nederlands? = Tu es néerlandais(e) ?
 Nee, ik ben Frans. = Non, je suis français(e).
 Ik woon in een huis. = J'habite dans une maison.
 Ik woon in een appartement. = J'habite dans un appartement.
 De middelbare school is op 10 minuten afstand. = Le collège est à 10 minutes.
 Het is een dorp. = C'est un village.
 Ik hou van voetbal. = J'aime le foot.` },
-  { id: 'u1a10', n: '1.10', t: 'Klassentaal', s: 1, woorden: `Bekijk de film. = Regarde le film.
+  { id: 'u1a10', n: '1.10', t: 'Klassentaal', soort: 'lexique', s: 1, woorden: `Bekijk de film. = Regarde le film.
 Lees de tekst. = Lis le texte.
 Luister naar de dialoog. = Écoute le dialogue.
 Schrijf een e-mail. = Écris un e-mail.

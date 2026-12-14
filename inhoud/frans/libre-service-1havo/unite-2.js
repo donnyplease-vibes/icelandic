@@ -27,7 +27,7 @@ function gBez() {
 }
 
 Overhoor.unit({ u: 2, titel: 'Unité 2 · Moi et les autres', lijsten: [
-  { id: 'u2a1', n: '2.1', t: 'Thema-woorden', woorden: `het gezin, de familie = la famille
+  { id: 'u2a1', n: '2.1', t: 'Thema-woorden', soort: 'thema', woorden: `het gezin, de familie = la famille
 de broer = le frère
 de zus = la sœur
 de ouders = les parents (m pl)
@@ -47,7 +47,7 @@ de neef = le cousin
 de nicht = la cousine
 getrouwd (trouwen) = marié (se marier)
 gescheiden (scheiden) = divorcé (divorcer)` },
-  { id: 'u2a2', n: '2.2', t: 'Lire', woorden: `beste = meilleur
+  { id: 'u2a2', n: '2.2', t: 'Lire', soort: 'lire', woorden: `beste = meilleur
 morgen = demain
 de verjaardag = l'anniversaire (m)
 het feest = la fête
@@ -65,8 +65,8 @@ de broer = le frère
 de zus = la sœur
 de tweeling = les jumeaux (m pl)
 de hond = le chien` },
-  { id: 'u2g1', n: '2.3', t: 'Avoir', g: gAvoir },
-  { id: 'u2a4', n: '2.4', t: 'Écouter', woorden: `gescheiden (scheiden) = divorcé (divorcer)
+  { id: 'u2g1', n: '2.3', t: 'Avoir', soort: 'grammaire', g: gAvoir },
+  { id: 'u2a4', n: '2.4', t: 'Écouter', soort: 'ecouter', woorden: `gescheiden (scheiden) = divorcé (divorcer)
 getrouwd (trouwen) = marié (se marier)
 de halfbroer = le demi-frère
 het enig kind = le fils unique||la fille unique
@@ -84,8 +84,8 @@ wacht! (wachten op) = attends ! (attendre)
 de boodschap = le message
 luisteren (naar) = écouter
 de slaapkamer = la chambre` },
-  { id: 'u2g2', n: '2.5', t: 'Bezittelijk vnw.', g: gBez },
-  { id: 'u2a6', n: '2.6', t: 'Parler', woorden: `organiseren = organiser
+  { id: 'u2g2', n: '2.5', t: 'Bezittelijk vnw.', soort: 'grammaire', g: gBez },
+  { id: 'u2a6', n: '2.6', t: 'Parler', soort: 'parler', woorden: `organiseren = organiser
 welke = quel
 oud = vieux
 het dier = l'animal (m)
@@ -103,13 +103,13 @@ de dag = la journée
 het geluk = la chance
 geweldig = génial
 zoals = comme` },
-  { id: 'u2a7', n: '2.7', t: 'Zinnen parler', s: 1, woorden: `Hoe oud ben je? = Tu as quel âge ?
+  { id: 'u2a7', n: '2.7', t: 'Zinnen parler', soort: 'parler', s: 1, woorden: `Hoe oud ben je? = Tu as quel âge ?
 Ik ben dertien jaar. = J'ai treize ans.
 Heb je broers en zussen? = Tu as des frères et des sœurs ?
 Ik heb een broer en twee zussen. = J'ai un frère et deux sœurs.
 Ik ben enig kind. = Je suis fils unique.||Je suis fille unique.
 Het is mijn beste vriend. = C'est mon meilleur ami.` },
-  { id: 'u2a8', n: '2.8', t: 'Écrire', woorden: `de foto = la photo
+  { id: 'u2a8', n: '2.8', t: 'Écrire', soort: 'ecrire', woorden: `de foto = la photo
 klaargemaakt, voorbereid (klaarmaken, voorbereiden) = préparé (préparer)
 goed, lekker = bon, bonne
 de taart = le gâteau
@@ -126,13 +126,13 @@ de tafel = la table
 iedereen = tout le monde
 altijd = toujours
 sinds = depuis` },
-  { id: 'u2a9', n: '2.9', t: 'Zinnen écrire', s: 1, woorden: `Hier is een vakantiefoto. = Voici une photo de vacances.
+  { id: 'u2a9', n: '2.9', t: 'Zinnen écrire', soort: 'ecrire', s: 1, woorden: `Hier is een vakantiefoto. = Voici une photo de vacances.
 Mijn ouders zijn erg aardig. = Mes parents sont très gentils.
 Mijn nicht is mijn beste vriendin. = Ma cousine est ma meilleure amie.
 Wij zijn sinds tien jaar vrienden. = Nous sommes amis depuis dix ans.
 Dat is mijn lievelingstante. = C'est ma tante préférée.
 Wij zijn met zijn vijven. = Nous sommes cinq.` },
-  { id: 'u2a10', n: '2.10', t: 'Telwoorden 0–20', k: 'n', woorden: `0 = zéro
+  { id: 'u2a10', n: '2.10', t: 'Telwoorden 0–20', soort: 'lexique', k: 'n', woorden: `0 = zéro
 1 = un
 2 = deux
 3 = trois

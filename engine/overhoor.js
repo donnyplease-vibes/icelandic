@@ -89,7 +89,7 @@ O.start = function (cfg) {
   const L = [], U = {};
   O.units.forEach(u => {
     U[u.u] = u.titel;
-    u.lijsten.forEach(l => L.push({ id: l.id, u: u.u, n: l.n, t: l.t, s: l.s, k: l.k, g: l.g, d: l.woorden }));
+    u.lijsten.forEach(l => L.push({ id: l.id, u: u.u, n: l.n, t: l.t, s: l.s, k: l.k, g: l.g, d: l.woorden, soort: l.soort || '' }));
   });
   L.push({ id: 'own', u: 0, n: '', t: 'Eigen woorden' });
   U[0] = 'Eigen woorden';
@@ -107,7 +107,7 @@ O.start = function (cfg) {
       for (const p of parse(dataOf(l))) { const nv = acc(p.nl, l.s, 1), fv = acc(p.fr, l.s, 0); nv.forEach(v => add(N2F, v, fv)); fv.forEach(v => add(F2N, v, nv)); }
     }
   }
-  function itemsOf(l, dir) { return raw(l, dir).map(i => (i.src = lab(l), i)); }
+  function itemsOf(l, dir) { return raw(l, dir).map(i => (i.src = lab(l), i.soort = l.soort, i)); }
   function raw(l, dir) {
     if (l.g) return l.g().map(g => ({ id: 'g:' + g.grp + ':' + g.q, q: g.q, a: g.a, acc: acc(g.a, 1, 0), opts: g.opts, sub: g.sub, note: g.note || '', fr: true, grp: g.grp }));
     const nf = dir === 'nf';
@@ -142,9 +142,9 @@ O.start = function (cfg) {
     $('#lists').innerHTML = UORD.map(u => {
       const ls = L.filter(l => l.u === u && (u || OWN.trim()));
       if (!ls.length) return '';
-      return `<div class="grp"><div class="gh"><h3>${esc(U[u])}</h3>${u ? `<button class="mini" data-all="${u}">Alles aan/uit</button>` : ''}</div><div class="chips">${ls.map(l => {
+      return `<div class="grp" data-u="${u}"><div class="gh"><h3>${esc(U[u])}</h3>${u ? `<button class="mini" data-all="${u}">Alles aan/uit</button>` : ''}</div><div class="chips">${ls.map(l => {
         const it = itemsOf(l, P.dir), k = kn(it);
-        return `<label class="chip${l.g ? ' gr' : ''}${toets.includes(l.id) ? ' tt' : ''}"><input type="checkbox" value="${l.id}"${sel.has(l.id) ? ' checked' : ''}><span><b>${esc(lab(l))}</b><small>${k} van ${it.length} gekend${l.g ? ' · grammatica' : ''}</small>${meter(k, it.length)}</span></label>`;
+        return `<label class="chip${l.g ? ' gr' : ''}${toets.includes(l.id) ? ' tt' : ''}" data-soort="${l.soort || ''}"><input type="checkbox" value="${l.id}"${sel.has(l.id) ? ' checked' : ''}><span><b>${esc(lab(l))}</b><small>${k} van ${it.length} gekend${l.g ? ' · grammatica' : ''}</small>${meter(k, it.length)}</span></label>`;
       }).join('')}</div></div>`;
     }).join('');
     rToets();
@@ -252,6 +252,7 @@ O.start = function (cfg) {
     if (!S.queue.length) return finish();
     cur = S.queue[0];
     $('#src').textContent = cur.src || '';
+    $('.card').dataset.soort = cur.soort || '';
     $('#q').textContent = cur.q;
     $('#sub').textContent = cur.sub || (cur.fr ? `Vertaal naar het ${T.naam}` : 'Vertaal naar het Nederlands');
     $('#q').lang = cur.fr ? (cur.grp[0] === 'v' ? 'nl' : T.code) : T.code;
@@ -345,9 +346,9 @@ O.start = function (cfg) {
     $('#badH').textContent = bad.length ? 'Deze gingen eerst fout' : 'Alles in één keer goed!';
     const per = new Map();
     for (const i of S.items) { const r = per.get(i.src) || { n: 0, k: 0 }; r.n++; if (!S.bad.has(i.id)) r.k++; per.set(i.src, r); }
-    const ord = s => L.findIndex(l => lab(l) === s);
-    $('#per').innerHTML = [...per].sort((a, b) => ord(a[0]) - ord(b[0])).map(([s, r]) => `<div><b>${esc(s)}</b>${meter(r.k, r.n)}<span>${r.k}/${r.n}</span></div>`).join('');
-    $('#badL').innerHTML = bad.map(i => `<li><span>${esc(i.q)}</span><b>${esc(i.a)}</b><small>${esc(i.src)}</small></li>`).join('');
+    const ord = s => L.findIndex(l => lab(l) === s), sk = s => (L.find(l => lab(l) === s) || {}).soort || '';
+    $('#per').innerHTML = [...per].sort((a, b) => ord(a[0]) - ord(b[0])).map(([s, r]) => `<div data-soort="${sk(s)}"><b>${esc(s)}</b>${meter(r.k, r.n)}<span>${r.k}/${r.n}</span></div>`).join('');
+    $('#badL').innerHTML = bad.map(i => `<li data-soort="${i.soort || ''}"><span>${esc(i.q)}</span><b>${esc(i.a)}</b><small>${esc(i.src)}</small></li>`).join('');
     $('#again').hidden = !bad.length;
   }
 
@@ -360,7 +361,7 @@ O.start = function (cfg) {
 function markup(cfg) {
   const t = T.naam;
   return `
-<header><div class="wrap"><h1>${esc(cfg.titel)}</h1><p>${esc(cfg.ondertitel || '')}</p></div></header>
+<header><div class="wrap">${cfg.kicker ? `<span class="kicker">${esc(cfg.kicker)}</span>` : ''}<h1>${esc(cfg.titel)}</h1><p>${esc(cfg.ondertitel || '')}</p></div></header>
 <main class="wrap">
 <section id="setup">
   <div class="toets">

@@ -1,0 +1,100 @@
+/* Frans — vormgeving in de stijl van het werkboek:
+   donkerblauwe balken met schuine hoofdletters, een eigen kleur per
+   vaardigheid (zoals in de inhoudsopgave), TIP-wolkjes in lila.
+   Alleen kleuren, vormen en letters: geen beelden uit het boek. */
+:root{
+  --navy:light-dark(#1f2a5c,#2b3a7d);
+  --c1:var(--navy);--c2:#e5243b;
+  --bg:light-dark(#ffffff,#0e1330);--ink:light-dark(#1a1f36,#eef0fa);
+  --soft:light-dark(#f2f4fa,#171e45);--line:light-dark(#d9ddeb,#2e3769);
+  --mut:light-dark(#5a607a,#aab1cf);
+  --lila:light-dark(#e6e2f5,#2c2758);--lila2:light-dark(#8d84c9,#b4acef);
+  /* vaardigheden */
+  --s-thema:var(--navy);
+  --s-regarder:#e5243b;
+  --s-lire:#f5c200;
+  --s-grammaire:#3fa9e0;
+  --s-lexique:#7cc6ee;
+  --s-ecouter:#f39320;
+  --s-parler:#8cc63f;
+  --s-ecrire:#9c2a7c;
+  --sk:var(--navy);
+}
+[data-soort=thema]{--sk:var(--s-thema)}[data-soort=lire]{--sk:var(--s-lire)}
+[data-soort=grammaire]{--sk:var(--s-grammaire)}[data-soort=lexique]{--sk:var(--s-lexique)}
+[data-soort=ecouter]{--sk:var(--s-ecouter)}[data-soort=parler]{--sk:var(--s-parler)}
+[data-soort=ecrire]{--sk:var(--s-ecrire)}
+
+body{font-family:Barlow,system-ui,sans-serif;font-size:17px}
+h1,h2,h3,.q,.ans,.primary,.res .big{font-family:'Barlow Condensed',Barlow,system-ui,sans-serif}
+
+/* kop: donkerblauw, met een streep in de kleuren van de vaardigheden */
+header{background:var(--navy);padding:18px 0 22px;border-bottom:0;position:relative}
+header::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;
+  background:linear-gradient(90deg,var(--s-regarder) 0 16.6%,var(--s-lire) 0 33.3%,var(--s-grammaire) 0 50%,var(--s-ecouter) 0 66.6%,var(--s-parler) 0 83.3%,var(--s-ecrire) 0)}
+.kicker{display:inline-block;background:#fff;color:var(--navy);border-radius:999px;padding:2px 14px;font:italic 800 13px/1.6 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+header h1{font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.01em;font-size:clamp(38px,10vw,56px)}
+header p{opacity:.85}
+main.wrap{padding-top:30px;padding-bottom:40px}
+
+
+/* toetsblok als "BILAN: LEREN VOOR DE TOETS" */
+.toets{background:var(--soft);border:0;border-radius:18px;padding:0 16px 16px;overflow:hidden}
+.toets h2{margin:0 -16px 6px;background:var(--navy);color:#fff;font:italic 800 21px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:11px 16px;display:flex;align-items:center;gap:10px}
+.toets h2::before{content:"A1";display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;border:2px solid #fff;font-size:13px;font-style:normal}
+.tl span{background:#fff;color:var(--ink);border:2px solid var(--sk,var(--navy));font-weight:600}
+@supports (color:light-dark(#000,#fff)){.tl span{background:light-dark(#fff,#0e1330)}}
+.tb #toetsSel{background:var(--navy);border-color:var(--navy)}
+
+/* unités: kop als balk */
+.grp{border:0;padding:0;margin:0 0 22px}
+.gh{margin-bottom:10px}
+.gh h3{background:var(--navy);color:#fff;font:italic 800 19px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:10px 26px 10px 14px;border-radius:4px 999px 999px 4px}
+.grp[data-u="0"] .gh h3{background:var(--mut)}
+
+/* lijsten: gekleurde rand links in de kleur van de vaardigheid */
+.chip{border:2px solid var(--line);border-left:8px solid var(--sk);border-radius:10px;background:var(--bg)}
+.chip.gr{border-style:solid;border-left-style:solid}
+.chip:has(input:checked){border-color:var(--sk);border-left-color:var(--sk);background:var(--soft)}
+.chip input{accent-color:var(--navy)}
+.chip b{font-weight:700}
+.chip.tt b::after{color:var(--s-regarder)}
+
+.opt-h{font:italic 800 16px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--navy)}
+@supports (color:light-dark(#000,#fff)){.opt-h{color:light-dark(#1f2a5c,#c9d0f5)}}
+.seg .on{background:var(--navy);border-color:var(--navy)}
+details{border-radius:14px}
+summary{font-family:'Barlow Condensed',sans-serif;font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:17px}
+.primary{background:var(--s-regarder);border-color:var(--s-regarder);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:21px;border-radius:999px}
+#hard{border-radius:999px}
+
+/* overhoren: kaart met een balk in de kleur van de vaardigheid */
+.bar i{background:var(--navy)}
+.card{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:0 18px 20px;overflow:hidden}
+.ctop{margin:0 -18px 16px;background:var(--sk);padding:8px 10px 8px 18px;align-items:center}
+.card .tag{background:transparent;color:#fff;font:italic 800 17px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:0;margin:0}
+.card[data-soort=lire] .tag,.card[data-soort=lexique] .tag,.card[data-soort=parler] .tag{color:#1a1f36}
+.say{margin:0;min-height:36px;background:rgba(255,255,255,.9);border-color:transparent;color:#1a1f36}
+.q{font-weight:700;font-size:clamp(30px,7.5vw,42px)}
+.sub{font-weight:600}
+.go,.acts .next{background:var(--navy);border-color:var(--navy)}
+.keys button{border-radius:10px}
+.opt{border-radius:12px}
+.opt kbd{border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;padding:0;background:var(--navy);color:#fff;border:0;font-weight:700}
+.ans{color:inherit}
+
+/* toelichting als TIP-wolkje */
+.fb .note{position:relative;margin-top:12px;background:var(--lila);color:var(--ink);border-radius:14px;padding:30px 14px 10px;font-size:15px}
+.fb .note::before{content:"TIP";position:absolute;left:14px;top:8px;font:italic 800 14px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:var(--lila2)}
+.card>.sub:last-child{background:var(--lila);border-radius:14px;padding:10px 14px}
+
+/* uitslag */
+.res{background:var(--navy);border-bottom:0;position:relative;overflow:hidden;border-radius:18px}
+.res .big{font-style:italic;font-weight:800;font-size:76px}
+.res::after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;
+  background:linear-gradient(90deg,var(--s-regarder) 0 16.6%,var(--s-lire) 0 33.3%,var(--s-grammaire) 0 50%,var(--s-ecouter) 0 66.6%,var(--s-parler) 0 83.3%,var(--s-ecrire) 0)}
+#done h3{display:inline-block;background:var(--navy);color:#fff;font:italic 800 18px/1 'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:9px 24px 9px 14px;border-radius:4px 999px 999px 4px}
+.per div{border-left:6px solid var(--sk);padding-left:10px}
+.per .meter i{background:var(--sk)}
+.bl li{border-left:6px solid var(--sk)}
+.bl b{color:inherit}
