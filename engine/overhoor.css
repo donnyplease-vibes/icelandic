@@ -137,3 +137,6 @@ dialog.uitleg::backdrop{background:rgba(10,15,40,.55)}
 #stemSel{width:100%;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);color:inherit;font:inherit;margin:10px 0}
 #stemTest{margin-bottom:4px}
 .vmsg{background:var(--badbg);color:var(--ink);border-radius:12px;padding:8px 12px;font-size:14px;margin:0 0 10px}
+/* tijdens het oefenen en bij de uitslag: geen kop, minder afleiding */
+body[data-view=quiz] header,body[data-view=done] header{display:none}
+body[data-view=quiz] main.wrap,body[data-view=done] main.wrap{padding-top:calc(16px + env(safe-area-inset-top))}

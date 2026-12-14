@@ -260,7 +260,7 @@ O.start = function (cfg) {
     $('#bkIn').value = ''; $('#bkMsg2').textContent = 'Voortgang samengevoegd.'; rSetup();
   });
 
-  function view(v) { ['setup', 'quiz', 'done'].forEach(x => $('#' + x).hidden = x !== v); window.scrollTo(0, 0); }
+  function view(v) { ['setup', 'quiz', 'done'].forEach(x => $('#' + x).hidden = x !== v); document.body.dataset.view = v; window.scrollTo(0, 0); }
 
   /* ---------- uitspraak en luisteren (stem van het apparaat, gratis) ---------- */
   const canSpeak = !!(T.tts && 'speechSynthesis' in window && window.SpeechSynthesisUtterance);
